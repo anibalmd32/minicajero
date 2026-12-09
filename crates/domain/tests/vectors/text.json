@@ -1,0 +1,36 @@
+{
+  "search_key": [
+    { "value": "José Ángel NÚÑEZ", "expected": "jose angel nunez" },
+    { "value": "Óscar Ávila", "expected": "oscar avila" },
+    { "value": "güero", "expected": "guero" },
+    { "value": "José decompuesto", "expected": "jose decompuesto" }
+  ],
+  "search_text": [
+    { "parts": ["Jugo de  Piña", "JP-01"], "expected": "jugo de pina jp-01" },
+    { "parts": ["José", null, "  ", null, "Ávila"], "expected": "jose avila" },
+    { "parts": ["Café molido"], "expected": "cafe molido" },
+    { "parts": [], "expected": "" }
+  ],
+  "escape_like": [
+    { "value": "a%b_c\\d", "expected": "a\\%b\\_c\\\\d" },
+    { "value": "sin comodines", "expected": "sin comodines" }
+  ],
+  "product_code_valid": [
+    "7591234567890",
+    "75912345",
+    "012345678905",
+    "12345678901231",
+    "ABC-12 $/+%",
+    "Lote#42;x=1",
+    "Lote-a1",
+    "  LOTE-A1 ",
+    "9999999999999999999999999999999999999999999999999999999999999999"
+  ],
+  "product_code_invalid": [
+    "99999999999999999999999999999999999999999999999999999999999999999",
+    "ñandú",
+    "tab\tcode",
+    "",
+    "   "
+  ]
+}

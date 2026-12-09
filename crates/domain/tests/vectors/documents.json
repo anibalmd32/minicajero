@@ -1,0 +1,35 @@
+{
+  "normalized": [
+    { "doc_type": "V", "doc_number": "12345678", "expected": "12345678" },
+    { "doc_type": "V", "doc_number": 24555666, "expected": "24555666" },
+    { "doc_type": "V", "doc_number": "V-012.345.678", "expected": "12345678" },
+    { "doc_type": "j", "doc_number": "J-01234567-8", "expected": "012345678" },
+    { "doc_type": "J", "doc_number": "J-1234567-8", "expected": "012345678" },
+    { "doc_type": "J", "doc_number": "012345678", "expected": "012345678" },
+    { "doc_type": "J", "doc_number": "J 41.234.567 8", "expected": "412345678" }
+  ],
+  "rif_distinct": [["J-41234567-8", "J-04123456-8"]],
+  "errors": [
+    { "doc_type": "J", "doc_number": "J-12345678", "contains": "verificador" },
+    { "doc_type": "J", "doc_number": "12.345.678", "contains": "verificador" },
+    { "doc_type": "J", "doc_number": "J-412345678-9", "contains": "verificador" },
+    { "doc_type": "J", "doc_number": "0-0", "contains": "verificador" },
+    { "doc_type": "V", "doc_number": "1234", "contains": "entre 5 y 10" },
+    { "doc_type": "V", "doc_number": "12345678901", "contains": "entre 5 y 10" },
+    { "doc_type": "V", "doc_number": "E-12345678", "contains": "prefijo" },
+    { "doc_type": "V", "doc_number": "12a", "contains": "Solo se admiten dígitos" },
+    { "doc_type": "V", "doc_number": null, "contains": "Este campo es obligatorio" }
+  ],
+  "format": [
+    { "doc_type": "V", "doc_number": "12345678", "expected": "V-12345678" },
+    { "doc_type": "J", "doc_number": "012345678", "expected": "J-01234567-8" }
+  ],
+  "phones": [
+    { "value": "0412-1234567", "expected": "04121234567" },
+    { "value": "412 123 4567", "expected": "04121234567" },
+    { "value": "+58 212 5551234", "expected": "02125551234" },
+    { "value": "+1 (305) 555-0100", "expected": "+13055550100" },
+    { "value": "+58 (412) 123-4567", "expected": "04121234567" }
+  ],
+  "phone_errors": ["12", "abc", "1234567890123456"]
+}

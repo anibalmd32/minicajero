@@ -1,6 +1,6 @@
 [workspace]
 resolver = "3"
-members = ["apps/server", "apps/client/src-tauri"]
+members = ["apps/server", "apps/client/src-tauri", "crates/domain"]
 exclude = ["legacy/installer"]
 
 [workspace.lints.rust]

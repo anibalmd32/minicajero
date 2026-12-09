@@ -2253,6 +2253,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "minicajero-domain"
+version = "0.0.1"
+dependencies = [
+ "rand",
+ "serde_json",
+ "thiserror 2.0.21",
+ "time",
+]
+
+[[package]]
 name = "minicajero-server"
 version = "0.0.1"
 dependencies = [
