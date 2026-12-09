@@ -8,8 +8,16 @@
     "verify": "bun run verify:tools && bun run verify:legacy && bun run verify:server && bun run verify:client",
     "verify:tools": "cd tools/check-rules && bun run verify",
     "verify:legacy": "cd legacy/app && bun run verify",
-    "verify:server": "cargo fmt -p minicajero-server --check && cargo clippy -p minicajero-server --all-targets -- -D warnings && cargo test -p minicajero-server && bun tools/check-rules/src/index.ts apps/server",
+    "verify:server": "cargo fmt -p minicajero-server --check && bun run server:lint && bun run server:test && bun run db:check && bun tools/check-rules/src/index.ts apps/server",
     "verify:client": "echo verify:client: todavía no hay cliente",
+    "server:lint": "SQLX_OFFLINE=true cargo clippy -p minicajero-server --all-targets -- -D warnings",
+    "server:test": "SQLX_OFFLINE=true DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo test -p minicajero-server",
+    "db:up": "docker compose -f infra/docker/compose.yml up -d --wait",
+    "db:down": "docker compose -f infra/docker/compose.yml down",
+    "db:reset": "docker compose -f infra/docker/compose.yml down -v && docker compose -f infra/docker/compose.yml up -d --wait",
+    "db:migrate": "cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx migrate run",
+    "db:prepare": "bun run db:migrate && cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx prepare -- --all-targets",
+    "db:check": "bun run db:migrate && cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx prepare --check -- --all-targets",
     "check-rules": "bun tools/check-rules/src/index.ts"
   }
 }

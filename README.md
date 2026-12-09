@@ -26,13 +26,22 @@ package.json       workspace de Bun y scripts de verificación
 - [Bun](https://bun.sh) 1.3 o superior.
 - Rust estable con `cargo`, `clippy` y `rustfmt`.
 
+- Docker (PostgreSQL 18 de desarrollo en `127.0.0.1:5433`) y `sqlx-cli` (`cargo install sqlx-cli --no-default-features --features postgres,rustls`).
+
 ## Verificar
 
 ```sh
 bun install
 cd legacy/app && bun install && cd ../..
+bun run db:up
 bun run verify
 ```
+
+| Base de datos | Qué hace |
+|---|---|
+| `bun run db:up` / `db:down` | Levanta o detiene PostgreSQL (`infra/docker/compose.yml`) |
+| `bun run db:reset` | Borra el volumen y la levanta vacía |
+| `bun run db:prepare` | Aplica migraciones y regenera `apps/server/.sqlx` (modo offline de sqlx) |
 
 | Script | Qué revisa |
 |---|---|

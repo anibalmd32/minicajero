@@ -1,0 +1,35 @@
+use std::time::Duration;
+
+use sqlx::migrate::{MigrateError, Migrator};
+use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::{Postgres, Transaction};
+
+use crate::errors::ApiError;
+
+/// Transacción que los servicios abren y pasan a los repositorios. Si se suelta sin `commit`, se revierte.
+pub type Tx = Transaction<'static, Postgres>;
+
+pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
+
+const MAX_CONNECTIONS: u32 = 10;
+const ACQUIRE_TIMEOUT: Duration = Duration::from_secs(5);
+
+pub fn lazy_pool(database_url: &str) -> Result<PgPool, sqlx::Error> {
+    PgPoolOptions::new()
+        .max_connections(MAX_CONNECTIONS)
+        .acquire_timeout(ACQUIRE_TIMEOUT)
+        .connect_lazy(database_url)
+}
+
+/// Aplica las migraciones pendientes. Falla si la base tiene migraciones que esta versión no conoce.
+pub async fn migrate(pool: &PgPool) -> Result<(), MigrateError> {
+    MIGRATOR.run(pool).await
+}
+
+pub async fn begin(pool: &PgPool) -> Result<Tx, ApiError> {
+    Ok(pool.begin().await?)
+}
+
+pub async fn commit(tx: Tx) -> Result<(), ApiError> {
+    Ok(tx.commit().await?)
+}
