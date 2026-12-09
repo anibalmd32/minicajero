@@ -14,11 +14,15 @@
     "lint": "biome check .",
     "format": "biome check --write .",
     "test": "bun test src",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build",
     "check-rules": "bun ../../tools/check-rules/src/index.ts apps/client/src --exclude=apps/client/src/api/generated",
     "verify": "biome check . && astro check && bun test src && bun run check-rules && astro build"
   },
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
+    "@tauri-apps/api": "2.13.0",
     "astro": "7.4.14",
     "daisyui": "5.8.3",
     "tailwindcss": "4.3.5"
@@ -26,6 +30,7 @@
   "devDependencies": {
     "@astrojs/check": "0.9.12",
     "@biomejs/biome": "2.6.8",
+    "@tauri-apps/cli": "2.13.0",
     "@types/bun": "^1.4.5",
     "typescript": "6.0.3"
   }
