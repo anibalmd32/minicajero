@@ -45,6 +45,7 @@ jobs:
             server:
               - *shared
               - apps/server/**
+              - crates/**
               - .cargo/**
               - clippy.toml
               - rustfmt.toml
@@ -62,6 +63,7 @@ jobs:
             types:
               - *shared
               - apps/server/**
+              - crates/**
               - apps/client/src/api/generated/**
               - .cargo/**
 
@@ -97,9 +99,9 @@ jobs:
         with:
           tool: sqlx-cli@0.9.1
       - name: Formato
-        run: cargo fmt -p minicajero-server --check
+        run: cargo fmt -p minicajero-server -p minicajero-domain --check
       - name: Clippy
-        run: cargo clippy -p minicajero-server --all-targets -- -D warnings
+        run: cargo clippy -p minicajero-server -p minicajero-domain --all-targets -- -D warnings
       - name: Migraciones y datos offline de sqlx
         working-directory: apps/server
         env:
@@ -108,7 +110,7 @@ jobs:
           cargo sqlx migrate run
           cargo sqlx prepare --check -- --all-targets
       - name: Tests
-        run: cargo test -p minicajero-server
+        run: cargo test -p minicajero-server -p minicajero-domain
 
   client:
     needs: changes

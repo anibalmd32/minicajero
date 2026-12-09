@@ -1,0 +1,29 @@
+{
+  "valid": { "nombre": "  Ana  ", "stock": 3, "precio": 10.5, "tipo": "V", "activo": true, "tel": "" },
+  "invalid": { "nombre": "   ", "stock": 1.5, "neg": -1, "precio": 1.234, "tipo": "X", "activo": "si", "texto": 5 },
+  "invalid_details": {
+    "nombre": "Este campo es obligatorio",
+    "stock": "Debe ser un número entero",
+    "neg": "Debe ser mayor o igual que 0",
+    "precio": "Admite como máximo 2 decimales",
+    "tipo": "Valor no permitido. Opciones: V, E, J",
+    "activo": "Debe ser verdadero o falso",
+    "texto": "Debe ser un texto",
+    "ausente": "Este campo es obligatorio"
+  },
+  "non_negative": { "a": -0.01, "b": "10", "c": null },
+  "ranges": { "bajo": 0, "alto": 1000000001 },
+  "ranges_details": {
+    "bajo": "Debe ser mayor o igual que 0,0001",
+    "alto": "Debe ser menor o igual que 1.000.000.000"
+  },
+  "lengths": { "a": "abcdef", "b": "12a" },
+  "lengths_details": { "a": "Debe tener como máximo 5 caracteres", "b": "Solo dígitos" },
+  "count_decimals": [
+    { "value": "10", "decimals": 0 },
+    { "value": "10.5", "decimals": 1 },
+    { "value": "0.30000000000000004", "decimals": 1 },
+    { "value": "36.1234", "decimals": 4 },
+    { "value": "1e-7", "decimals": 7 }
+  ]
+}

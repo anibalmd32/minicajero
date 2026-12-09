@@ -1,0 +1,49 @@
+{
+  "to_cents": [
+    { "amount": "10.5", "cents": 1050 },
+    { "amount": "1.005", "cents": 101 },
+    { "amount": "0.30000000000000004", "cents": 30 },
+    { "amount": "19.99", "cents": 1999 },
+    { "amount": "-1.005", "cents": -101 },
+    { "amount": "0", "cents": 0 },
+    { "amount": "1e-7", "cents": 0 },
+    { "amount": "123456.78", "cents": 12345678 }
+  ],
+  "to_cents_invalid": ["NaN", "", "abc", "1e400"],
+  "from_cents": [
+    { "cents": 1050, "amount": "10.5" },
+    { "cents": 12345678, "amount": "123456.78" }
+  ],
+  "round_to": [
+    { "value": "1.005", "decimals": 2, "expected": "1.01" },
+    { "value": "-2.5", "decimals": 0, "expected": "-3" },
+    { "value": "36.12345", "decimals": 4, "expected": "36.1235" }
+  ],
+  "normalize_rate": [
+    { "rate": "36.123456", "expected": "36.1235" },
+    { "rate": "0", "expected": null },
+    { "rate": "0.00001", "expected": null },
+    { "rate": "-5", "expected": null }
+  ],
+  "usd_to_bs": [
+    { "usd": 1000, "rate": "888.891", "bs": 888891 },
+    { "usd": 1, "rate": "36.125", "bs": 36 },
+    { "usd": 3, "rate": "36.15", "bs": 108 },
+    { "usd": 2, "rate": "0.25", "bs": 1 },
+    { "usd": -2, "rate": "0.25", "bs": -1 },
+    { "usd": 0, "rate": "50", "bs": 0 },
+    { "usd": 10000000000, "rate": "1234.5678", "bs": 12345678000000 }
+  ],
+  "bs_to_usd": [
+    { "bs": 888891, "rate": "888.891", "usd": 1000 },
+    { "bs": 10000, "rate": "36.5", "usd": 274 }
+  ],
+  "percent_of": [
+    { "cents": 1005, "percent": "16", "expected": 161 },
+    { "cents": 5, "percent": "10", "expected": 1 },
+    { "cents": 10000, "percent": "16.25", "expected": 1625 },
+    { "cents": 12345, "percent": "0", "expected": 0 },
+    { "cents": 12345, "percent": "100", "expected": 12345 }
+  ],
+  "percent_invalid": ["-1", "NaN"]
+}
