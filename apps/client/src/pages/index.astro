@@ -1,0 +1,68 @@
+---
+import Amount from "../components/Amount.astro";
+import Panel from "../components/Panel.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import CustomerDialog from "../screens/muestra/CustomerDialog.astro";
+import ProductsTable from "../screens/muestra/ProductsTable.astro";
+import { SAMPLE_RATE } from "../screens/muestra/sample-products";
+---
+
+<BaseLayout title="Muestra del tema" description="Componentes de MiniCajero con su tema: botones, tabla, formulario, modal y avisos.">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Muestra del tema</h1>
+    <button id="nuevo-cliente" type="button" class="btn btn-primary">Nuevo cliente</button>
+  </div>
+
+  <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+    <div class="grid min-w-0 gap-6 lg:col-span-7">
+      <Panel title="Inventario" id="inventario">
+        <ProductsTable />
+      </Panel>
+      <Panel title="Estado de la tasa">
+        <div class="grid gap-3">
+          <div role="status" class="alert alert-soft alert-success">
+            Tasa actualizada a las 9:00 a. m. · Bs {SAMPLE_RATE.toLocaleString("es-VE")} por dólar
+          </div>
+          <div role="status" class="alert alert-soft alert-warning text-amber-text">
+            Sin conexión a internet: la tasa podría no estar actualizada.
+          </div>
+        </div>
+      </Panel>
+    </div>
+
+    <div class="grid min-w-0 content-start gap-6 lg:col-span-5">
+      <Panel title="Cobro" id="ventas">
+        <dl class="grid grid-cols-[1fr_auto] gap-y-2">
+          <dt class="text-ink-soft">Subtotal</dt>
+          <dd class="text-right"><Amount usdCents={3485} rate={SAMPLE_RATE} /></dd>
+          <dt class="text-ink-soft">IVA (0 %)</dt>
+          <dd class="text-right"><Amount usdCents={0} rate={SAMPLE_RATE} /></dd>
+        </dl>
+        <div class="mt-3 border-t border-base-300 pt-3">
+          <p class="text-ink-soft text-sm font-semibold">Total</p>
+          <p class="amount text-[1.75rem] font-bold leading-tight"><Amount usdCents={3485} rate={SAMPLE_RATE} /></p>
+        </div>
+        <button type="button" class="btn btn-accent btn-block mt-4 font-bold">Cobrar $ 34,85</button>
+      </Panel>
+      <Panel title="Botones">
+        <div class="flex flex-wrap gap-2">
+          <button type="button" class="btn btn-primary">Guardar</button>
+          <button type="button" class="btn btn-outline">Cancelar</button>
+          <button type="button" class="btn btn-error">Anular factura</button>
+          <button type="button" class="btn btn-success btn-outline">Registrar abono</button>
+          <button type="button" class="btn btn-primary" disabled>
+            <span class="loading loading-spinner loading-sm" aria-hidden="true"></span>
+            Guardando
+          </button>
+          <button id="probar-aviso" type="button" class="btn btn-ghost">Probar aviso</button>
+        </div>
+      </Panel>
+    </div>
+  </div>
+
+  <CustomerDialog />
+</BaseLayout>
+
+<script>
+  import "../screens/muestra/index.ts";
+</script>

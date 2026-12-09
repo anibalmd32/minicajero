@@ -1,0 +1,16 @@
+---
+import { formatBs, formatUsd, usdToBsCents } from "../ui/money-format";
+
+interface Props {
+  usdCents: number;
+  rate: number;
+  stacked?: boolean;
+}
+
+const { usdCents, rate, stacked = false } = Astro.props;
+---
+
+<span class:list={["amount inline-flex whitespace-nowrap", stacked ? "flex-col items-end" : "items-baseline gap-1"]}>
+  <span>{formatUsd(usdCents)}</span>
+  <span class="amount-secondary">({formatBs(usdToBsCents(usdCents, rate))})</span>
+</span>
