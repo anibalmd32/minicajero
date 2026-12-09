@@ -10,16 +10,18 @@ async fn json_of(response: rocket::local::asynchronous::LocalResponse<'_>) -> Va
 }
 
 #[rocket::async_test]
-async fn health_identifica_la_app() {
+async fn health_responde_503_sin_base_y_el_proceso_sigue() {
     let client = support::client().await;
-    let response = client.get("/api/v1/health").dispatch().await;
-    assert_eq!(response.status(), Status::Ok);
-    assert_eq!(response.content_type(), Some(ContentType::JSON));
-    let body = json_of(response).await;
-    assert_eq!(
-        body,
-        json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "ok" })
-    );
+    for _ in 0..2 {
+        let response = client.get("/api/v1/health").dispatch().await;
+        assert_eq!(response.status(), Status::ServiceUnavailable);
+        assert_eq!(response.content_type(), Some(ContentType::JSON));
+        let body = json_of(response).await;
+        assert_eq!(
+            body,
+            json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "unavailable" })
+        );
+    }
 }
 
 #[rocket::async_test]

@@ -1,0 +1,22 @@
+name: minicajero
+
+services:
+  postgres:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${MC_DB_USER:-minicajero}
+      POSTGRES_PASSWORD: ${MC_DB_PASSWORD:-minicajero}
+      POSTGRES_DB: ${MC_DB_NAME:-minicajero}
+    ports:
+      - "127.0.0.1:${MC_DB_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+volumes:
+  pgdata:

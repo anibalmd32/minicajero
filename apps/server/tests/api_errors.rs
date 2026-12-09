@@ -27,10 +27,9 @@ fn too_many() -> Result<&'static str, ApiError> {
 }
 
 async fn get_json(path: &str) -> (Status, Value) {
-    let rocket = support::test_rocket().mount("/api/v1/errores", routes![conflict, internal, too_many]);
-    let client = rocket::local::asynchronous::Client::tracked(rocket)
-        .await
-        .expect("instancia de Rocket válida");
+    let rocket = support::test_rocket(support::unreachable_pool())
+        .mount("/api/v1/errores", routes![conflict, internal, too_many]);
+    let client = support::client_with(rocket).await;
     let response = client.get(path).dispatch().await;
     let status = response.status();
     (status, response.into_json::<Value>().await.expect("cuerpo JSON"))

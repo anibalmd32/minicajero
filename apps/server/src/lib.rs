@@ -1,4 +1,5 @@
 pub mod config;
+pub mod db;
 pub mod errors;
 pub mod guards;
 pub mod repositories;
@@ -8,10 +9,11 @@ pub mod telemetry;
 
 use rocket::config::LogLevel;
 use rocket::{Build, Config, Rocket};
+use sqlx::PgPool;
 
 use crate::config::AppConfig;
 
-pub fn build(config: AppConfig) -> Rocket<Build> {
+pub fn build(config: AppConfig, pool: PgPool) -> Rocket<Build> {
     let figment = Config::figment()
         .merge(("port", config.port))
         .merge(("address", config.address()))
@@ -21,6 +23,7 @@ pub fn build(config: AppConfig) -> Rocket<Build> {
     rocket::custom(figment)
         .attach(telemetry::RequestLogger)
         .manage(config)
+        .manage(pool)
         .mount("/api/v1", routes::api_routes())
         .register("/", routes::catchers::all())
 }
