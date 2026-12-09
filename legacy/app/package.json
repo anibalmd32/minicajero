@@ -15,13 +15,12 @@
     "icon": "bun scripts/generate-icon.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check-rules": "bun scripts/check-rules/index.ts",
-    "verify": "tsc --noEmit && biome check . && bun scripts/check-rules/index.ts && bun test"
+    "check-rules": "bun ../../tools/check-rules/src/index.ts legacy/app legacy/installer/src",
+    "verify": "tsc --noEmit && biome check . && bun run check-rules && bun test"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.8",
-    "@types/bun": "^1.4.4",
-    "oxc-parser": "0.159.0"
+    "@types/bun": "^1.4.4"
   },
   "peerDependencies": {
     "typescript": "^5"

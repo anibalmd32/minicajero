@@ -5,7 +5,7 @@ pub static APP_EXE: &[u8] = include_bytes!(env!("MINICAJERO_APP_EXE_PATH"));
 #[cfg(test)]
 pub static APP_EXE: &[u8] = b"MZ";
 
-/// Versión de la aplicación (la de `app/package.json`).
+/// Versión de la aplicación (la de `legacy/app/package.json`).
 pub const VERSION: &str = env!("MINICAJERO_VERSION");
 
 /// Nombre visible de la aplicación.
