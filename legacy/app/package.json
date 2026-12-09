@@ -15,7 +15,7 @@
     "icon": "bun scripts/generate-icon.ts",
     "lint": "biome check .",
     "format": "biome check --write .",
-    "check-rules": "bun ../../tools/check-rules/src/index.ts legacy/app legacy/installer/src",
+    "check-rules": "bun ../../tools/check-rules/src/index.ts legacy/app legacy/installer/src --rust-length-only",
     "verify": "tsc --noEmit && biome check . && bun run check-rules && bun test"
   },
   "devDependencies": {

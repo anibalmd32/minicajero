@@ -58,10 +58,17 @@ describe("parseTargets", () => {
     expect(parseTargets(["apps/client/src", "--exclude=apps/client/src/api/generated"])).toEqual({
       include: ["apps/client/src"],
       exclude: ["apps/client/src/api/generated"],
+      rustLengthOnly: false,
     });
   });
 
   test("exige al menos una carpeta", () => {
     expect(() => parseTargets(["--exclude=x"])).toThrow();
+  });
+});
+
+describe("parseTargets con opciones", () => {
+  test("reconoce --rust-length-only", () => {
+    expect(parseTargets(["legacy/installer/src", "--rust-length-only"]).rustLengthOnly).toBe(true);
   });
 });

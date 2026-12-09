@@ -8,7 +8,7 @@
     "verify": "bun run verify:tools && bun run verify:legacy && bun run verify:server && bun run verify:client",
     "verify:tools": "cd tools/check-rules && bun run verify",
     "verify:legacy": "cd legacy/app && bun run verify",
-    "verify:server": "echo verify:server: todavía no hay servidor",
+    "verify:server": "cargo fmt -p minicajero-server --check && cargo clippy -p minicajero-server --all-targets -- -D warnings && cargo test -p minicajero-server && bun tools/check-rules/src/index.ts apps/server",
     "verify:client": "echo verify:client: todavía no hay cliente",
     "check-rules": "bun tools/check-rules/src/index.ts"
   }
