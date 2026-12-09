@@ -1,0 +1,48 @@
+//! Valores enumerados de la plataforma, con su forma de texto en la base y en la API.
+
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+macro_rules! text_enum {
+    ($(#[$doc:meta])* $name:ident { $($variant:ident => $text:literal),+ $(,)? }) => {
+        $(#[$doc])*
+        #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash, Serialize, Deserialize, TS)]
+        #[ts(export)]
+        pub enum $name {
+            $(#[serde(rename = $text)] $variant),+
+        }
+
+        impl $name {
+            /// Todos los valores, en el orden en que se muestran en los errores.
+            pub const ALL: &'static [&'static str] = &[$($text),+];
+
+            pub fn as_str(self) -> &'static str {
+                match self {
+                    $(Self::$variant => $text),+
+                }
+            }
+
+            pub fn parse(text: &str) -> Option<Self> {
+                match text {
+                    $($text => Some(Self::$variant),)+
+                    _ => None,
+                }
+            }
+        }
+    };
+}
+
+text_enum!(
+    /// Plataforma de un dispositivo.
+    Platform { Web => "web", Windows => "windows", Android => "android" }
+);
+
+text_enum!(
+    /// Rol de un usuario. La primera versión solo crea dueños.
+    UserRole { Owner => "owner", Cashier => "cashier" }
+);
+
+text_enum!(
+    /// Cómo se dio de alta un dispositivo.
+    DeviceOrigin { Activation => "activation", Login => "login", Link => "link" }
+);

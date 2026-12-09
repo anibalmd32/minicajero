@@ -3,8 +3,10 @@ pub mod db;
 pub mod dto;
 pub mod errors;
 pub mod guards;
+pub mod models;
 pub mod repositories;
 pub mod routes;
+pub mod scope;
 pub mod services;
 pub mod telemetry;
 

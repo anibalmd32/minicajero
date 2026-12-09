@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE business_counters SET event_seq = event_seq + 1\n         WHERE business_id = $1 RETURNING event_seq",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event_seq",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "business_counters",
+            "name": "event_seq"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "c378f7a2c3b81f3630680def10554009d7319eb3b5083386c9981ecbb3353a30"
+}

@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT max_devices FROM businesses WHERE id = $1 FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "max_devices",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "max_devices"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "ec80068132f8eda0e8aef86e6b73d6d3809c179d9ebb1a760d49e96dfaea9c86"
+}
