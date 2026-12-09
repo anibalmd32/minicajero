@@ -6,13 +6,19 @@ use rocket::response::{self, Responder};
 use rocket::serde::json::Json;
 use serde::Serialize;
 use thiserror::Error;
+use ts_rs::TS;
 
 pub type ErrorDetails = BTreeMap<String, String>;
 
-#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+/// Cuerpo de toda respuesta de error de la API.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
 pub struct ApiErrorBody {
+    /// Mensaje para mostrar a la persona, en español.
     pub error: String,
+    /// Errores de validación por campo: nombre del campo → mensaje.
     #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
     pub details: Option<ErrorDetails>,
 }
 
