@@ -1,2 +1,14 @@
+//! Acceso a datos: el único lugar con SQL.
+//!
+//! Convenciones:
+//! - Cada función recibe la conexión o la transacción que abrió el servicio; ningún repositorio abre transacciones.
+//! - Toda función que lee o escribe datos de un negocio recibe `&BusinessScope` y filtra por su `business_id`.
+//!   Las únicas búsquedas globales son las que descubren el negocio (token de dispositivo, correo al entrar,
+//!   claves y códigos por su hash) y las de `mc-admin`; su nombre y su documentación lo dicen.
+
 pub mod app_meta;
+pub mod businesses;
+pub mod counters;
+pub mod devices;
 pub mod health;
+pub mod users;

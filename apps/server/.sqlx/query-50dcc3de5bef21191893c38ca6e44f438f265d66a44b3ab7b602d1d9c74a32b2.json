@@ -1,0 +1,33 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO devices (business_id, user_id, name, platform, origin, token_hash)\n           VALUES ($1, $2, $3, $4, $5, $6) RETURNING id AS \"id: DeviceId\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id: DeviceId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "devices",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "50dcc3de5bef21191893c38ca6e44f438f265d66a44b3ab7b602d1d9c74a32b2"
+}

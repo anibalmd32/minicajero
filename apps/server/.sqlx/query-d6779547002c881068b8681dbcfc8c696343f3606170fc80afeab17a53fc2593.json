@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE business_counters SET invoice_number = invoice_number + 1\n         WHERE business_id = $1 RETURNING invoice_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "invoice_number",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "business_counters",
+            "name": "invoice_number"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "d6779547002c881068b8681dbcfc8c696343f3606170fc80afeab17a53fc2593"
+}

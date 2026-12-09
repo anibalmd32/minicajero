@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO businesses (name, max_devices) VALUES ($1, $2) RETURNING id AS \"id: BusinessId\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id: BusinessId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "035001c64e14d84e2d07f59d3f75ebbd4229a453628f0ec4a9905183e97a1267"
+}
