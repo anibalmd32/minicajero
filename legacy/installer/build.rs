@@ -11,7 +11,7 @@ fn main() {
     let version = app_version(&app_dir.join("package.json"));
     let icon = app_dir.join("assets").join("minicajero.ico");
     let manifest = manifest_dir.join("resources").join("setup.manifest");
-    require_file(&icon, "falta el icono: genéralo con `cd app && bun run icon`");
+    require_file(&icon, "falta el icono: genéralo con `cd legacy/app && bun run icon`");
 
     println!("cargo:rerun-if-env-changed={APP_EXE_ENV}");
     println!("cargo:rerun-if-changed={}", app_exe.display());
@@ -35,7 +35,7 @@ fn app_executable(app_dir: &Path) -> PathBuf {
         .unwrap_or_else(|| app_dir.join("dist").join("minicajero.exe"));
     require_file(
         &path,
-        "falta el binario de la app: compílalo primero con `cd app && bun run build` (o usa installer/build.ps1)",
+        "falta el binario de la app: compílalo primero con `cd legacy/app && bun run build` (o usa legacy/installer/build.ps1)",
     );
     fs::canonicalize(&path).unwrap_or(path)
 }

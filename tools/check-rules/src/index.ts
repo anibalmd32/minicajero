@@ -3,6 +3,7 @@ import { checkCss } from "./css-rules";
 import { checkFileLength } from "./file-length";
 import type { RuleViolation } from "./rule-violation";
 import { loadSourceFiles, type SourceFile } from "./source-files";
+import { parseTargets } from "./targets";
 import { checkTypeScript } from "./typescript-rules";
 
 function checkFile(file: SourceFile): RuleViolation[] {
@@ -22,7 +23,7 @@ function report(violations: RuleViolation[], fileCount: number): void {
 }
 
 const repositoryRoot = resolve(import.meta.dir, "../../..");
-const files = await loadSourceFiles(repositoryRoot, process.cwd());
+const files = await loadSourceFiles(repositoryRoot, process.cwd(), parseTargets(process.argv.slice(2)));
 const violations = files.flatMap(checkFile);
 report(violations, files.length);
 process.exit(violations.length > 0 ? 1 : 0);

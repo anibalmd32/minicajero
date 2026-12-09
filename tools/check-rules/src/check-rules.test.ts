@@ -3,6 +3,7 @@ import { findCssComments } from "./css-rules";
 import { checkFileLength, countLines } from "./file-length";
 import { createLineIndex } from "./line-index";
 import { MAX_FILE_LINES, MAX_FUNCTION_LINES } from "./rule-violation";
+import { parseTargets } from "./targets";
 import { checkTypeScript } from "./typescript-rules";
 
 const typescriptFile = (text: string) => ({ path: "sample.ts", language: "typescript" as const, text });
@@ -49,5 +50,18 @@ describe("checkTypeScript", () => {
 describe("findCssComments", () => {
   test("encuentra comentarios fuera de cadenas", () => {
     expect(findCssComments('a { content: "/* no */"; } /* sí */')).toEqual([27]);
+  });
+});
+
+describe("parseTargets", () => {
+  test("separa carpetas incluidas y excluidas", () => {
+    expect(parseTargets(["apps/client/src", "--exclude=apps/client/src/api/generated"])).toEqual({
+      include: ["apps/client/src"],
+      exclude: ["apps/client/src/api/generated"],
+    });
+  });
+
+  test("exige al menos una carpeta", () => {
+    expect(() => parseTargets(["--exclude=x"])).toThrow();
   });
 });

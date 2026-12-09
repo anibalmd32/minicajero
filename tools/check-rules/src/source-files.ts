@@ -6,6 +6,11 @@ export type SourceFile = {
   text: string;
 };
 
+export type CheckTargets = {
+  include: string[];
+  exclude: string[];
+};
+
 const LANGUAGE_BY_EXTENSION: Record<string, SourceFile["language"]> = {
   ".ts": "typescript",
   ".css": "css",
@@ -17,16 +22,24 @@ function languageOf(path: string): SourceFile["language"] | undefined {
   return LANGUAGE_BY_EXTENSION[extension];
 }
 
-async function trackedFiles(repositoryRoot: string): Promise<string[]> {
-  const output =
-    await Bun.$`git -C ${repositoryRoot} ls-files --cached --others --exclude-standard -- app installer/src`.text();
+function pathspecs(targets: CheckTargets): string[] {
+  return [...targets.include, ...targets.exclude.map((path) => `:(exclude)${path}`)];
+}
+
+async function trackedFiles(repositoryRoot: string, targets: CheckTargets): Promise<string[]> {
+  const specs = pathspecs(targets);
+  const output = await Bun.$`git -C ${repositoryRoot} ls-files --cached --others --exclude-standard -- ${specs}`.text();
   return output.split("\n").filter((path) => path.length > 0);
 }
 
-/** Lee los archivos versionados de la app y del instalador que vigilan las reglas. */
-export async function loadSourceFiles(repositoryRoot: string, cwd: string): Promise<SourceFile[]> {
+/** Lee los archivos versionados (o nuevos sin ignorar) de las carpetas indicadas, relativas a la raíz del repositorio. */
+export async function loadSourceFiles(
+  repositoryRoot: string,
+  cwd: string,
+  targets: CheckTargets,
+): Promise<SourceFile[]> {
   const files: SourceFile[] = [];
-  for (const path of await trackedFiles(repositoryRoot)) {
+  for (const path of await trackedFiles(repositoryRoot, targets)) {
     const language = languageOf(path);
     const absolutePath = join(repositoryRoot, path);
     const file = Bun.file(absolutePath);

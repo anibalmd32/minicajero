@@ -1,0 +1,19 @@
+{
+  "name": "@minicajero/check-rules",
+  "version": "0.0.1",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "check": "bun src/index.ts",
+    "test": "bun test",
+    "typecheck": "tsc --noEmit",
+    "lint": "biome check .",
+    "verify": "tsc --noEmit && biome check . && bun src/index.ts tools/check-rules && bun test"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "2.6.8",
+    "@types/bun": "^1.4.4",
+    "oxc-parser": "0.159.0",
+    "typescript": "^5"
+  }
+}
