@@ -1,0 +1,209 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  CARGO_TERM_COLOR: always
+  SQLX_OFFLINE: "true"
+  DATABASE_URL: postgres://minicajero:minicajero@127.0.0.1:5433/minicajero
+
+jobs:
+  changes:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      server: ${{ steps.filter.outputs.server }}
+      client: ${{ steps.filter.outputs.client }}
+      tauri: ${{ steps.filter.outputs.tauri }}
+      legacy: ${{ steps.filter.outputs.legacy }}
+      types: ${{ steps.filter.outputs.types }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        id: filter
+        with:
+          filters: |
+            shared: &shared
+              - .github/workflows/ci.yml
+              - Cargo.toml
+              - Cargo.lock
+              - package.json
+              - bun.lock
+              - tools/**
+            server:
+              - *shared
+              - apps/server/**
+              - .cargo/**
+              - clippy.toml
+              - rustfmt.toml
+            client:
+              - *shared
+              - apps/client/**
+            tauri:
+              - *shared
+              - apps/client/**
+              - clippy.toml
+              - rustfmt.toml
+            legacy:
+              - legacy/**
+              - tools/**
+            types:
+              - *shared
+              - apps/server/**
+              - apps/client/src/api/generated/**
+              - .cargo/**
+
+  server:
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: minicajero
+          POSTGRES_PASSWORD: minicajero
+          POSTGRES_DB: minicajero
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd "pg_isready -U minicajero -d minicajero"
+          --health-interval 2s
+          --health-timeout 5s
+          --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: server
+      - uses: taiki-e/install-action@ddbdb3c12fbe943b2930a6348dda5ca57d70454f # v2.90.18
+        with:
+          tool: sqlx-cli@0.9.1
+      - name: Formato
+        run: cargo fmt -p minicajero-server --check
+      - name: Clippy
+        run: cargo clippy -p minicajero-server --all-targets -- -D warnings
+      - name: Migraciones y datos offline de sqlx
+        working-directory: apps/server
+        env:
+          SQLX_OFFLINE: "false"
+        run: |
+          cargo sqlx migrate run
+          cargo sqlx prepare --check -- --all-targets
+      - name: Tests
+        run: cargo test -p minicajero-server
+
+  client:
+    needs: changes
+    if: needs.changes.outputs.client == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+      - run: bun install --frozen-lockfile
+      - name: Biome
+        working-directory: apps/client
+        run: bunx biome ci .
+      - name: astro check
+        working-directory: apps/client
+        run: bun run check
+      - name: Tests
+        working-directory: apps/client
+        run: bun run test
+      - name: check-rules
+        run: bun run verify:tools && cd apps/client && bun run check-rules
+      - name: Build
+        working-directory: apps/client
+        run: bun run build
+
+  tauri:
+    needs: changes
+    if: needs.changes.outputs.tauri == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Dependencias de WebKitGTK
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: tauri
+      - run: bun install --frozen-lockfile
+      - name: Build del cliente (frontendDist)
+        working-directory: apps/client
+        run: bun run build
+      - name: Formato
+        run: cargo fmt -p minicajero-desktop --check
+      - name: cargo check
+        run: cargo check -p minicajero-desktop
+
+  legacy:
+    needs: changes
+    if: needs.changes.outputs.legacy == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - run: bun install --frozen-lockfile
+      - working-directory: legacy/app
+        run: bun install --frozen-lockfile
+      - run: bun run verify:legacy
+
+  types:
+    needs: changes
+    if: needs.changes.outputs.types == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        with:
+          bun-version: 1.3.14
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+        with:
+          toolchain: stable
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          key: types
+      - name: Regenerar tipos
+        run: bun run types:generate
+      - name: Sin deriva
+        run: |
+          git status --porcelain -- apps/client/src/api/generated
+          test -z "$(git status --porcelain -- apps/client/src/api/generated)"
