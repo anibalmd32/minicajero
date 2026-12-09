@@ -1,0 +1,38 @@
+---
+const links = [
+  { href: "/", label: "Muestra", active: true },
+  { href: "#ventas", label: "Ventas", active: false },
+  { href: "#inventario", label: "Inventario", active: false },
+];
+---
+
+<header class="navbar bg-neutral text-neutral-content min-h-14 px-4">
+  <div class="navbar-start w-auto flex-1 gap-2">
+    <a href="/" class="flex items-center gap-2 text-lg font-bold">
+      <img src="/minicajero.svg" alt="" width="28" height="28" />
+      MiniCajero
+    </a>
+  </div>
+  <nav class="navbar-end hidden flex-1 sm:flex" aria-label="Principal">
+    <ul class="flex gap-1">
+      {
+        links.map((link) => (
+          <li>
+            <a
+              href={link.href}
+              aria-current={link.active ? "page" : undefined}
+              class:list={[
+                "block border-b-[3px] px-2 py-2 font-semibold transition-colors",
+                link.active
+                  ? "border-accent text-neutral-content"
+                  : "border-transparent text-neutral-content/70 hover:text-neutral-content",
+              ]}
+            >
+              {link.label}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+</header>

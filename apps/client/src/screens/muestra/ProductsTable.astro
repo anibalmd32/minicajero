@@ -1,0 +1,41 @@
+---
+import Amount from "../../components/Amount.astro";
+import { SAMPLE_PRODUCTS, SAMPLE_RATE, stockLevel } from "./sample-products";
+
+const badgeByLevel = {
+  ok: "badge badge-ghost",
+  low: "badge border-warning/40 bg-warning/15 font-bold text-amber-text",
+  out: "badge badge-error badge-soft font-bold",
+};
+---
+
+<div class="overflow-x-auto">
+  <table class="table">
+    <thead>
+      <tr class="text-ink-soft">
+        <th class="hidden sm:table-cell">Código</th>
+        <th>Producto</th>
+        <th class="text-right">Precio</th>
+        <th class="text-right">Stock</th>
+      </tr>
+    </thead>
+    <tbody>
+      {
+        SAMPLE_PRODUCTS.map((product) => (
+          <tr class="hover:bg-primary/5">
+            <td class="hidden text-ink-soft sm:table-cell">{product.code}</td>
+            <td class="font-semibold">{product.name}</td>
+            <td class="text-right">
+              <Amount usdCents={product.priceUsdCents} rate={SAMPLE_RATE} stacked />
+            </td>
+            <td class="text-right">
+              <span class:list={[badgeByLevel[stockLevel(product.stock)], "whitespace-nowrap"]}>
+                {product.stock === 0 ? "Sin stock" : product.stock}
+              </span>
+            </td>
+          </tr>
+        ))
+      }
+    </tbody>
+  </table>
+</div>
