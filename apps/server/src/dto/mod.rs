@@ -4,5 +4,6 @@ pub mod customers;
 pub mod devices;
 pub mod exchange_rates;
 pub mod numbers;
+pub mod products;
 pub mod session;
 pub mod settings;
