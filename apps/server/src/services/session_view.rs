@@ -46,5 +46,8 @@ pub async fn session_created(
     token: String,
 ) -> Result<SessionCreatedBody, ApiError> {
     let session = load_session(conn, scope).await?;
-    Ok(SessionCreatedBody { token, session })
+    Ok(SessionCreatedBody {
+        token: Some(token),
+        session,
+    })
 }

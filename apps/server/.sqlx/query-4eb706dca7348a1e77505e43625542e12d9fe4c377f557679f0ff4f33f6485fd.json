@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE devices SET last_seen_at = now()\n         WHERE business_id = $1 AND id = $2 AND last_seen_at < now() - interval '1 minute'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4eb706dca7348a1e77505e43625542e12d9fe4c377f557679f0ff4f33f6485fd"
+}

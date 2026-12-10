@@ -1,0 +1,12 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE devices SET revoked_at = now()\n         WHERE revoked_at IS NULL AND last_seen_at <= now() - interval '90 days'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": []
+    },
+    "nullable": []
+  },
+  "hash": "c646376a729ba908ccdd193f2d72ec7ede4e7e312a8a2c23d9f7c981d23dbbc8"
+}

@@ -12,4 +12,5 @@ pub mod businesses;
 pub mod counters;
 pub mod devices;
 pub mod health;
+pub mod link_codes;
 pub mod users;

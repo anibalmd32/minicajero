@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT count(*) AS \"count!\" FROM devices WHERE business_id = $1 AND revoked_at IS NULL",
+  "query": "SELECT count(*) AS \"count!\" FROM devices\n           WHERE business_id = $1 AND revoked_at IS NULL AND last_seen_at > now() - interval '90 days'",
   "describe": {
     "columns": [
       {
@@ -19,5 +19,5 @@
       null
     ]
   },
-  "hash": "a62d7b37643785dbbaba0a66d3dc88f7b6021ef7c58d1feec5716382b4e81757"
+  "hash": "0db85ab5a651f5cc22cc48f3c91d6f2738108eeae1f820eb9464a7c7ce29a969"
 }

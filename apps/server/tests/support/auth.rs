@@ -48,3 +48,55 @@ pub async fn activated_business(client: &Client, pool: &PgPool, email: &str) -> 
     let token = body["token"].as_str().expect("token").to_owned();
     (token, body)
 }
+
+/// Cuerpo de `POST /auth/login`.
+pub fn login_body(email: &str, password: &str, platform: &str) -> Value {
+    json!({ "email": email, "password": password, "device_name": "Teléfono", "platform": platform })
+}
+
+/// `POST /api/v1/auth/login` y su respuesta.
+pub async fn login(client: &Client, body: &Value) -> (Status, Value) {
+    let response = client
+        .post("/api/v1/auth/login")
+        .header(ContentType::JSON)
+        .body(body.to_string())
+        .dispatch()
+        .await;
+    let status = response.status();
+    (status, response.into_json::<Value>().await.unwrap_or(Value::Null))
+}
+
+/// Cabecera `Authorization: Bearer`.
+pub fn bearer(token: &str) -> rocket::http::Header<'static> {
+    rocket::http::Header::new("Authorization", format!("Bearer {token}"))
+}
+
+/// Petición autenticada sin cuerpo y su respuesta.
+pub async fn send(client: &Client, method: rocket::http::Method, path: &str, token: &str) -> (Status, Value) {
+    let response = client
+        .req(method, path.to_owned())
+        .header(bearer(token))
+        .dispatch()
+        .await;
+    let status = response.status();
+    (status, response.into_json::<Value>().await.unwrap_or(Value::Null))
+}
+
+/// Petición autenticada con cuerpo JSON y su respuesta.
+pub async fn send_json(
+    client: &Client,
+    method: rocket::http::Method,
+    path: &str,
+    token: &str,
+    body: &Value,
+) -> (Status, Value) {
+    let response = client
+        .req(method, path.to_owned())
+        .header(bearer(token))
+        .header(ContentType::JSON)
+        .body(body.to_string())
+        .dispatch()
+        .await;
+    let status = response.status();
+    (status, response.into_json::<Value>().await.unwrap_or(Value::Null))
+}
