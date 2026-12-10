@@ -1,0 +1,17 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+<main id="contenido" class="mx-auto grid min-h-dvh w-full max-w-md content-center gap-4 px-4 py-8">
+  <header class="flex items-center justify-center gap-3">
+    <img src="/minicajero.svg" alt="" width="44" height="44" />
+    <p class="text-2xl font-bold tracking-tight">MiniCajero</p>
+  </header>
+  <h1 class="sr-only">{title}</h1>
+  <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" role="status" data-motivo></p>
+  <slot />
+</main>

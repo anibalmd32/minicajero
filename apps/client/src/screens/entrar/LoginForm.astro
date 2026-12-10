@@ -1,0 +1,20 @@
+---
+import Field from "../../components/Field.astro";
+import FormError from "./FormError.astro";
+import SubmitButton from "./SubmitButton.astro";
+---
+
+<form class="grid gap-1" data-acceso="entrar">
+  <FormError />
+  <Field label="Correo" name="email" id="entrar-correo" type="email" autocomplete="email" inputmode="email" required />
+  <Field label="Contraseña" name="password" id="entrar-clave" type="password" autocomplete="current-password" required />
+  <Field
+    label="Nombre de este dispositivo"
+    name="device_name"
+    id="entrar-dispositivo"
+    maxlength="60"
+    hint="Así lo verás en la lista de dispositivos."
+    required
+  />
+  <SubmitButton label="Entrar" accent />
+</form>

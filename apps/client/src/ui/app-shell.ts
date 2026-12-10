@@ -14,7 +14,7 @@ async function loadDisplayCurrency(): Promise<void> {
   if (settings) setDisplayCurrency(settings.display_currency);
 }
 
-function pageSession(): Promise<SessionBody | null> {
+async function pageSession(): Promise<SessionBody | null> {
   if (document.body.dataset.requiereSesion === "true") return requireAccess();
   return getSession().catch(() => null);
 }

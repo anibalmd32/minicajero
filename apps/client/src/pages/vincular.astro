@@ -1,0 +1,32 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AccessShell from "../screens/entrar/AccessShell.astro";
+import LinkForm from "../screens/entrar/LinkForm.astro";
+
+const PLAY_STORE_URL = "https://play.google.com/store/apps/details?id=com.minicajero.app";
+---
+
+<BaseLayout title="Vincular dispositivo" description="Vincula este dispositivo a tu negocio en MiniCajero con un código.">
+  <AccessShell title="Vincular este dispositivo">
+    <section class="hidden rounded-box border border-base-300 bg-base-100 p-4 text-center sm:p-6" data-instalar>
+      <h2 class="text-lg font-bold">Usa MiniCajero en este teléfono</h2>
+      <p class="mt-2 text-ink-soft">Instala la app y, al abrirla, escribe este código en «Tengo un código». Úsalo pronto: vence a los 10 minutos.</p>
+      <p class="mt-4 text-3xl font-bold tracking-widest tabular-nums" data-codigo-grande></p>
+      <button type="button" class="btn btn-outline btn-sm mt-2" data-copiar>Copiar código</button>
+      <a class="btn btn-accent btn-block mt-5 font-bold" href={PLAY_STORE_URL} rel="noopener noreferrer">Instalar desde Google Play</a>
+      <button type="button" class="btn btn-ghost btn-block mt-2" data-usar-navegador>Seguir en este navegador</button>
+    </section>
+    <section class="rounded-box border border-base-300 bg-base-100 p-4 sm:p-6" data-formulario>
+      <h2 class="mb-2 text-lg font-bold">Vincular este dispositivo</h2>
+      <LinkForm idPrefix="vincular" />
+    </section>
+    <p class="text-center text-sm"><a class="link text-info font-semibold" href="/entrar">Entrar con correo y contraseña</a></p>
+  </AccessShell>
+</BaseLayout>
+
+<script>
+  import "../screens/vincular/capture-code.ts";
+</script>
+<script>
+  import "../screens/vincular/index.ts";
+</script>
