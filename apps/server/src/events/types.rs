@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::dto::changes::EntityChangedPayload;
 use crate::dto::exchange_rates::RateBody;
 use crate::dto::settings::SettingsChangedPayload;
 use crate::models::Platform;
@@ -35,6 +36,8 @@ pub enum Event {
     SettingsChanged(SettingsChangedPayload),
     #[serde(rename = "rate.changed")]
     RateChanged(RateBody),
+    #[serde(rename = "customer.changed")]
+    CustomerChanged(EntityChangedPayload),
 }
 
 impl Event {
@@ -45,6 +48,7 @@ impl Event {
             Self::DeviceRevoked(_) => "device.revoked",
             Self::SettingsChanged(_) => "settings.changed",
             Self::RateChanged(_) => "rate.changed",
+            Self::CustomerChanged(_) => "customer.changed",
         }
     }
 

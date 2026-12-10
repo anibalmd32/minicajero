@@ -1,8 +1,9 @@
 use serde_json::Value;
 
 use super::{DocType, RIF_BODY_DIGITS, only_digits, without_leading_zeros};
-use crate::text::js_length;
-use crate::validation::{REQUIRED_MESSAGE, Validator, is_blank};
+use crate::money::MAX_SAFE_CENTS;
+use crate::text::{is_js_whitespace, js_length, js_trim};
+use crate::validation::{REQUIRED_MESSAGE, Validator, is_blank, json_decimal};
 
 const FIELD: &str = "doc_number";
 const DOC_DIGITS_MIN: usize = 5;
@@ -51,19 +52,26 @@ pub fn read_normalized_doc_number(
     })
 }
 
+/// Número JSON entero, no negativo y seguro en JavaScript, como texto: `24555666.0` → `24555666`.
+fn safe_integer_text(value: &Value) -> Option<String> {
+    let decimal = json_decimal(value).filter(|decimal| decimal.is_integer() && !decimal.is_negative())?;
+    let integer = decimal.to_scaled(0)?;
+    (integer <= i128::from(MAX_SAFE_CENTS)).then(|| integer.to_string())
+}
+
 fn read_doc_number(validator: &mut Validator<'_>, raw: Option<&Value>) -> Option<ParsedDocNumber> {
     let text = match raw {
-        Some(Value::Number(number)) => number.as_u64().map(|value| value.to_string()),
+        Some(number @ Value::Number(_)) => safe_integer_text(number),
         Some(Value::String(text)) => Some(text.clone()),
         _ => None,
     };
-    if is_blank(raw) || text.as_deref().is_some_and(|text| text.trim().is_empty()) {
+    if is_blank(raw) || text.as_deref().is_some_and(|text| js_trim(text).is_empty()) {
         validator.add_error(FIELD, REQUIRED_MESSAGE);
         return None;
     }
     let parsed = text
         .filter(|text| js_length(text) <= DOC_INPUT_MAX_LENGTH)
-        .and_then(|text| parse_pattern(text.trim()));
+        .and_then(|text| parse_pattern(js_trim(&text)));
     if parsed.is_none() {
         validator.add_error(FIELD, PATTERN_MESSAGE);
     }
@@ -79,7 +87,7 @@ fn parse_pattern(text: &str) -> Option<ParsedDocNumber> {
     let body_ok = rest.chars().next().is_some_and(|letter| letter.is_ascii_digit())
         && rest
             .chars()
-            .all(|letter| letter.is_ascii_digit() || letter == '.' || letter == '-' || letter.is_whitespace());
+            .all(|letter| letter.is_ascii_digit() || letter == '.' || letter == '-' || is_js_whitespace(letter));
     body_ok.then(|| ParsedDocNumber {
         prefix,
         body: rest.to_owned(),
@@ -87,8 +95,10 @@ fn parse_pattern(text: &str) -> Option<ParsedDocNumber> {
 }
 
 fn skip_separator(text: &str) -> &str {
-    let text = text.trim_start();
-    text.strip_prefix('-').unwrap_or(text).trim_start()
+    let text = text.trim_start_matches(is_js_whitespace);
+    text.strip_prefix('-')
+        .unwrap_or(text)
+        .trim_start_matches(is_js_whitespace)
 }
 
 fn normalize_cedula(body: &str) -> Result<String, String> {

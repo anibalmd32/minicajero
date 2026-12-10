@@ -11,6 +11,7 @@ pub mod app_meta;
 pub mod business_events;
 pub mod businesses;
 pub mod counters;
+pub mod customers;
 pub mod devices;
 pub mod exchange_rates;
 pub mod health;

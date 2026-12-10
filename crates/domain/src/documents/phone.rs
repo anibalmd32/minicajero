@@ -1,4 +1,5 @@
 use super::only_digits;
+use crate::text::{is_js_whitespace, js_trim};
 use crate::validation::{StringOptions, Validator};
 
 const FIELD: &str = "phone";
@@ -13,14 +14,14 @@ fn is_phone_text(text: &str) -> bool {
     !body.is_empty()
         && body
             .chars()
-            .all(|letter| letter.is_ascii_digit() || letter.is_whitespace() || "().-".contains(letter))
+            .all(|letter| letter.is_ascii_digit() || is_js_whitespace(letter) || "().-".contains(letter))
 }
 
 /// Normaliza un teléfono: quita separadores y convierte los números venezolanos a formato local
 /// (`+58 412-1234567` y `4121234567` → `04121234567`); los internacionales conservan el `+`.
 pub fn normalize_phone(phone: &str) -> String {
     let digits = only_digits(phone);
-    let international = phone.trim().starts_with('+') || digits.len() > VE_LOCAL_DIGITS + 1;
+    let international = js_trim(phone).starts_with('+') || digits.len() > VE_LOCAL_DIGITS + 1;
     if international {
         let venezuelan = digits.starts_with(VE_COUNTRY_CODE) && digits.len() == VE_COUNTRY_CODE.len() + VE_LOCAL_DIGITS;
         return if venezuelan {

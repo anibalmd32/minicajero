@@ -27,6 +27,14 @@ macro_rules! id_type {
             }
         }
 
+        impl<'a> rocket::request::FromParam<'a> for $name {
+            type Error = &'a str;
+
+            fn from_param(param: &'a str) -> Result<Self, Self::Error> {
+                Uuid::parse_str(param).map(Self).map_err(|_| param)
+            }
+        }
+
         impl fmt::Display for $name {
             fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
                 self.0.fmt(formatter)
@@ -46,6 +54,14 @@ id_type!(
 id_type!(
     /// Identificador de un dispositivo vinculado.
     DeviceId
+);
+id_type!(
+    /// Identificador de un cliente.
+    CustomerId
+);
+id_type!(
+    /// Identificador de un producto.
+    ProductId
 );
 
 /// Negocio (y dispositivo, si lo hay) en cuyo nombre se ejecuta una operación.

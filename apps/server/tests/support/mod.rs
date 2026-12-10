@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod business;
+pub mod customers;
 pub mod live;
 pub mod rate_api;
 pub mod rate_sync;

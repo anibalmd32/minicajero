@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod catchers;
+pub mod customers;
 pub mod devices;
 pub mod exchange_rates;
 pub mod health;
@@ -10,7 +11,7 @@ pub mod settings;
 
 use rocket::Route;
 
-pub fn api_routes() -> Vec<Route> {
+fn platform_routes() -> Vec<Route> {
     rocket::routes![
         health::get_health,
         auth::post_activate,
@@ -26,13 +27,30 @@ pub fn api_routes() -> Vec<Route> {
         devices::get_devices,
         devices::patch_device,
         devices::delete_device,
-        realtime::get_realtime,
+        realtime::get_realtime
+    ]
+}
+
+fn business_routes() -> Vec<Route> {
+    rocket::routes![
         settings::get,
         settings::put,
         exchange_rates::get,
         exchange_rates::get_history,
         exchange_rates::post_refresh,
         exchange_rates::put_manual,
-        exchange_rates::put_mode
+        exchange_rates::put_mode,
+        customers::list,
+        customers::create,
+        customers::get,
+        customers::update,
+        customers::remove
     ]
+}
+
+/// Todas las rutas de `/api/v1`: plataforma (salud, acceso, dispositivos, tiempo real) y negocio.
+pub fn api_routes() -> Vec<Route> {
+    let mut routes = platform_routes();
+    routes.extend(business_routes());
+    routes
 }
