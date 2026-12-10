@@ -3,8 +3,13 @@
 
 mod writer;
 
+use std::sync::Arc;
+use std::time::Duration;
+
 use rocket::tokio;
+use rocket::tokio::sync::Semaphore;
 use rocket::tokio::sync::mpsc::{self, Receiver};
+use rocket::tokio::time::timeout;
 use sqlx::PgPool;
 use time::OffsetDateTime;
 
@@ -19,6 +24,25 @@ use crate::security::attempt_limiter::AttemptLimiter;
 /// Versión del formato de exportación.
 pub const EXPORT_FORMAT_VERSION: u32 = 1;
 const CHANNEL_CHUNKS: usize = 8;
+
+/// Exportaciones que el servidor atiende a la vez. Cada una ocupa una conexión del pool mientras dura.
+pub const MAX_CONCURRENT_EXPORTS: usize = 3;
+/// Plazo de una exportación completa.
+pub const EXPORT_DEADLINE: Duration = Duration::from_secs(10 * 60);
+
+/// Cupo de exportaciones simultáneas de todo el servidor.
+#[derive(Clone)]
+pub struct ExportGate(Arc<Semaphore>);
+
+impl Default for ExportGate {
+    fn default() -> Self {
+        Self(Arc::new(Semaphore::new(MAX_CONCURRENT_EXPORTS)))
+    }
+}
+
+fn busy() -> ApiError {
+    ApiError::TooManyRequests("Hay otras exportaciones en curso. Inténtalo de nuevo en un minuto".into())
+}
 
 /// Descarga en curso: nombre del archivo y trozos del JSON.
 pub struct ExportDownload {
@@ -71,8 +95,10 @@ async fn produce(pool: PgPool, scope: BusinessScope, out: &mut ChunkWriter) -> R
 pub async fn start_export(
     pool: &PgPool,
     limiter: &AttemptLimiter,
+    gate: &ExportGate,
     scope: &BusinessScope,
 ) -> Result<ExportDownload, ApiError> {
+    let slot = gate.0.clone().try_acquire_owned().map_err(|_| busy())?;
     limiter
         .try_reserve(&scope.business_id().to_string())
         .map_err(|retry_after_seconds| ApiError::RateLimited { retry_after_seconds })?;
@@ -83,8 +109,12 @@ pub async fn start_export(
     let (sender, chunks) = mpsc::channel(CHANNEL_CHUNKS);
     let (pool, scope) = (pool.clone(), *scope);
     tokio::spawn(async move {
-        if let Err(error) = produce(pool, scope, &mut ChunkWriter::new(sender)).await {
-            tracing::warn!(error = %error, "la exportación terminó antes de tiempo");
+        let _slot = slot;
+        let mut out = ChunkWriter::new(sender);
+        match timeout(EXPORT_DEADLINE, produce(pool, scope, &mut out)).await {
+            Ok(Ok(())) => {}
+            Ok(Err(error)) => tracing::warn!(error = ?error, "la exportación terminó antes de tiempo"),
+            Err(_) => tracing::warn!("la exportación superó su plazo y se canceló"),
         }
     });
     Ok(ExportDownload {

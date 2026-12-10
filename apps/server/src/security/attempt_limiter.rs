@@ -15,7 +15,8 @@ pub struct AttemptLimiter {
     failures: Mutex<HashMap<String, Vec<Instant>>>,
 }
 
-const MAX_TRACKED_KEYS: usize = 100_000;
+/// Al superar este número de claves se quitan las que ya no tienen intentos dentro de la ventana.
+pub const PRUNE_ABOVE_KEYS: usize = 10_000;
 
 impl AttemptLimiter {
     pub fn new(limit: usize, window: Duration) -> Self {
@@ -67,8 +68,28 @@ impl AttemptLimiter {
         if let Some(wait) = self.wait_seconds(&mut failures, key) {
             return Err(wait);
         }
+        if failures.len() >= PRUNE_ABOVE_KEYS {
+            self.prune(&mut failures);
+        }
         failures.entry(key.to_owned()).or_default().push((self.clock)());
         Ok(())
+    }
+
+    fn prune(&self, failures: &mut HashMap<String, Vec<Instant>>) {
+        let now = (self.clock)();
+        failures.retain(|_, attempts| {
+            attempts
+                .iter()
+                .any(|at| now.saturating_duration_since(*at) < self.window)
+        });
+    }
+
+    /// Claves con intentos anotados (las vencidas se quitan al pasar de `PRUNE_ABOVE_KEYS`).
+    pub fn tracked_keys(&self) -> usize {
+        self.failures
+            .lock()
+            .unwrap_or_else(|poisoned| poisoned.into_inner())
+            .len()
     }
 
     /// Devuelve el último intento reservado: no fue un fallo.
@@ -83,21 +104,6 @@ impl AttemptLimiter {
         }
     }
 
-    /// Registra un fallo.
-    pub fn record_failure(&self, key: &str) {
-        let mut failures = self.failures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        self.recent(&mut failures, key);
-        if failures.len() >= MAX_TRACKED_KEYS {
-            let now = (self.clock)();
-            failures.retain(|_, attempts| {
-                attempts
-                    .iter()
-                    .any(|at| now.saturating_duration_since(*at) < self.window)
-            });
-        }
-        failures.entry(key.to_owned()).or_default().push((self.clock)());
-    }
-
     /// Olvida los fallos de una clave (tras un acierto).
     pub fn clear(&self, key: &str) {
         let mut failures = self.failures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
@@ -106,44 +112,4 @@ impl AttemptLimiter {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn bloquea_al_llegar_al_limite_y_se_levanta_al_pasar_la_ventana() {
-        let limiter = AttemptLimiter::new(3, Duration::from_millis(80));
-        for _ in 0..2 {
-            limiter.record_failure("10.0.0.1");
-        }
-        assert_eq!(limiter.retry_after("10.0.0.1"), None);
-        limiter.record_failure("10.0.0.1");
-        assert!(limiter.retry_after("10.0.0.1").is_some());
-        assert_eq!(limiter.retry_after("10.0.0.2"), None);
-        std::thread::sleep(Duration::from_millis(100));
-        assert_eq!(limiter.retry_after("10.0.0.1"), None);
-    }
-
-    #[test]
-    fn reservar_no_supera_el_limite_y_liberar_devuelve_el_intento() {
-        let limiter = AttemptLimiter::new(2, Duration::from_secs(60));
-        assert_eq!(limiter.try_reserve("a"), Ok(()));
-        assert_eq!(limiter.try_reserve("a"), Ok(()));
-        assert_eq!(limiter.try_reserve("a"), Err(60));
-        limiter.release("a");
-        assert_eq!(limiter.try_reserve("a"), Ok(()));
-        limiter.release("a");
-        limiter.release("a");
-        limiter.release("a");
-        assert_eq!(limiter.retry_after("a"), None);
-    }
-
-    #[test]
-    fn un_acierto_limpia_los_fallos() {
-        let limiter = AttemptLimiter::new(2, Duration::from_secs(60));
-        limiter.record_failure("a");
-        limiter.record_failure("a");
-        assert_eq!(limiter.retry_after("a"), Some(60));
-        limiter.clear("a");
-        assert_eq!(limiter.retry_after("a"), None);
-    }
-}
+mod tests;

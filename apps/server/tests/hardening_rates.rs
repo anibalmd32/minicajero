@@ -84,3 +84,22 @@ async fn hardening_un_aviso_que_no_se_completo_se_repite_en_la_siguiente_sincron
     sync(&pool, &syncer).await;
     assert_eq!(rate_events(&pool).await, 2);
 }
+
+#[sqlx::test]
+async fn hardening_solo_se_reintenta_pronto_si_la_api_no_respondio(pool: PgPool) {
+    let (_, rates, syncer) = setup(&pool).await;
+    sync(&pool, &syncer).await;
+    assert!(syncer.should_retry_soon(), "la API no respondió");
+    rates.answer("100", DAY_1);
+    sync(&pool, &syncer).await;
+    assert!(!syncer.should_retry_soon(), "tasa registrada");
+    rates.answer("900", DAY_2);
+    sync(&pool, &syncer).await;
+    assert!(
+        !syncer.should_retry_soon(),
+        "tasa rechazada por el salto: esperar al ciclo normal"
+    );
+    rates.fail();
+    sync(&pool, &syncer).await;
+    assert!(syncer.should_retry_soon(), "la API volvió a fallar");
+}

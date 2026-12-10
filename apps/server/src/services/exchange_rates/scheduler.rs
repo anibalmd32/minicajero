@@ -1,4 +1,5 @@
-//! Sincronización periódica de la tasa oficial: al arrancar y cada 3 horas; tras un fallo, a los 5 minutos.
+//! Sincronización periódica de la tasa oficial: al arrancar y cada 3 horas. Si la API no respondió o la tasa no
+//! se pudo guardar, reintenta a los 5 minutos; una tasa rechazada espera al ciclo normal.
 //! Un pánico en una iteración no termina la tarea. No corre con `MC_ENV=test`.
 
 use std::panic::AssertUnwindSafe;
@@ -11,7 +12,6 @@ use sqlx::PgPool;
 
 use super::RateSyncer;
 use crate::events::EventBus;
-use crate::repositories::exchange_rates;
 
 /// Intervalo de sincronización automática.
 pub const RATE_SYNC_INTERVAL: Duration = Duration::from_secs(3 * 60 * 60);
@@ -28,21 +28,12 @@ pub fn next_sync_delay(succeeded: bool) -> Duration {
     }
 }
 
-async fn last_sync_succeeded(pool: &PgPool) -> bool {
-    let Ok(mut conn) = pool.acquire().await else {
-        return false;
-    };
-    exchange_rates::sync_status(&mut conn)
-        .await
-        .is_ok_and(|status| status.last_error.is_none())
-}
-
 async fn sync_once(pool: &PgPool, bus: &EventBus, syncer: &RateSyncer) -> bool {
     if let Err(error) = syncer.sync(pool, bus).await {
         tracing::warn!(error = ?error, "la sincronización periódica de la tasa falló");
         return false;
     }
-    last_sync_succeeded(pool).await
+    !syncer.should_retry_soon()
 }
 
 /// Lanza la sincronización en segundo plano: la primera de inmediato y luego según `next_sync_delay`.

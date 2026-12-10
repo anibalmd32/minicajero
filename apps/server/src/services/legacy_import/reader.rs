@@ -5,10 +5,11 @@ use std::fs::File;
 use std::io::Read;
 use std::path::Path;
 
-use rusqlite::{Connection, OpenFlags};
+use rusqlite::Connection;
 use sha2::{Digest, Sha256};
 
 use super::model::LegacyData;
+use super::reader_guard::open_guarded;
 use super::reader_rows::{customers, products, settings};
 use super::reader_sales::{invoices, items, movements, payments};
 use super::validate::validate;
@@ -71,9 +72,7 @@ fn check_version(conn: &Connection) -> Result<(), ApiError> {
 /// Lee y valida el respaldo completo. 400 si no es SQLite, está dañado o es de otra versión.
 pub fn read_legacy(path: &Path) -> Result<LegacyData, ApiError> {
     let sha256 = hash_and_check_header(path)?;
-    let flags = OpenFlags::SQLITE_OPEN_READ_ONLY | OpenFlags::SQLITE_OPEN_NO_MUTEX;
-    let conn = Connection::open_with_flags(path, flags)
-        .map_err(|_| invalid_file("no se pudo abrir como base de datos SQLite"))?;
+    let conn = open_guarded(path)?;
     check_integrity(&conn)?;
     check_version(&conn)?;
     let data = LegacyData {

@@ -5,6 +5,7 @@ use serde::Serialize;
 use sqlx::PgPool;
 use ts_rs::TS;
 
+use crate::config::AppEnv;
 use crate::repositories;
 
 pub const APP_ID: &str = "minicajero";
@@ -29,9 +30,11 @@ pub struct HealthBody {
     pub app: String,
     pub version: String,
     pub status: HealthStatus,
+    /// Entorno del servidor: `development`, `test` o `production`.
+    pub env: AppEnv,
 }
 
-pub async fn check_health(pool: &PgPool) -> HealthBody {
+pub async fn check_health(pool: &PgPool, env: AppEnv) -> HealthBody {
     let database_ok = matches!(
         timeout(DATABASE_CHECK_TIMEOUT, repositories::health::ping(pool)).await,
         Ok(Ok(()))
@@ -42,6 +45,7 @@ pub async fn check_health(pool: &PgPool) -> HealthBody {
     HealthBody {
         app: APP_ID.to_owned(),
         version: APP_VERSION.to_owned(),
+        env,
         status: if database_ok {
             HealthStatus::Ok
         } else {

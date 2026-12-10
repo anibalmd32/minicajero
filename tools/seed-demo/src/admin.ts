@@ -23,3 +23,22 @@ export async function createActivationKey(): Promise<string> {
   if (code !== 0 || !key) throw new Error(`mc-admin no creó la clave (código ${code}): ${errors.trim()}`);
   return key;
 }
+
+const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "::1", "[::1]"]);
+const SAFE_ENVIRONMENTS = new Set(["development", "test"]);
+
+/**
+ * Falla si el servidor no está en este equipo o no declara un entorno de desarrollo o pruebas en `GET /health`.
+ * La variable local `MC_ENV` no basta: en la máquina de producción la consola puede no tenerla definida.
+ */
+export async function refuseUnsafeServer(origin: string): Promise<void> {
+  const { hostname } = new URL(origin);
+  if (!LOCAL_HOSTS.has(hostname)) {
+    throw new Error(`${hostname} no es este equipo: este script solo corre contra un servidor local`);
+  }
+  const response = await fetch(`${origin}/api/v1/health`);
+  const health = (await response.json()) as { env?: unknown };
+  if (typeof health.env !== "string" || !SAFE_ENVIRONMENTS.has(health.env)) {
+    throw new Error(`El servidor declara el entorno «${String(health.env)}»: solo corre en desarrollo o pruebas`);
+  }
+}

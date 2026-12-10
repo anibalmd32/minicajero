@@ -1,6 +1,8 @@
 use std::net::{IpAddr, Ipv4Addr};
 
+use serde::Serialize;
 use thiserror::Error;
+use ts_rs::TS;
 
 const DEFAULT_PORT: u16 = 4100;
 const DEFAULT_PUBLIC_URL: &str = "http://localhost:4321";
@@ -10,7 +12,11 @@ const MAX_RATE_JUMP_PERCENT: u32 = 1000;
 /// Cambio máximo admitido por defecto entre dos tasas oficiales seguidas, en porcentaje.
 pub const DEFAULT_RATE_MAX_JUMP_PERCENT: u32 = 50;
 
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+/// Entorno del servidor. Va en `GET /health` para que las herramientas de demo y de pruebas se nieguen a
+/// correr contra producción.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "lowercase")]
+#[ts(export)]
 pub enum AppEnv {
     Development,
     Test,

@@ -90,6 +90,15 @@ pub fn is_foreign_key_violation(error: &sqlx::Error, constraint: &str) -> bool {
         .is_some_and(|database| database.is_foreign_key_violation() && database.constraint() == Some(constraint))
 }
 
+/// ¿PostgreSQL rechazó un **dato**? Clases 22 (dato inválido: nulo en un texto, número fuera de rango, fecha
+/// imposible) y 23 (restricción: `CHECK`, clave única o foránea). No depende del idioma de sus mensajes.
+pub fn is_rejected_data(error: &sqlx::Error) -> bool {
+    error
+        .as_database_error()
+        .and_then(|database| database.code())
+        .is_some_and(|code| code.starts_with("22") || code.starts_with("23"))
+}
+
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
         Self::Internal(error.to_string())

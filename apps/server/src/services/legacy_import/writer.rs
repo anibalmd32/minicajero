@@ -9,7 +9,7 @@ use sqlx::PgConnection;
 use super::model::LegacyData;
 use super::plan::ImportPlan;
 use crate::dto::imports::ImportSummary;
-use crate::errors::ApiError;
+use crate::errors::{ApiError, is_rejected_data};
 use crate::repositories::legacy_import::{self as rows, ImportedTotals};
 use crate::repositories::{legacy_import_checks, settings, stock};
 use crate::scope::BusinessScope;
@@ -21,6 +21,22 @@ fn mismatch(what: &str) -> ApiError {
         message: format!("El respaldo no se pudo importar: {what} no coincide con el origen. No se guardó nada."),
         details: None,
     }
+}
+
+/// Un dato del respaldo que PostgreSQL rechaza (clases 22 y 23 de SQLSTATE) es un 400; lo demás, un error interno.
+fn import_error(error: sqlx::Error) -> ApiError {
+    if !is_rejected_data(&error) {
+        return error.into();
+    }
+    tracing::warn!(cause = %error, "el respaldo de 1.x no cumple las reglas de la versión 2");
+    let message = "El respaldo tiene datos que no cumplen las reglas de MiniCajero 2. No se guardó nada.".into();
+    ApiError::BadRequest { message, details: None }
+}
+
+fn saturating_total(data: &LegacyData, amount: usize) -> i64 {
+    data.invoices
+        .iter()
+        .fold(0_i64, |total, invoice| total.saturating_add(invoice.amounts[amount]))
 }
 
 fn count(rows: &[Value]) -> i64 {
@@ -42,17 +58,10 @@ async fn settings_from(conn: &mut PgConnection, scope: &BusinessScope, data: &Le
     row.tax_percent_scaled = Percent::from_str(&legacy.tax_percent).map_or(0, Percent::scaled);
     row.display_currency = if legacy.display_currency == "VES" { "VES" } else { "USD" }.to_owned();
     row.low_stock_threshold = legacy.low_stock_threshold.clamp(0, 1_000_000);
-    Ok(settings::update(conn, scope, &row).await?)
+    settings::update(conn, scope, &row).await.map_err(import_error)
 }
 
-/// Inserta las filas en lotes de 1000 (cada sentencia queda lejos del tiempo máximo de 15 s).
-pub async fn write_plan(
-    conn: &mut PgConnection,
-    scope: &BusinessScope,
-    data: &LegacyData,
-    plan: &ImportPlan,
-) -> Result<(), ApiError> {
-    settings_from(conn, scope, data).await?;
+async fn insert_rows(conn: &mut PgConnection, scope: &BusinessScope, plan: &ImportPlan) -> Result<(), sqlx::Error> {
     for batch in plan.customers.chunks(BATCH_ROWS) {
         rows::insert_customers(conn, scope, &json!(batch)).await?;
     }
@@ -74,7 +83,19 @@ pub async fn write_plan(
     for batch in plan.movements.chunks(BATCH_ROWS) {
         rows::insert_movements(conn, scope, &json!(batch)).await?;
     }
-    Ok(rows::set_invoice_counter(conn, scope, plan.last_invoice_number).await?)
+    rows::set_invoice_counter(conn, scope, plan.last_invoice_number).await
+}
+
+/// Inserta las filas en lotes de 1000 (cada sentencia queda lejos del tiempo máximo de 15 s). Un dato que
+/// PostgreSQL rechaza responde 400 y revierte todo.
+pub async fn write_plan(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    data: &LegacyData,
+    plan: &ImportPlan,
+) -> Result<(), ApiError> {
+    settings_from(conn, scope, data).await?;
+    insert_rows(conn, scope, plan).await.map_err(import_error)
 }
 
 fn expected(data: &LegacyData, plan: &ImportPlan) -> ImportedTotals {
@@ -85,8 +106,8 @@ fn expected(data: &LegacyData, plan: &ImportPlan) -> ImportedTotals {
         items: count(&plan.items),
         payments: count(&plan.payments),
         movements: count(&plan.movements),
-        total_usd_cents: data.invoices.iter().map(|invoice| invoice.amounts[2]).sum(),
-        total_bs_cents: data.invoices.iter().map(|invoice| invoice.amounts[5]).sum(),
+        total_usd_cents: saturating_total(data, 2),
+        total_bs_cents: saturating_total(data, 5),
     }
 }
 
@@ -97,7 +118,7 @@ pub async fn verify(
     data: &LegacyData,
     plan: &ImportPlan,
 ) -> Result<ImportSummary, ApiError> {
-    let imported = legacy_import_checks::totals(conn, scope).await?;
+    let imported = legacy_import_checks::totals(conn, scope).await.map_err(import_error)?;
     if imported != expected(data, plan) {
         tracing::error!(imported = ?imported, "la importación no cuadra con el origen");
         return Err(mismatch("el conteo o la suma de las facturas"));

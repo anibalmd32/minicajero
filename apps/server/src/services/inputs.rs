@@ -94,3 +94,15 @@ impl From<ValidationErrors> for ApiError {
         }
     }
 }
+
+/// Cuerpo JSON opcional de una petición: vacío vale `{}`. Un texto que no es JSON es un 400, no una petición
+/// sin datos: una anulación con el cuerpo cortado no debe ejecutarse sin su motivo.
+pub fn optional_json(body: &str) -> Result<Value, ApiError> {
+    if body.trim().is_empty() {
+        return Ok(Value::Object(Map::new()));
+    }
+    serde_json::from_str(body).map_err(|_| ApiError::BadRequest {
+        message: "El cuerpo no es JSON válido".into(),
+        details: None,
+    })
+}

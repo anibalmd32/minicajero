@@ -10,6 +10,9 @@ use super::model::LegacyData;
 use super::values::invalid_file;
 use crate::errors::ApiError;
 
+const MAX_RATE_SCALED: i64 = 1_000_000_000 * 10_000;
+const MAX_PERCENT_SCALED: i64 = 100 * 100;
+
 fn date(value: &str) -> Result<(), ApiError> {
     parse_instant(value)
         .map(|_| ())
@@ -17,16 +20,17 @@ fn date(value: &str) -> Result<(), ApiError> {
 }
 
 fn rate(value: &str) -> Result<(), ApiError> {
-    let valid = Rate::from_str(value).is_ok_and(|rate| rate.scaled() > 0);
+    let valid = Rate::from_str(value).is_ok_and(|rate| (1..=MAX_RATE_SCALED).contains(&rate.scaled()));
     valid
         .then_some(())
         .ok_or_else(|| invalid_file(&format!("tiene una tasa inválida ({value})")))
 }
 
 fn percent(value: &str) -> Result<(), ApiError> {
-    Percent::from_str(value)
-        .map(|_| ())
-        .map_err(|_| invalid_file(&format!("tiene un IVA inválido ({value})")))
+    let valid = Percent::from_str(value).is_ok_and(|percent| (0..=MAX_PERCENT_SCALED).contains(&percent.scaled()));
+    valid
+        .then_some(())
+        .ok_or_else(|| invalid_file(&format!("tiene un IVA inválido ({value})")))
 }
 
 /// 400 con el primer valor inválido.

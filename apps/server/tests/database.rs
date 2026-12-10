@@ -35,7 +35,7 @@ async fn health_responde_ok_con_la_base(pool: PgPool) {
     let body = response.into_json::<Value>().await.expect("cuerpo JSON");
     assert_eq!(
         body,
-        json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "ok" })
+        json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "ok", "env": "test" })
     );
 }
 
