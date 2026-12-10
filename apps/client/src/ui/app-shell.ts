@@ -1,5 +1,8 @@
 import { requireAccess } from "../api/access";
+import { getSession, type SessionBody } from "../api/auth";
 import { getSettings } from "../api/settings";
+import { startRealtime } from "../realtime/start";
+import { mountLiveIndicator } from "./live-indicator";
 import { bindLogoutButtons } from "./logout";
 import { bindModalTriggers } from "./modal";
 import { setDisplayCurrency } from "./money-preferences";
@@ -11,12 +14,21 @@ async function loadDisplayCurrency(): Promise<void> {
   if (settings) setDisplayCurrency(settings.display_currency);
 }
 
-/** Arranca lo común de toda página con barra: sesión, modales, montos, tasa y botón «Salir». */
+function pageSession(): Promise<SessionBody | null> {
+  if (document.body.dataset.requiereSesion === "true") return requireAccess();
+  return getSession().catch(() => null);
+}
+
+/** Arranca lo común de toda página con barra: sesión, tiempo real, modales, montos, tasa y «Salir». */
 export async function startAppShell(): Promise<void> {
   bindModalTriggers();
   bindLogoutButtons();
   keepMoneyUpdated();
-  if (document.body.dataset.requiereSesion === "true") await requireAccess();
+  const session = await pageSession();
   mountNavStatus();
+  if (session) {
+    mountLiveIndicator();
+    startRealtime(session);
+  }
   await loadDisplayCurrency();
 }

@@ -1,0 +1,51 @@
+import { endLocalSession } from "../api/api";
+import { apiBaseUrl } from "../api/api-url";
+import type { SessionBody } from "../api/auth";
+import { deviceSession } from "../platform/device-session";
+import { isTauri } from "../platform/runtime";
+import { appEventBus } from "./bus";
+import { createConnection } from "./connection";
+import type { Connection } from "./connection-types";
+import { createCursor } from "./cursor";
+import { type LiveState, setLiveState } from "./live-status";
+import { createBackoff } from "./reconnect-policy";
+import { realtimeUrl } from "./socket-url";
+
+const IDLE_TIMEOUT_MS = 60_000;
+
+/** Motivo en `/entrar` cuando el servidor cierra por sesión revocada. */
+export const REVOKED_REASON = "desvinculado";
+
+function reportState(state: LiveState): void {
+  setLiveState(state === "reconnecting" && !navigator.onLine ? "offline" : state);
+}
+
+function bindWakeUps(connection: Connection): void {
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") connection.retryNow();
+  });
+  window.addEventListener("online", () => connection.retryNow());
+  window.addEventListener("offline", () => connection.disconnect());
+}
+
+/** Abre la conexión en vivo del negocio de la sesión. Reconecta sola y al volver al primer plano. */
+export function startRealtime(session: SessionBody): Connection {
+  const backoff = createBackoff();
+  const connection = createConnection({
+    createSocket: (url) => new WebSocket(url),
+    url: (since) => realtimeUrl(apiBaseUrl(), window.location.origin, since),
+    helloToken: () => (isTauri() ? deviceSession.read() : Promise.resolve(null)),
+    cursor: createCursor(localStorage, session.business.id),
+    bus: appEventBus(),
+    setState: reportState,
+    onRevoked: () => void endLocalSession(REVOKED_REASON),
+    nextDelay: backoff.next,
+    resetDelay: backoff.reset,
+    setTimer: (run, ms) => window.setTimeout(run, ms),
+    clearTimer: (id) => window.clearTimeout(id),
+    idleTimeoutMs: IDLE_TIMEOUT_MS,
+  });
+  bindWakeUps(connection);
+  connection.start();
+  return connection;
+}

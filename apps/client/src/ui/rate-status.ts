@@ -11,7 +11,9 @@ const OFFLINE_DETAIL = "Sin conexión a internet: la tasa podría no estar actua
 
 function lastUpdate(overview: ExchangeRateOverview, now: Date): string {
   const at = overview.status.last_success_at ?? overview.updated_at;
-  return at === null ? "" : ` Última actualización: ${formatWhen(new Date(at), now)}.`;
+  if (at === null) return "";
+  const when = formatWhen(new Date(at), now);
+  return ` Última actualización: ${when}${when.endsWith(".") ? "" : "."}`;
 }
 
 function missingView(syncing: boolean): RateStatusView {

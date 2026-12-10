@@ -43,3 +43,9 @@ describe("describeRateStatus", () => {
     expect(describeRateStatus(overview({ rate: null }, { syncing: true }), true, NOW).tone).toBe("neutral");
   });
 });
+
+describe("describeRateStatus: texto", () => {
+  test("no repite el punto tras «p. m.»", () => {
+    expect(describeRateStatus(overview(), true, NOW).detail).not.toContain("..");
+  });
+});

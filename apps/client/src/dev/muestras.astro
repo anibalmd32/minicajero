@@ -58,6 +58,12 @@ import { SAMPLE_RATE } from "../screens/muestras/sample-products";
           <button id="ver-sin-conexion" type="button" class="btn btn-ghost">Ver pantalla sin conexión</button>
         </div>
       </Panel>
+      <Panel title="Eventos en vivo">
+        <div data-eventos>
+          <p class="text-ink-soft" data-eventos-vacio>Los cambios de otros dispositivos aparecen aquí.</p>
+          <ol id="eventos" class="grid gap-1 text-sm" aria-live="polite"></ol>
+        </div>
+      </Panel>
       <Panel title="Sesión">
         <p id="sesion-resultado" class="text-ink-soft" aria-live="polite">Pulsa el botón para ver la sesión de este equipo.</p>
         <button id="consultar-sesion" type="button" class="btn btn-outline mt-3">Consultar sesión</button>

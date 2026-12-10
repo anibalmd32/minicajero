@@ -15,5 +15,6 @@ export function sampleElements(root: ParentNode = document) {
     offlineButton: required(root, "#ver-sin-conexion", HTMLButtonElement),
     sessionButton: required(root, "#consultar-sesion", HTMLButtonElement),
     sessionOutput: required(root, "#sesion-resultado", HTMLElement),
+    eventLog: required(root, "#eventos", HTMLElement),
   };
 }
