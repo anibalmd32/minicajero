@@ -1,0 +1,47 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  id: string;
+  emptyTitle: string;
+  emptyText: string;
+  label: string;
+}
+
+const { id, emptyTitle, emptyText, label } = Astro.props;
+---
+
+<section id={id} class="min-w-0" data-state="loading" aria-busy="true" aria-label={label}>
+  <div data-list-state="loading" class="grid gap-2 p-1">
+    <span class="sr-only">Cargando</span>
+    <div class="skeleton h-10 w-full"></div>
+    <div class="skeleton h-10 w-full"></div>
+    <div class="skeleton h-10 w-2/3"></div>
+  </div>
+  <div data-list-state="empty" class="hidden px-4 py-10 text-center">
+    <Icon name="vacio" class="mx-auto size-10 text-ink-soft" />
+    <p class="mt-3 font-semibold">{emptyTitle}</p>
+    <p class="mx-auto mt-1 max-w-sm text-ink-soft">{emptyText}</p>
+    <div class="mt-4 empty:hidden"><slot name="empty-action" /></div>
+  </div>
+  <div data-list-state="error" class="hidden" role="alert">
+    <div class="alert alert-soft alert-error flex flex-wrap justify-between">
+      <span data-list-error></span>
+      <button type="button" class="btn btn-sm btn-outline" data-list-retry>Reintentar</button>
+    </div>
+  </div>
+  <div data-list-state="ready" class="hidden">
+    <slot />
+    <nav class="mt-3 flex flex-wrap items-center justify-between gap-2" aria-label="Páginas">
+      <p class="text-ink-soft text-sm" data-list-count aria-live="polite"></p>
+      <div class="join" data-list-buttons>
+        <button type="button" class="btn btn-sm btn-outline join-item" data-list-previous aria-label="Página anterior">
+          <Icon name="anterior" class="size-4" />Anterior
+        </button>
+        <button type="button" class="btn btn-sm btn-outline join-item" data-list-next aria-label="Página siguiente">
+          Siguiente<Icon name="siguiente" class="size-4" />
+        </button>
+      </div>
+    </nav>
+  </div>
+</section>

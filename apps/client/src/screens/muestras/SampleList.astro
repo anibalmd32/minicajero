@@ -1,0 +1,41 @@
+---
+import ListView from "../../components/ListView.astro";
+import Money from "../../components/Money.astro";
+---
+
+<fieldset class="mb-3 flex flex-wrap gap-2">
+  <legend class="sr-only">Estado del listado</legend>
+  <button type="button" class="btn btn-sm btn-outline" data-lista-modo="ready">Con productos</button>
+  <button type="button" class="btn btn-sm btn-outline" data-lista-modo="empty">Vacío</button>
+  <button type="button" class="btn btn-sm btn-outline" data-lista-modo="error">Con error</button>
+</fieldset>
+<ListView
+  id="lista-muestra"
+  label="Productos de ejemplo"
+  emptyTitle="Aún no hay productos"
+  emptyText="Agrega tu primer producto para empezar a vender."
+>
+  <button slot="empty-action" type="button" class="btn btn-primary btn-sm">Agregar producto</button>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr class="text-ink-soft">
+          <th>Producto</th>
+          <th class="text-right">Precio</th>
+          <th class="text-right">Stock</th>
+        </tr>
+      </thead>
+      <tbody data-filas></tbody>
+    </table>
+  </div>
+</ListView>
+<template id="fila-producto">
+  <tr class="hover:bg-primary/5">
+    <td>
+      <span class="block font-semibold" data-nombre></span>
+      <span class="block text-ink-soft text-[0.8125rem] tabular-nums" data-codigo></span>
+    </td>
+    <td class="text-right"><Money usdCents={0} stacked /></td>
+    <td class="text-right tabular-nums" data-stock></td>
+  </tr>
+</template>

@@ -1,0 +1,32 @@
+---
+import AppDock from "../components/AppDock.astro";
+import AppNavbar from "../components/AppNavbar.astro";
+import ConfirmDialog from "../components/ConfirmDialog.astro";
+import MoreMenu from "../components/MoreMenu.astro";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  description?: string;
+  requireSession?: boolean;
+}
+
+const { title, description, requireSession = true } = Astro.props;
+---
+
+<BaseLayout title={title} description={description} requireSession={requireSession}>
+  <a href="#contenido" class="btn btn-accent btn-sm fixed left-2 top-2 z-50 -translate-y-20 focus:translate-y-0">Ir al contenido</a>
+  <AppNavbar />
+  <main id="contenido" tabindex="-1" class="mx-auto w-full max-w-7xl px-3 pt-4 pb-24 outline-none sm:px-4 sm:pt-6 lg:pb-8">
+    <slot />
+  </main>
+  <AppDock />
+  <MoreMenu />
+  <ConfirmDialog />
+</BaseLayout>
+
+<script>
+  import { startAppShell } from "../ui/app-shell";
+
+  void startAppShell();
+</script>

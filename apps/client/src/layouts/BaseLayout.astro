@@ -1,14 +1,20 @@
 ---
 import "../styles/global.css";
-import AppNavbar from "../components/AppNavbar.astro";
 import OfflineScreen from "../components/OfflineScreen.astro";
 
 interface Props {
   title: string;
-  description?: string;
+  description?: string | undefined;
+  bodyClass?: string | undefined;
+  requireSession?: boolean;
 }
 
-const { title, description = "Caja de bodega en dólares y bolívares: ventas, fiado e inventario." } = Astro.props;
+const {
+  title,
+  description = "Caja de bodega en dólares y bolívares: ventas, fiado e inventario.",
+  bodyClass,
+  requireSession = false,
+} = Astro.props;
 const pageTitle = `${title} · MiniCajero`;
 ---
 
@@ -16,18 +22,15 @@ const pageTitle = `${title} · MiniCajero`;
 <html lang="es-VE" data-theme="minicajero">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1F2A37" />
     <meta name="robots" content="noindex" />
     <link rel="icon" type="image/svg+xml" href="/minicajero.svg" />
     <title>{pageTitle}</title>
   </head>
-  <body>
-    <AppNavbar />
-    <main id="contenido" class="mx-auto w-full max-w-6xl px-4 py-4 sm:py-6">
-      <slot />
-    </main>
+  <body class={bodyClass} data-requiere-sesion={requireSession ? "true" : undefined}>
+    <slot />
     <OfflineScreen />
   </body>
 </html>
