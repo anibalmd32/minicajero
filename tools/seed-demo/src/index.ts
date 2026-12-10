@@ -1,4 +1,4 @@
-import { createActivationKey, refuseProduction } from "./admin";
+import { createActivationKey, refuseProduction, refuseUnsafeServer } from "./admin";
 import { Api, textAt } from "./api";
 import {
   DEMO_ACCOUNT,
@@ -64,7 +64,9 @@ async function seed(origin: string): Promise<void> {
 
 try {
   refuseProduction();
-  await seed(new URL(process.argv[2] ?? DEFAULT_SERVER).origin);
+  const origin = new URL(process.argv[2] ?? DEFAULT_SERVER).origin;
+  await refuseUnsafeServer(origin);
+  await seed(origin);
 } catch (error) {
   console.error(error instanceof Error ? error.message : error);
   process.exit(1);

@@ -88,6 +88,8 @@ pub fn build_with_rates(config: AppConfig, pool: PgPool, rates: Arc<dyn Official
         .manage(config)
         .manage(RateLimits::default())
         .manage(ConnectionRegistry::default())
+        .manage(guards::import_access::ImportGate::default())
+        .manage(services::export::ExportGate::default())
         .manage(bus)
         .manage(pool)
         .mount("/api/v1", routes::api_routes())

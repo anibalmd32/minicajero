@@ -19,7 +19,7 @@ async fn health_responde_503_sin_base_y_el_proceso_sigue() {
         let body = json_of(response).await;
         assert_eq!(
             body,
-            json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "unavailable" })
+            json!({ "app": "minicajero", "version": env!("CARGO_PKG_VERSION"), "status": "unavailable", "env": "test" })
         );
     }
 }

@@ -7,6 +7,7 @@ mod model;
 mod movements;
 mod plan;
 mod reader;
+mod reader_guard;
 mod reader_rows;
 mod reader_sales;
 mod validate;
@@ -37,7 +38,13 @@ pub struct UploadedBackup(PathBuf);
 impl UploadedBackup {
     /// Ruta nueva e irrepetible en la carpeta temporal del sistema.
     pub fn new_path() -> PathBuf {
-        std::env::temp_dir().join(format!("minicajero-import-{}.sqlite", uuid::Uuid::now_v7()))
+        Self::new_path_in(&std::env::temp_dir())
+    }
+
+    /// Ruta nueva e irrepetible dentro de `dir`. El archivo subido se mueve ahí: debe ser la misma carpeta
+    /// donde Rocket guarda las subidas, para que sea un renombrado y no quede una segunda copia.
+    pub fn new_path_in(dir: &Path) -> PathBuf {
+        dir.join(format!("minicajero-import-{}.sqlite", uuid::Uuid::now_v7()))
     }
 
     pub fn at(path: PathBuf) -> Self {
@@ -59,7 +66,8 @@ impl Drop for UploadedBackup {
     }
 }
 
-async fn ensure_owner(pool: &PgPool, device: &AuthenticatedDevice) -> Result<(), ApiError> {
+/// 403 si el dispositivo no tiene un usuario dueño (los vinculados con código no lo tienen).
+pub async fn ensure_owner(pool: &PgPool, device: &AuthenticatedDevice) -> Result<(), ApiError> {
     let forbidden = || ApiError::Forbidden("Solo el dueño puede importar los datos de MiniCajero 1.x".into());
     let user_id = device.user_id.ok_or_else(forbidden)?;
     let user = users::find(&mut *pool.acquire().await?, &device.scope, user_id).await?;
@@ -77,22 +85,17 @@ async fn ensure_empty(conn: &mut PgConnection, device: &AuthenticatedDevice) -> 
     Err(ApiError::Conflict { message, details: None })
 }
 
-fn rejected_data(error: ApiError) -> ApiError {
-    match error {
-        ApiError::Internal(cause) if cause.contains("violates") => {
-            tracing::warn!(cause = %cause, "el respaldo de 1.x no cumple las reglas de la versión 2");
-            let message =
-                "El respaldo tiene datos que no cumplen las reglas de MiniCajero 2. No se guardó nada.".into();
-            ApiError::BadRequest { message, details: None }
-        }
-        other => other,
-    }
-}
-
-/// Lee el respaldo en un hilo bloqueante y borra la copia al terminar, haya error o no.
-async fn read_backup(upload: UploadedBackup) -> Result<model::LegacyData, ApiError> {
+/// Lee el respaldo y prepara el plan en un hilo bloqueante (no ocupa los hilos de las peticiones) y borra la
+/// copia al terminar, haya error o no.
+async fn read_backup(upload: UploadedBackup) -> Result<(model::LegacyData, plan::ImportPlan), ApiError> {
     let path = upload.path().to_owned();
-    let read = spawn_blocking(move || reader::read_legacy(&path)).await;
+    let read = spawn_blocking(move || {
+        reader::read_legacy(&path).map(|data| {
+            let plan = plan::plan(&data);
+            (data, plan)
+        })
+    })
+    .await;
     drop(upload);
     read.map_err(|error| ApiError::Internal(error.to_string()))?
 }
@@ -103,9 +106,7 @@ async fn write_and_verify(
     data: &model::LegacyData,
     plan: &plan::ImportPlan,
 ) -> Result<crate::dto::imports::ImportSummary, ApiError> {
-    writer::write_plan(conn, scope, data, plan)
-        .await
-        .map_err(rejected_data)?;
+    writer::write_plan(conn, scope, data, plan).await?;
     writer::verify(conn, scope, data, plan).await
 }
 
@@ -121,12 +122,9 @@ pub async fn import_legacy(
     if idempotency.0.is_none() {
         ensure_empty(&mut *pool.acquire().await?, device).await?;
     }
-    let data = read_backup(upload).await?;
-    let (key, plan, scope) = (
-        idempotency.request(&json!({ "sha256": data.sha256 })),
-        plan::plan(&data),
-        device.scope,
-    );
+    let (data, plan) = read_backup(upload).await?;
+    let key = idempotency.request(&json!({ "sha256": data.sha256 }));
+    let scope = device.scope;
     let mut tx = db::begin(pool).await?;
     if let Some(replayed) = idempotency::begin(&mut tx, &scope, key.as_ref()).await? {
         return Ok(replayed);

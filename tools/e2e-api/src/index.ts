@@ -1,4 +1,4 @@
-import { refuseProduction } from "../../seed-demo/src/admin";
+import { refuseProduction, refuseUnsafeServer } from "../../seed-demo/src/admin";
 import { Api } from "../../seed-demo/src/api";
 import { expectEqual, expectSequence } from "./check";
 import { activateOwner, linkPhone } from "./devices";
@@ -38,7 +38,9 @@ async function run(origin: string): Promise<void> {
 
 try {
   refuseProduction();
-  await run(new URL(process.argv[2] ?? DEFAULT_SERVER).origin);
+  const origin = new URL(process.argv[2] ?? DEFAULT_SERVER).origin;
+  await refuseUnsafeServer(origin);
+  await run(origin);
 } catch (error) {
   console.error(`✗ ${error instanceof Error ? error.message : error}`);
   process.exit(1);

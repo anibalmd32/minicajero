@@ -9,6 +9,7 @@ use crate::events::EventBus;
 use crate::guards::device_session::DeviceSession;
 use crate::idempotency::{IdempotencyHeader, IdempotentResponse};
 use crate::scope::InvoiceId;
+use crate::services::inputs::optional_json;
 use crate::services::invoices::{
     InvoiceQuery, create_invoice, get_invoice, parse_sale, parse_void_reason, search_invoices, void_invoice,
 };
@@ -75,9 +76,9 @@ pub async fn void(
     session: DeviceSession,
     idempotency: IdempotencyHeader,
     id: InvoiceId,
-    body: Option<Json<Value>>,
+    body: String,
 ) -> Result<IdempotentResponse, ApiError> {
-    let body = body.map_or_else(|| Value::Object(Default::default()), Json::into_inner);
+    let body = optional_json(&body)?;
     let reason = parse_void_reason(&body)?;
     let key = idempotency.request(&body);
     void_invoice(pool, bus, session.scope(), id, reason.as_deref(), key.as_ref()).await

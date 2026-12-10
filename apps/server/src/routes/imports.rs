@@ -1,11 +1,11 @@
 use rocket::form::{Form, FromForm};
 use rocket::fs::TempFile;
-use rocket::{State, post};
+use rocket::{Config, State, post};
 use sqlx::PgPool;
 
 use crate::errors::ApiError;
 use crate::events::EventBus;
-use crate::guards::device_session::DeviceSession;
+use crate::guards::import_access::ImportAccess;
 use crate::idempotency::{IdempotencyHeader, IdempotentResponse};
 use crate::services::legacy_import::{UploadedBackup, import_legacy};
 
@@ -15,19 +15,22 @@ pub struct LegacyUpload<'r> {
     file: TempFile<'r>,
 }
 
+/// `ImportAccess` va antes que el formulario: Rocket evalúa los guards de la petición antes de leer el cuerpo,
+/// así que quien no es el dueño, o llega sin cupo, no llega a subir nada.
 #[post("/import/legacy", data = "<upload>")]
 pub async fn legacy(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
-    session: DeviceSession,
+    config: &Config,
+    access: ImportAccess,
     idempotency: IdempotencyHeader,
     mut upload: Form<LegacyUpload<'_>>,
 ) -> Result<IdempotentResponse, ApiError> {
-    let backup = UploadedBackup::at(UploadedBackup::new_path());
+    let backup = UploadedBackup::at(UploadedBackup::new_path_in(&config.temp_dir.relative()));
     upload
         .file
-        .copy_to(backup.path())
+        .persist_to(backup.path())
         .await
         .map_err(|error| ApiError::Internal(format!("no se pudo guardar el respaldo: {error}")))?;
-    import_legacy(pool, bus, &session.0, backup, &idempotency).await
+    import_legacy(pool, bus, &access.device, backup, &idempotency).await
 }

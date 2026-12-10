@@ -26,6 +26,7 @@ pub struct RateSyncer {
     gate: Mutex<()>,
     announcing: Mutex<()>,
     syncing: AtomicBool,
+    retry_soon: AtomicBool,
 }
 
 struct SyncingFlag<'a>(&'a AtomicBool);
@@ -51,6 +52,7 @@ impl RateSyncer {
             gate: Mutex::new(()),
             announcing: Mutex::new(()),
             syncing: AtomicBool::new(false),
+            retry_soon: AtomicBool::new(false),
         }
     }
 
@@ -58,6 +60,12 @@ impl RateSyncer {
     pub fn with_max_jump_percent(mut self, percent: u32) -> Self {
         self.max_jump_percent = percent;
         self
+    }
+
+    /// ¿Conviene reintentar pronto? Sí si la API no respondió o la tasa no se pudo guardar. Una tasa rechazada
+    /// (más antigua o con un salto excesivo) no: reintentar cada pocos minutos daría el mismo rechazo.
+    pub fn should_retry_soon(&self) -> bool {
+        self.retry_soon.load(Ordering::SeqCst)
     }
 
     /// ¿Hay una sincronización en curso en este servidor?
@@ -83,9 +91,11 @@ impl RateSyncer {
     async fn fetch_and_save(&self, pool: &PgPool) -> Result<(), ApiError> {
         let attempt_at = OffsetDateTime::now_utc();
         let fetched = self.source.fetch_official().await;
+        self.retry_soon.store(fetched.is_err(), Ordering::SeqCst);
         match self.save(pool, fetched, attempt_at).await {
             Ok(()) => Ok(()),
             Err(error) => {
+                self.retry_soon.store(true, Ordering::SeqCst);
                 tracing::error!(error = %error, "no se pudo guardar la tasa oficial");
                 let mut tx = db::begin(pool).await?;
                 exchange_rates::record_attempt(&mut tx, attempt_at, Some(SAVE_FAILED_MESSAGE)).await?;

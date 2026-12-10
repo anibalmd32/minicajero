@@ -7,7 +7,7 @@ use sqlx::PgPool;
 use crate::errors::ApiError;
 use crate::guards::device_session::DeviceSession;
 use crate::security::rate_limits::RateLimits;
-use crate::services::export::{ExportDownload, start_export};
+use crate::services::export::{ExportDownload, ExportGate, start_export};
 
 /// Archivo JSON adjunto, enviado en flujo.
 pub struct ExportFile(ExportDownload);
@@ -33,8 +33,9 @@ impl<'r> Responder<'r, 'r> for ExportFile {
 pub async fn get(
     pool: &State<PgPool>,
     limits: &State<RateLimits>,
+    gate: &State<ExportGate>,
     session: DeviceSession,
 ) -> Result<ExportFile, ApiError> {
-    let download = start_export(pool, &limits.export_by_business, session.scope()).await?;
+    let download = start_export(pool, &limits.export_by_business, gate, session.scope()).await?;
     Ok(ExportFile(download))
 }

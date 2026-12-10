@@ -37,6 +37,11 @@ fn forbidden(request: &Request<'_>) -> ErrorResponse {
     guard_or(request, Status::Forbidden, "No tienes permiso para esta acción")
 }
 
+#[catch(429)]
+fn too_many_requests(request: &Request<'_>) -> ErrorResponse {
+    guard_or(request, Status::TooManyRequests, "Demasiadas solicitudes")
+}
+
 #[catch(404)]
 fn not_found(request: &Request<'_>) -> ErrorResponse {
     let message = format!("Ruta no encontrada: {} {}", request.method(), request.uri().path());
@@ -86,6 +91,7 @@ pub fn all() -> Vec<Catcher> {
         bad_request,
         unauthorized,
         forbidden,
+        too_many_requests,
         not_found,
         payload_too_large,
         unprocessable,
