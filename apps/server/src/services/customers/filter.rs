@@ -3,10 +3,11 @@
 //! teléfono; cualquier otra en nombre y apellidos sin distinguir mayúsculas ni tildes.
 
 use minicajero_domain::documents::{only_digits, without_leading_zeros};
-use minicajero_domain::text::{collapse_spaces, escape_like, is_js_whitespace, js_length, js_trim, search_key};
+use minicajero_domain::text::{collapse_spaces, escape_like, is_js_whitespace, js_trim, search_key};
 
-use crate::errors::{ApiError, ErrorDetails};
+use crate::errors::ApiError;
 use crate::repositories::customers::SearchFilter;
+use crate::services::pagination::check_search_text;
 
 const SEARCH_MAX_LENGTH: usize = 100;
 const SEARCH_MAX_TERMS: usize = 6;
@@ -101,13 +102,7 @@ fn push_term(filter: &mut SearchFilter, token: &str) {
 /// Interpreta `q` y `debtors`. 400 si `q` supera 100 caracteres.
 pub fn parse_customer_filter(q: Option<&str>, debtors_only: bool) -> Result<SearchFilter, ApiError> {
     let q = collapse_spaces(js_trim(q.unwrap_or_default()));
-    if js_length(&q) > SEARCH_MAX_LENGTH {
-        let message = format!("Debe tener como máximo {SEARCH_MAX_LENGTH} caracteres");
-        return Err(ApiError::BadRequest {
-            message: "Parámetros de búsqueda inválidos".into(),
-            details: Some(ErrorDetails::from([("q".to_owned(), message)])),
-        });
-    }
+    check_search_text(&q, SEARCH_MAX_LENGTH)?;
     let mut filter = SearchFilter {
         debtors_only,
         ..SearchFilter::default()

@@ -91,3 +91,19 @@ pub async fn record_attempt(
     .await?;
     Ok(())
 }
+
+/// Última tasa oficial que ya se avisó a los negocios en `auto`.
+pub async fn announced_rate_id(conn: &mut PgConnection) -> Result<Option<Uuid>, sqlx::Error> {
+    let id = sqlx::query_scalar!("SELECT announced_rate_id FROM rate_sync_status WHERE id")
+        .fetch_optional(conn)
+        .await?;
+    Ok(id.flatten())
+}
+
+/// Anota que la tasa ya se avisó a todos los negocios en `auto`.
+pub async fn set_announced(conn: &mut PgConnection, id: Uuid) -> Result<(), sqlx::Error> {
+    sqlx::query!("UPDATE rate_sync_status SET announced_rate_id = $1 WHERE id", id)
+        .execute(conn)
+        .await?;
+    Ok(())
+}

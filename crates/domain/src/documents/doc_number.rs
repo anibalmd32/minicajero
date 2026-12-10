@@ -110,7 +110,10 @@ fn normalize_cedula(body: &str) -> Result<String, String> {
 }
 
 fn split_rif(body: &str) -> Option<(String, String)> {
-    let groups: Vec<&str> = body.split(['.', '-']).flat_map(str::split_whitespace).collect();
+    let groups: Vec<&str> = body
+        .split(|letter: char| letter == '.' || letter == '-' || is_js_whitespace(letter))
+        .filter(|group| !group.is_empty())
+        .collect();
     if let [head @ .., last] = groups.as_slice()
         && !head.is_empty()
         && last.len() == 1

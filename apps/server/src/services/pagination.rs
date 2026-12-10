@@ -1,6 +1,24 @@
 //! Paginación de listados (`?limit&offset`), con los mismos límites y mensajes que 1.x.
 
+use minicajero_domain::text::js_length;
+use minicajero_domain::validation::{FORBIDDEN_CHARACTER_MESSAGE, has_forbidden_character};
+
 use crate::errors::{ApiError, ErrorDetails};
+
+/// 400 con `details.q` si el texto de búsqueda lleva un carácter no permitido o supera `max` caracteres.
+pub fn check_search_text(q: &str, max: usize) -> Result<(), ApiError> {
+    let message = if has_forbidden_character(q) {
+        FORBIDDEN_CHARACTER_MESSAGE.to_owned()
+    } else if js_length(q) > max {
+        format!("Debe tener como máximo {max} caracteres")
+    } else {
+        return Ok(());
+    };
+    Err(ApiError::BadRequest {
+        message: "Parámetros de búsqueda inválidos".into(),
+        details: Some(ErrorDetails::from([("q".to_owned(), message)])),
+    })
+}
 
 const DEFAULT_LIMIT: i64 = 50;
 const MAX_LIMIT: i64 = 200;

@@ -76,7 +76,7 @@ pub fn build(config: AppConfig, pool: PgPool) -> Rocket<Build> {
 /// Servidor con otro origen de la tasa oficial (los tests lo simulan).
 pub fn build_with_rates(config: AppConfig, pool: PgPool, rates: Arc<dyn OfficialRateSource>) -> Rocket<Build> {
     let bus = EventBus::default();
-    let syncer = Arc::new(RateSyncer::new(rates));
+    let syncer = Arc::new(RateSyncer::new(rates).with_max_jump_percent(config.rate_max_jump_percent));
     rocket::custom(figment(&config))
         .attach(telemetry::RequestLogger)
         .attach(cors::Cors)

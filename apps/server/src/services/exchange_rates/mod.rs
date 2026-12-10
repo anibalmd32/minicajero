@@ -1,11 +1,13 @@
 //! Tasa de cambio: una sincronización global con DolarAPI y, por negocio, el modo y la tasa manual.
 
+mod announce;
 pub mod dolar_api;
 mod history;
 mod input;
 mod overview;
 pub mod scheduler;
 mod sync;
+mod verdict;
 
 use rocket::http::Status;
 use sqlx::PgPool;
@@ -14,6 +16,7 @@ pub use history::history;
 pub use input::{parse_manual_rate, parse_mode};
 pub use overview::{CurrentRate, STALE_AFTER, current_rate, overview, rate_body};
 pub use sync::RateSyncer;
+pub use verdict::DEFAULT_MAX_JUMP_PERCENT;
 
 use crate::db;
 use crate::dto::exchange_rates::ExchangeRateOverview;
