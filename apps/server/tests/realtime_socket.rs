@@ -68,7 +68,7 @@ async fn realtime_revocar_un_dispositivo_cierra_su_websocket(pool: PgPool) {
         .expect("conexión");
     socket.next_text().await;
     let owner_device = authenticate(&pool, &owner).await.expect("consulta").expect("dueño");
-    revoke_device(&pool, &server.bus, &owner_device, phone_id)
+    revoke_device(&pool, &server.bus, &owner_device, phone_id, None)
         .await
         .expect("revocar");
     let event = socket.next_text().await;

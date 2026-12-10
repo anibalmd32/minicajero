@@ -58,10 +58,27 @@ fn internal(request: &Request<'_>) -> ErrorResponse {
     guard_or(request, Status::InternalServerError, "Error interno del servidor")
 }
 
+/// Mensaje en español de un estado HTTP sin catcher propio.
+fn spanish_reason(status: Status) -> &'static str {
+    match status.code {
+        405 => "Método no permitido",
+        406 => "Formato de respuesta no disponible",
+        408 => "La solicitud tardó demasiado",
+        409 => "Conflicto con el estado actual",
+        410 => "El recurso ya no existe",
+        411 => "Falta la longitud del cuerpo",
+        415 => "Tipo de contenido no admitido",
+        429 => "Demasiadas solicitudes",
+        501 => "Función no implementada",
+        503 => "Servicio no disponible",
+        code if code >= 500 => "Error del servidor",
+        _ => "Solicitud no válida",
+    }
+}
+
 #[catch(default)]
 fn fallback(status: Status, _: &Request<'_>) -> ErrorResponse {
-    let message = status.reason().unwrap_or("Error");
-    error_response(status, message)
+    error_response(status, spanish_reason(status))
 }
 
 pub fn all() -> Vec<Catcher> {

@@ -20,6 +20,8 @@ pub struct AppConfig {
     pub allowed_origins: Vec<String>,
     /// Dirección pública de la web, para los enlaces de vínculo (sin barra final).
     pub public_url: String,
+    /// IP de los proxies de confianza (Caddy): solo de ellos se acepta `X-Forwarded-For`.
+    pub trusted_proxies: Vec<IpAddr>,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -28,6 +30,8 @@ pub enum ConfigError {
     InvalidPort(String),
     #[error("MC_ENV debe ser development, test o production: {0}")]
     InvalidEnv(String),
+    #[error("MC_TRUSTED_PROXIES debe ser una lista de IP separadas por comas: {0}")]
+    InvalidProxy(String),
 }
 
 impl AppConfig {
@@ -42,6 +46,7 @@ impl AppConfig {
             env: parse_env(lookup("MC_ENV"))?,
             allowed_origins: parse_origins(lookup("MC_ALLOWED_ORIGINS")),
             public_url: parse_public_url(lookup("MC_PUBLIC_URL")),
+            trusted_proxies: parse_proxies(lookup("MC_TRUSTED_PROXIES"))?,
         })
     }
 
@@ -80,6 +85,13 @@ fn parse_public_url(value: Option<String>) -> String {
         .unwrap_or_else(|| DEFAULT_PUBLIC_URL.to_owned())
 }
 
+fn parse_proxies(value: Option<String>) -> Result<Vec<IpAddr>, ConfigError> {
+    parse_origins(value)
+        .into_iter()
+        .map(|ip| ip.parse::<IpAddr>().map_err(|_| ConfigError::InvalidProxy(ip)))
+        .collect()
+}
+
 fn parse_origins(value: Option<String>) -> Vec<String> {
     value
         .unwrap_or_default()
@@ -91,55 +103,4 @@ fn parse_origins(value: Option<String>) -> Vec<String> {
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    fn config_from(pairs: &[(&str, &str)]) -> Result<AppConfig, ConfigError> {
-        AppConfig::from_lookup(|key| {
-            pairs
-                .iter()
-                .find(|(name, _)| *name == key)
-                .map(|(_, value)| (*value).to_owned())
-        })
-    }
-
-    #[test]
-    fn usa_valores_por_defecto() {
-        let config = config_from(&[]).unwrap();
-        assert_eq!(config.port, 4100);
-        assert_eq!(config.env, AppEnv::Development);
-        assert_eq!(config.database_url, None);
-        assert!(config.allowed_origins.is_empty());
-    }
-
-    #[test]
-    fn lee_las_variables() {
-        let config = config_from(&[
-            ("MC_PORT", "5000"),
-            ("MC_ENV", "production"),
-            ("MC_DATABASE_URL", "postgres://x"),
-            ("MC_ALLOWED_ORIGINS", "https://a.com, tauri://localhost,"),
-        ])
-        .unwrap();
-        assert_eq!(config.port, 5000);
-        assert_eq!(config.address(), IpAddr::V4(Ipv4Addr::UNSPECIFIED));
-        assert_eq!(config.database_url.as_deref(), Some("postgres://x"));
-        assert_eq!(config.allowed_origins, ["https://a.com", "tauri://localhost"]);
-    }
-
-    #[test]
-    fn rechaza_puerto_y_entorno_invalidos() {
-        assert!(matches!(
-            config_from(&[("MC_PORT", "0")]),
-            Err(ConfigError::InvalidPort(_))
-        ));
-        assert!(matches!(
-            config_from(&[("MC_PORT", "x")]),
-            Err(ConfigError::InvalidPort(_))
-        ));
-        assert!(matches!(
-            config_from(&[("MC_ENV", "staging")]),
-            Err(ConfigError::InvalidEnv(_))
-        ));
-    }
-}
+mod tests;

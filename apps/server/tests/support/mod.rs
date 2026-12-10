@@ -22,6 +22,7 @@ pub fn test_config() -> AppConfig {
         env: AppEnv::Test,
         allowed_origins: Vec::new(),
         public_url: "https://app.minicajero.test".to_owned(),
+        trusted_proxies: Vec::new(),
     }
 }
 

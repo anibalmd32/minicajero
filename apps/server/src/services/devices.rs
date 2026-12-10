@@ -4,10 +4,13 @@ use minicajero_domain::validation::{StringOptions, Validator};
 use rocket::serde::json::Value;
 use sqlx::PgPool;
 
+use rocket::http::Status;
+
 use crate::db;
 use crate::dto::devices::DeviceBody;
 use crate::errors::ApiError;
 use crate::events::{EventBus, PendingEvents};
+use crate::idempotency::{self, IdempotencyRequest, IdempotentResponse};
 use crate::models::Platform;
 use crate::repositories::devices::{self, DeviceRow};
 use crate::scope::DeviceId;
@@ -46,41 +49,53 @@ pub fn parse_rename(body: &Value) -> Result<String, ApiError> {
     Ok(name)
 }
 
-/// Cambia el nombre de un dispositivo del negocio.
+/// Cambia el nombre de un dispositivo del negocio (idempotente con `Idempotency-Key`).
 pub async fn rename_device(
     pool: &PgPool,
     device: &AuthenticatedDevice,
     id: DeviceId,
     name: &str,
-) -> Result<DeviceBody, ApiError> {
+    key: Option<&IdempotencyRequest>,
+) -> Result<IdempotentResponse, ApiError> {
+    let (scope, current) = (device.scope, device.device_id);
     let mut tx = db::begin(pool).await?;
-    if !devices::rename(&mut tx, &device.scope, id, name).await? {
+    if let Some(replayed) = idempotency::begin(&mut tx, &scope, key).await? {
+        return Ok(replayed);
+    }
+    if !devices::rename(&mut tx, &scope, id, name).await? {
         return Err(not_found());
     }
-    let row = devices::find(&mut tx, &device.scope, id).await?.ok_or_else(not_found)?;
+    let row = devices::find(&mut tx, &scope, id).await?.ok_or_else(not_found)?;
+    let response = idempotency::finish(&mut tx, &scope, key, Status::Ok, &to_body(row, current)).await?;
     db::commit(tx).await?;
-    Ok(to_body(row, device.device_id))
+    Ok(response)
 }
 
-/// Revoca otro dispositivo del negocio. El propio se cierra con «Salir».
+/// Revoca otro dispositivo del negocio (idempotente con `Idempotency-Key`). El propio se cierra con «Salir».
 pub async fn revoke_device(
     pool: &PgPool,
     bus: &EventBus,
     device: &AuthenticatedDevice,
     id: DeviceId,
-) -> Result<(), ApiError> {
+    key: Option<&IdempotencyRequest>,
+) -> Result<IdempotentResponse, ApiError> {
     if id == device.device_id {
         return Err(ApiError::Conflict {
             message: "Para cerrar la sesión de este dispositivo usa «Salir»".into(),
             details: None,
         });
     }
+    let scope = device.scope;
     let mut tx = db::begin(pool).await?;
-    if !devices::revoke(&mut tx, &device.scope, id).await? {
+    let mut pending = PendingEvents::default();
+    if let Some(replayed) = idempotency::begin(&mut tx, &scope, key).await? {
+        return Ok(replayed);
+    }
+    if !devices::revoke(&mut tx, &scope, id).await? {
         return Err(not_found());
     }
-    let mut pending = PendingEvents::default();
-    announce_revoked(&mut tx, &mut pending, &device.scope, &[id]).await?;
+    announce_revoked(&mut tx, &mut pending, &scope, &[id]).await?;
+    let response = idempotency::finish(&mut tx, &scope, key, Status::NoContent, &()).await?;
     pending.commit_and_publish(tx, bus).await?;
-    Ok(())
+    Ok(response)
 }
