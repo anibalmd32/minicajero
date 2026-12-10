@@ -1,3 +1,4 @@
+pub mod auth;
 pub mod business;
 
 use std::time::Duration;

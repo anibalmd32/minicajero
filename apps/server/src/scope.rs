@@ -81,3 +81,10 @@ impl BusinessScope {
         self.device_id
     }
 }
+
+impl BusinessScope {
+    /// El mismo negocio, ahora a nombre de un dispositivo.
+    pub fn with_device(&self, device_id: DeviceId) -> Self {
+        Self::for_device(self.business_id, device_id)
+    }
+}
