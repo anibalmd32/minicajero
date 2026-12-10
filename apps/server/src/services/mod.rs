@@ -6,5 +6,6 @@ pub mod device_sessions;
 pub mod devices;
 pub mod health;
 pub mod inputs;
+pub mod limited;
 pub mod maintenance;
 pub mod session_view;

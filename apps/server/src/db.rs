@@ -1,7 +1,7 @@
 use std::time::Duration;
 
 use sqlx::migrate::{MigrateError, Migrator};
-use sqlx::postgres::{PgPool, PgPoolOptions};
+use sqlx::postgres::{PgConnectOptions, PgPool, PgPoolOptions};
 use sqlx::{Postgres, Transaction};
 
 use crate::errors::ApiError;
@@ -13,12 +13,17 @@ pub static MIGRATOR: Migrator = sqlx::migrate!("./migrations");
 
 const MAX_CONNECTIONS: u32 = 10;
 const ACQUIRE_TIMEOUT: Duration = Duration::from_secs(5);
+/// Tiempo máximo de cada consulta: ninguna petición queda colgada de la base.
+const STATEMENT_TIMEOUT: &str = "15s";
 
 pub fn lazy_pool(database_url: &str) -> Result<PgPool, sqlx::Error> {
-    PgPoolOptions::new()
+    let options = database_url
+        .parse::<PgConnectOptions>()?
+        .options([("statement_timeout", STATEMENT_TIMEOUT)]);
+    Ok(PgPoolOptions::new()
         .max_connections(MAX_CONNECTIONS)
         .acquire_timeout(ACQUIRE_TIMEOUT)
-        .connect_lazy(database_url)
+        .connect_lazy_with(options))
 }
 
 /// Aplica las migraciones pendientes. Falla si la base tiene migraciones que esta versión no conoce.

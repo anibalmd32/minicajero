@@ -13,5 +13,6 @@ pub mod businesses;
 pub mod counters;
 pub mod devices;
 pub mod health;
+pub mod idempotency_keys;
 pub mod link_codes;
 pub mod users;

@@ -14,6 +14,7 @@ use crate::errors::ApiError;
 use crate::events::EventBus;
 use crate::guards::client_ip::ClientIp;
 use crate::guards::device_session::DeviceSession;
+use crate::idempotency::{IdempotencyHeader, IdempotentResponse};
 use crate::scope::DeviceId;
 use crate::security::rate_limits::RateLimits;
 use crate::services::device_link::{create_link_code, link_device, parse_link};
@@ -59,11 +60,13 @@ pub async fn get_devices(pool: &State<PgPool>, session: DeviceSession) -> Result
 pub async fn patch_device(
     pool: &State<PgPool>,
     session: DeviceSession,
+    idempotency: IdempotencyHeader,
     id: DeviceId,
     body: Json<Value>,
-) -> Result<Json<DeviceBody>, ApiError> {
+) -> Result<IdempotentResponse, ApiError> {
     let name = parse_rename(&body)?;
-    Ok(Json(rename_device(pool, &session.0, id, &name).await?))
+    let key = idempotency.request(&body);
+    rename_device(pool, &session.0, id, &name, key.as_ref()).await
 }
 
 #[delete("/devices/<id>")]
@@ -71,8 +74,9 @@ pub async fn delete_device(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
     session: DeviceSession,
+    idempotency: IdempotencyHeader,
     id: DeviceId,
-) -> Result<Status, ApiError> {
-    revoke_device(pool, bus, &session.0, id).await?;
-    Ok(Status::NoContent)
+) -> Result<IdempotentResponse, ApiError> {
+    let key = idempotency.request(&Value::Null);
+    revoke_device(pool, bus, &session.0, id, key.as_ref()).await
 }

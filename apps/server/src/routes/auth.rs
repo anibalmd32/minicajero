@@ -8,9 +8,12 @@ use super::session_cookie::{clear_session, created_session};
 use crate::dto::session::{SessionBody, SessionCreatedBody};
 use crate::errors::ApiError;
 use crate::events::EventBus;
+use crate::guards::client_ip::ClientIp;
 use crate::guards::device_session::DeviceSession;
-use crate::services::activation::{activate, parse_activate};
-use crate::services::auth::{change_password, current_session, login, logout, parse_login, parse_password_change};
+use crate::security::rate_limits::RateLimits;
+use crate::services::activation::parse_activate;
+use crate::services::auth::{change_password, current_session, logout, parse_login, parse_password_change};
+use crate::services::limited::{activate_limited, login_limited};
 
 type Created = (Status, Json<SessionCreatedBody>);
 
@@ -18,10 +21,13 @@ type Created = (Status, Json<SessionCreatedBody>);
 pub async fn post_activate(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
+    limits: &State<RateLimits>,
+    client_ip: ClientIp,
     cookies: &CookieJar<'_>,
     body: Json<Value>,
 ) -> Result<Created, ApiError> {
-    let created = activate(pool, bus, parse_activate(&body)?).await?;
+    let input = parse_activate(&body)?;
+    let created = activate_limited(pool, bus, limits, &client_ip.0, input).await?;
     Ok(created_session(cookies, created))
 }
 
@@ -29,10 +35,13 @@ pub async fn post_activate(
 pub async fn post_login(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
+    limits: &State<RateLimits>,
+    client_ip: ClientIp,
     cookies: &CookieJar<'_>,
     body: Json<Value>,
 ) -> Result<Created, ApiError> {
-    let created = login(pool, bus, parse_login(&body)?).await?;
+    let input = parse_login(&body)?;
+    let created = login_limited(pool, bus, limits, &client_ip.0, input).await?;
     Ok(created_session(cookies, created))
 }
 

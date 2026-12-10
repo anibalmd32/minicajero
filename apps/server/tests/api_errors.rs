@@ -58,3 +58,18 @@ async fn limite_de_intentos_responde_429() {
     assert_eq!(status, Status::TooManyRequests);
     assert_eq!(body, json!({ "error": "Demasiados intentos" }));
 }
+
+#[get("/ya-no-existe")]
+fn gone() -> Status {
+    Status::Gone
+}
+
+#[rocket::async_test]
+async fn el_catcher_por_defecto_responde_en_espanol() {
+    let rocket = support::test_rocket(support::unreachable_pool()).mount("/api/v1/errores", routes![gone]);
+    let client = support::client_with(rocket).await;
+    let response = client.get("/api/v1/errores/ya-no-existe").dispatch().await;
+    assert_eq!(response.status(), Status::Gone);
+    let body = response.into_json::<Value>().await.expect("cuerpo JSON");
+    assert_eq!(body, json!({ "error": "El recurso ya no existe" }));
+}
