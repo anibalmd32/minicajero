@@ -1,0 +1,95 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name, rif, address, phone, (tax_percent * 100)::BIGINT AS \"tax_percent_scaled!\",\n                  display_currency, low_stock_threshold\n           FROM businesses WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "rif",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "rif"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "address",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "address"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "phone",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "phone"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "tax_percent_scaled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "display_currency",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "display_currency"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "low_stock_threshold",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "low_stock_threshold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      true,
+      null,
+      false,
+      false
+    ]
+  },
+  "hash": "b2e581f62a371f7aa0f29ff99825b3c9272ab6e47f5d1092a8b6d3e7ab6abcb7"
+}

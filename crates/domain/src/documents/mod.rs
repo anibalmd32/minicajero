@@ -1,9 +1,11 @@
 //! Documentos de identidad (cédula V/E y RIF J) y teléfonos de clientes.
 
+mod business;
 mod digits;
 mod doc_number;
 mod phone;
 
+pub use business::{is_business_phone, is_business_rif, normalize_business_rif};
 pub use digits::{only_digits, without_leading_zeros};
 pub use doc_number::read_normalized_doc_number;
 pub use phone::{normalize_phone, read_phone};

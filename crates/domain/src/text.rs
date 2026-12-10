@@ -87,3 +87,13 @@ pub fn escape_like(value: &str) -> String {
 pub fn js_length(value: &str) -> usize {
     value.encode_utf16().count()
 }
+
+/// ¿Es un espacio en blanco para JavaScript (`\s`, `trim()`)? Incluye U+FEFF y no incluye U+0085.
+pub fn is_js_whitespace(letter: char) -> bool {
+    letter == '\u{FEFF}' || (letter != '\u{85}' && letter.is_whitespace())
+}
+
+/// Recorta como `String.prototype.trim()` de JavaScript.
+pub fn js_trim(value: &str) -> &str {
+    value.trim_matches(is_js_whitespace)
+}

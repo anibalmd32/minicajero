@@ -46,3 +46,8 @@ text_enum!(
     /// Cómo se dio de alta un dispositivo.
     DeviceOrigin { Activation => "activation", Login => "login", Link => "link" }
 );
+
+text_enum!(
+    /// Moneda en la que se muestra el monto principal.
+    DisplayCurrency { Usd => "USD", Ves => "VES" }
+);

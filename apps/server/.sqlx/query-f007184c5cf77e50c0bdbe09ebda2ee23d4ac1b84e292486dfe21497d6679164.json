@@ -1,0 +1,21 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE businesses\n         SET name = $2, rif = $3, address = $4, phone = $5, tax_percent = $6::BIGINT / 100.0,\n             display_currency = $7, low_stock_threshold = $8, updated_at = now()\n         WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f007184c5cf77e50c0bdbe09ebda2ee23d4ac1b84e292486dfe21497d6679164"
+}

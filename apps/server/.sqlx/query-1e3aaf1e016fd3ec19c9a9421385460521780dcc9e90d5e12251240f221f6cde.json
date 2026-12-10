@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT low_stock_threshold FROM businesses WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "low_stock_threshold",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "low_stock_threshold"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1e3aaf1e016fd3ec19c9a9421385460521780dcc9e90d5e12251240f221f6cde"
+}

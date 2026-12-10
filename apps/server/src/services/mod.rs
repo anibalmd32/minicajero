@@ -10,3 +10,4 @@ pub mod inputs;
 pub mod limited;
 pub mod maintenance;
 pub mod session_view;
+pub mod settings;
