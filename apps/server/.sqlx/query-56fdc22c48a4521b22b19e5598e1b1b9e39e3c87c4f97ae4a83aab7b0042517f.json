@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE products p SET stock = r.stock\n         FROM jsonb_to_recordset($2) AS r(id UUID, stock INTEGER)\n         WHERE p.business_id = $1 AND p.id = r.id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "56fdc22c48a4521b22b19e5598e1b1b9e39e3c87c4f97ae4a83aab7b0042517f"
+}

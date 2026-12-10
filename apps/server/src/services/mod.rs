@@ -12,6 +12,7 @@ pub mod export;
 pub mod health;
 pub mod inputs;
 pub mod invoices;
+pub mod legacy_import;
 pub mod limited;
 pub mod maintenance;
 pub mod pagination;

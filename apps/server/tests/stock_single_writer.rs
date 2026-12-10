@@ -112,3 +112,13 @@ fn stock_el_alta_de_productos_no_inserta_stock() {
         }
     }
 }
+
+#[test]
+fn stock_solo_la_importacion_fija_el_stock_importado() {
+    let callers: Vec<String> = sources()
+        .into_iter()
+        .filter(|(_, text)| text.contains("stock::set_imported("))
+        .map(|(path, _)| path)
+        .collect();
+    assert_eq!(callers, ["src/services/legacy_import/writer.rs"]);
+}

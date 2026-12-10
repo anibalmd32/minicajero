@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO stock_movements (business_id, product_id, delta, stock_after, reason, note, invoice_id, created_at)\n         SELECT $1, r.product_id, r.delta, r.stock_after, r.reason, r.note, r.invoice_id, r.created_at\n         FROM jsonb_to_recordset($2) AS r(product_id UUID, delta INTEGER, stock_after INTEGER, reason TEXT, note TEXT,\n              invoice_id UUID, created_at TIMESTAMPTZ)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "edb4d7b9bfd54d435c95aa10a799277142e184c3f1e193fe59bcad043f52eb7d"
+}

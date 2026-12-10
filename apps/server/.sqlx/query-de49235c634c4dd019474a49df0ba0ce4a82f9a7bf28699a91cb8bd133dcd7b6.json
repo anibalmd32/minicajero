@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO payments (business_id, invoice_id, amount_usd_cents, amount_bs_cents, currency, rate, notes, created_at)\n         SELECT $1, r.invoice_id, r.amount_usd, r.amount_bs, r.currency, r.rate, r.notes, r.created_at\n         FROM jsonb_to_recordset($2) AS r(invoice_id UUID, amount_usd BIGINT, amount_bs BIGINT, currency TEXT,\n              rate NUMERIC, notes TEXT, created_at TIMESTAMPTZ)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "de49235c634c4dd019474a49df0ba0ce4a82f9a7bf28699a91cb8bd133dcd7b6"
+}

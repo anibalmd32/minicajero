@@ -43,13 +43,15 @@ fn background_jobs(env: AppEnv, pool: PgPool, bus: EventBus, syncer: Arc<RateSyn
     })
 }
 
-/// 1 MiB por cuerpo; la importación de datos (T-030) tendrá su propio límite.
+/// 1 MiB por cuerpo JSON; el respaldo de 1.x (formulario multipart con un archivo) admite 512 MiB.
 fn body_limits() -> Limits {
     Limits::default()
         .limit("json", 1.mebibytes())
         .limit("string", 1.mebibytes())
         .limit("bytes", 1.mebibytes())
         .limit("form", 64.kibibytes())
+        .limit("data-form", 512.mebibytes())
+        .limit("file", 512.mebibytes())
 }
 
 fn figment(config: &AppConfig) -> rocket::figment::Figment {

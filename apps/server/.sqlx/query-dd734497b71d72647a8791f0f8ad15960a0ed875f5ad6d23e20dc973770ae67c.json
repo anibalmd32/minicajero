@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invoices (id, business_id, number, customer_id, status, payment_type, rate, tax_percent,\n                               subtotal_usd_cents, tax_usd_cents, total_usd_cents, subtotal_bs_cents, tax_bs_cents,\n                               total_bs_cents, notes, created_at, voided_at, void_reason)\n         SELECT r.id, $1, r.number, r.customer_id, r.status, r.payment_type, r.rate, r.tax_percent, r.subtotal_usd,\n                r.tax_usd, r.total_usd, r.subtotal_bs, r.tax_bs, r.total_bs, r.notes, r.created_at, r.voided_at, r.void_reason\n         FROM jsonb_to_recordset($2) AS r(id UUID, number BIGINT, customer_id UUID, status TEXT, payment_type TEXT,\n              rate NUMERIC, tax_percent NUMERIC, subtotal_usd BIGINT, tax_usd BIGINT, total_usd BIGINT, subtotal_bs BIGINT,\n              tax_bs BIGINT, total_bs BIGINT, notes TEXT, created_at TIMESTAMPTZ, voided_at TIMESTAMPTZ, void_reason TEXT)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dd734497b71d72647a8791f0f8ad15960a0ed875f5ad6d23e20dc973770ae67c"
+}

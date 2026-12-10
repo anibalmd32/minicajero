@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO products (id, business_id, code, name, name_key, search_text, price_usd_cents, active, created_at,\n                               updated_at)\n         SELECT r.id, $1, r.code, r.name, r.name_key, r.search_text, r.price_usd_cents, r.active, r.created_at,\n                r.updated_at\n         FROM jsonb_to_recordset($2) AS r(id UUID, code TEXT, name TEXT, name_key TEXT, search_text TEXT,\n              price_usd_cents BIGINT, active BOOLEAN, created_at TIMESTAMPTZ, updated_at TIMESTAMPTZ)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "08dddb4bbf9fc338cb88de64c6c08bbfe4e5fa57c05b9717d4cfe3025948d362"
+}

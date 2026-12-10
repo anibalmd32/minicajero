@@ -4,6 +4,7 @@ pub mod customers;
 pub mod dashboard;
 pub mod invoices;
 pub mod keyed;
+pub mod legacy;
 pub mod live;
 pub mod payments;
 pub mod products;

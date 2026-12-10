@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invoice_items (business_id, invoice_id, line_number, product_id, product_name, quantity,\n                                    unit_price_usd_cents, unit_price_bs_cents, line_total_usd_cents, line_total_bs_cents)\n         SELECT $1, r.invoice_id, r.line_number, r.product_id, r.product_name, r.quantity, r.unit_usd, r.unit_bs,\n                r.line_usd, r.line_bs\n         FROM jsonb_to_recordset($2) AS r(invoice_id UUID, line_number INTEGER, product_id UUID, product_name TEXT,\n              quantity INTEGER, unit_usd BIGINT, unit_bs BIGINT, line_usd BIGINT, line_bs BIGINT)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "f03c6596068ee1a941156a69200e0662adca6babc5ec9589ac0650675dab9b4d"
+}
