@@ -38,7 +38,7 @@ pub async fn post_link_code(
     Ok((Status::Created, Json(code)))
 }
 
-#[post("/auth/link", data = "<body>")]
+#[post("/auth/link", format = "json", data = "<body>")]
 pub async fn post_link(
     pool: &State<PgPool>,
     bus: &State<EventBus>,

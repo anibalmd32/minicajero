@@ -18,7 +18,8 @@ pub enum CodeState {
     Unusable,
 }
 
-/// Anula el código abierto del dispositivo (si lo hay) y crea uno nuevo.
+/// Crea el código abierto del dispositivo o, si ya tiene uno, lo reemplaza en una sola sentencia: dos peticiones
+/// simultáneas del mismo dispositivo se serializan en el índice único y la segunda reemplaza a la primera.
 pub async fn replace_open(
     conn: &mut PgConnection,
     scope: &BusinessScope,
@@ -27,14 +28,9 @@ pub async fn replace_open(
     expires_at: OffsetDateTime,
 ) -> Result<(), sqlx::Error> {
     sqlx::query!(
-        "DELETE FROM link_codes WHERE business_id = $1 AND created_by_device_id = $2 AND used_at IS NULL",
-        scope.business_id() as _,
-        device_id as _
-    )
-    .execute(&mut *conn)
-    .await?;
-    sqlx::query!(
-        "INSERT INTO link_codes (business_id, created_by_device_id, code_hash, expires_at) VALUES ($1, $2, $3, $4)",
+        "INSERT INTO link_codes (business_id, created_by_device_id, code_hash, expires_at) VALUES ($1, $2, $3, $4)
+         ON CONFLICT (created_by_device_id) WHERE used_at IS NULL
+         DO UPDATE SET code_hash = EXCLUDED.code_hash, expires_at = EXCLUDED.expires_at, created_at = now()",
         scope.business_id() as _,
         device_id as _,
         code_hash,
@@ -43,6 +39,17 @@ pub async fn replace_open(
     .execute(conn)
     .await?;
     Ok(())
+}
+
+/// Negocio del código, sin bloquear nada. Búsqueda global por hash: permite bloquear el contador del negocio antes
+/// de reclamar el código.
+pub async fn find_business(conn: &mut PgConnection, code_hash: &[u8]) -> Result<Option<BusinessId>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT business_id AS "business_id: BusinessId" FROM link_codes WHERE code_hash = $1"#,
+        code_hash
+    )
+    .fetch_optional(conn)
+    .await
 }
 
 /// Marca como usado un código vigente cuyo creador sigue activo. Búsqueda global por hash.

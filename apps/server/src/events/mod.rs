@@ -1,7 +1,7 @@
 //! Libro de eventos por negocio (ADR-0014): se escribe en la transacción del cambio y se difunde tras el `COMMIT`.
 //!
-//! Uso en un servicio:
-//! `let mut pending = PendingEvents::default();`
+//! Uso en un servicio, justo después de abrir la transacción y antes de tocar filas de datos:
+//! `let mut pending = PendingEvents::lock(&mut tx, &scope).await?;` (bloquea el contador del negocio)
 //! `pending.record(&mut tx, &scope, event).await?;` (una o varias veces)
 //! `pending.commit_and_publish(tx, &bus).await?;`
 //! Si la transacción se revierte, no queda evento ni se difunde nada.
@@ -55,10 +55,19 @@ pub async fn record(conn: &mut PgConnection, scope: &BusinessScope, event: Event
 }
 
 /// Eventos escritos en una transacción, pendientes de difundir.
-#[derive(Debug, Default)]
+#[derive(Debug)]
 pub struct PendingEvents(Vec<RecordedEvent>);
 
 impl PendingEvents {
+    /// Bloquea la fila de contadores del negocio (orden de bloqueos: contador primero, luego filas de datos en
+    /// orden de `id`) y prepara la lista de eventos de la transacción.
+    pub async fn lock(conn: &mut PgConnection, scope: &BusinessScope) -> Result<Self, ApiError> {
+        if !counters::lock(conn, scope).await? {
+            return Err(ApiError::NotFound("El negocio no existe".into()));
+        }
+        Ok(Self(Vec::new()))
+    }
+
     /// Escribe un evento en la transacción y lo guarda para difundirlo tras el `COMMIT`.
     pub async fn record(
         &mut self,

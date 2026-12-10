@@ -34,6 +34,12 @@ pub struct Feed {
     last_sent: i64,
 }
 
+/// ¿Son los eventos exactamente `after + 1 ..= until`, en orden y sin huecos?
+fn is_exact_range(events: &[RecordedEvent], after: i64, until: i64) -> bool {
+    let expected = usize::try_from(until - after).unwrap_or(usize::MAX);
+    events.len() == expected && events.iter().zip(after + 1..).all(|(event, seq)| event.seq == seq)
+}
+
 fn needs_resync(since: i64, current: i64, oldest: Option<i64>) -> bool {
     let first_available = oldest.unwrap_or(current + 1);
     since < 0 || since > current || since + 1 < first_available
@@ -57,7 +63,10 @@ impl Feed {
             Some(since) if needs_resync(since, current, oldest) => items.push(FeedItem::Resync(current)),
             Some(since) => {
                 let pending = business_events::list_between(&mut conn, &scope, since, current).await?;
-                items.extend(pending.into_iter().map(FeedItem::Event));
+                match is_exact_range(&pending, since, current) {
+                    true => items.extend(pending.into_iter().map(FeedItem::Event)),
+                    false => items.push(FeedItem::Resync(current)),
+                }
             }
         }
         let feed = Self {
@@ -109,9 +118,9 @@ impl Feed {
     async fn catch_up(&mut self, until: i64) -> Result<Vec<FeedItem>, ApiError> {
         let mut conn = self.pool.acquire().await?;
         let events = business_events::list_between(&mut conn, &self.scope, self.last_sent, until).await?;
-        let contiguous = events.first().is_none_or(|first| first.seq == self.last_sent + 1);
+        let exact = until <= self.last_sent || is_exact_range(&events, self.last_sent, until);
         self.last_sent = self.last_sent.max(until);
-        if !contiguous {
+        if !exact {
             return Ok(vec![FeedItem::Resync(self.last_sent)]);
         }
         Ok(events.into_iter().map(FeedItem::Event).collect())
