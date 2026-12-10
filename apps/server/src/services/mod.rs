@@ -1,7 +1,9 @@
 pub mod activation;
 pub mod auth;
 pub mod businesses_admin;
+pub mod device_link;
 pub mod device_sessions;
+pub mod devices;
 pub mod health;
 pub mod inputs;
 pub mod maintenance;

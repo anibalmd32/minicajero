@@ -35,12 +35,14 @@ pub fn build(config: AppConfig, pool: PgPool) -> Rocket<Build> {
         .merge(("address", config.address()))
         .merge(("log_level", LogLevel::Off))
         .merge(("cli_colors", false))
-        .merge(("ident", "MiniCajero"));
+        .merge(("ident", "MiniCajero"))
+        .merge(("ip_header", false));
     rocket::custom(figment)
         .attach(telemetry::RequestLogger)
         .attach(cors::Cors)
         .attach(background_jobs(config.env, pool.clone()))
         .manage(config)
+        .manage(security::rate_limits::RateLimits::default())
         .manage(pool)
         .mount("/api/v1", routes::api_routes())
         .register("/", routes::catchers::all())
