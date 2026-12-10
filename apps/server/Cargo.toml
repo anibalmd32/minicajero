@@ -21,6 +21,8 @@ argon2 = "0.6.0"
 sha2 = "0.11.3"
 rand = "0.10.5"
 clap = { version = "4.6.10", features = ["derive"] }
+rocket_ws = "0.1.1"
+tokio = { version = "1.54.1", features = ["sync", "time", "macros"] }
 
 [lints]
 workspace = true

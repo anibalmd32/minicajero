@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT c.event_seq AS \"current!\",\n                  (SELECT min(e.seq) FROM business_events e WHERE e.business_id = c.business_id) AS oldest\n           FROM business_counters c WHERE c.business_id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "current!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "business_counters",
+            "name": "event_seq"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "oldest",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      null
+    ]
+  },
+  "hash": "6a2c542f21ec8be9c4304b01da1c5ec8a8e6ffaa525c51616b154b4e0cfd4090"
+}

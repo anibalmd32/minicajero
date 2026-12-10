@@ -6,7 +6,7 @@
   "workspaces": ["apps/client", "tools/*"],
   "scripts": {
     "verify": "bun run verify:tools && bun run verify:legacy && bun run verify:server && bun run verify:client && bun run verify:desktop",
-    "verify:tools": "cd tools/check-rules && bun run verify",
+    "verify:tools": "cd tools/check-rules && bun run verify && cd ../realtime-probe && bun run verify",
     "verify:legacy": "cd legacy/app && bun run verify",
     "verify:server": "cargo fmt -p minicajero-server -p minicajero-domain --check && bun run server:lint && bun run server:test && bun run db:check && bun tools/check-rules/src/index.ts apps/server crates/domain",
     "verify:client": "cd apps/client && bun run verify",

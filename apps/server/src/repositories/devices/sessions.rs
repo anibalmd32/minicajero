@@ -50,3 +50,17 @@ pub async fn count_active(conn: &mut PgConnection, scope: &BusinessScope) -> Res
     .fetch_one(conn)
     .await
 }
+
+/// ¿Sigue vigente el dispositivo?
+pub async fn is_active(conn: &mut PgConnection, scope: &BusinessScope, id: DeviceId) -> Result<bool, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+             SELECT 1 FROM devices
+             WHERE business_id = $1 AND id = $2 AND revoked_at IS NULL AND last_seen_at > now() - interval '90 days'
+           ) AS "active!""#,
+        scope.business_id() as _,
+        id as _
+    )
+    .fetch_one(conn)
+    .await
+}

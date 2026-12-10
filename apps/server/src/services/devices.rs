@@ -7,10 +7,11 @@ use sqlx::PgPool;
 use crate::db;
 use crate::dto::devices::DeviceBody;
 use crate::errors::ApiError;
+use crate::events::{EventBus, PendingEvents};
 use crate::models::Platform;
 use crate::repositories::devices::{self, DeviceRow};
 use crate::scope::DeviceId;
-use crate::services::device_sessions::AuthenticatedDevice;
+use crate::services::device_sessions::{AuthenticatedDevice, announce_revoked};
 use crate::services::inputs::as_object;
 
 const DEVICE_NAME_MAX_LENGTH: usize = 60;
@@ -62,7 +63,12 @@ pub async fn rename_device(
 }
 
 /// Revoca otro dispositivo del negocio. El propio se cierra con «Salir».
-pub async fn revoke_device(pool: &PgPool, device: &AuthenticatedDevice, id: DeviceId) -> Result<(), ApiError> {
+pub async fn revoke_device(
+    pool: &PgPool,
+    bus: &EventBus,
+    device: &AuthenticatedDevice,
+    id: DeviceId,
+) -> Result<(), ApiError> {
     if id == device.device_id {
         return Err(ApiError::Conflict {
             message: "Para cerrar la sesión de este dispositivo usa «Salir»".into(),
@@ -73,6 +79,8 @@ pub async fn revoke_device(pool: &PgPool, device: &AuthenticatedDevice, id: Devi
     if !devices::revoke(&mut tx, &device.scope, id).await? {
         return Err(not_found());
     }
-    db::commit(tx).await?;
+    let mut pending = PendingEvents::default();
+    announce_revoked(&mut tx, &mut pending, &device.scope, &[id]).await?;
+    pending.commit_and_publish(tx, bus).await?;
     Ok(())
 }

@@ -9,17 +9,18 @@ pub use input::{LoginInput, PasswordChangeInput, parse_login, parse_password_cha
 use crate::db;
 use crate::dto::session::{SessionBody, SessionCreatedBody};
 use crate::errors::{ApiError, ErrorDetails};
+use crate::events::{EventBus, PendingEvents};
 use crate::models::DeviceOrigin;
 use crate::repositories::{devices, users};
 use crate::scope::{BusinessScope, DeviceId, UserId};
 use crate::security::password::{hash_password, verify_password};
-use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, issue_device_session};
+use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, announce_revoked, issue_and_announce};
 use crate::services::session_view::{load_session, session_created};
 
 const WRONG_CREDENTIALS: &str = "Correo o contraseña incorrectos";
 
 /// Comprueba la contraseña (en tiempo constante aunque el correo no exista) y crea un dispositivo.
-pub async fn login(pool: &PgPool, input: LoginInput) -> Result<SessionCreatedBody, ApiError> {
+pub async fn login(pool: &PgPool, bus: &EventBus, input: LoginInput) -> Result<SessionCreatedBody, ApiError> {
     let credentials = users::find_credentials(&mut *pool.acquire().await?, &input.email).await?;
     let stored = credentials.as_ref().map(|user| user.password_hash.clone());
     let valid = verify_password(input.password, stored).await?;
@@ -34,9 +35,10 @@ pub async fn login(pool: &PgPool, input: LoginInput) -> Result<SessionCreatedBod
         origin: DeviceOrigin::Login,
     };
     let mut tx = db::begin(pool).await?;
-    let session = issue_device_session(&mut tx, &scope, &request).await?;
+    let mut pending = PendingEvents::default();
+    let session = issue_and_announce(&mut tx, &mut pending, &scope, &request).await?;
     let body = session_created(&mut tx, &scope.with_device(session.device_id), session.token).await?;
-    db::commit(tx).await?;
+    pending.commit_and_publish(tx, bus).await?;
     Ok(body)
 }
 
@@ -47,10 +49,13 @@ pub async fn current_session(pool: &PgPool, device: &AuthenticatedDevice) -> Res
 }
 
 /// Revoca el dispositivo actual.
-pub async fn logout(pool: &PgPool, device: &AuthenticatedDevice) -> Result<DeviceId, ApiError> {
+pub async fn logout(pool: &PgPool, bus: &EventBus, device: &AuthenticatedDevice) -> Result<DeviceId, ApiError> {
     let mut tx = db::begin(pool).await?;
-    devices::revoke(&mut tx, &device.scope, device.device_id).await?;
-    db::commit(tx).await?;
+    let mut pending = PendingEvents::default();
+    if devices::revoke(&mut tx, &device.scope, device.device_id).await? {
+        announce_revoked(&mut tx, &mut pending, &device.scope, &[device.device_id]).await?;
+    }
+    pending.commit_and_publish(tx, bus).await?;
     Ok(device.device_id)
 }
 
@@ -58,6 +63,7 @@ pub async fn logout(pool: &PgPool, device: &AuthenticatedDevice) -> Result<Devic
 /// Devuelve los dispositivos revocados.
 pub async fn change_password(
     pool: &PgPool,
+    bus: &EventBus,
     device: &AuthenticatedDevice,
     input: PasswordChangeInput,
 ) -> Result<Vec<DeviceId>, ApiError> {
@@ -67,7 +73,9 @@ pub async fn change_password(
     let mut tx = db::begin(pool).await?;
     users::update_password(&mut tx, &scope, user_id, &new_hash).await?;
     let revoked = devices::revoke_logins_except(&mut tx, &scope, device.device_id).await?;
-    db::commit(tx).await?;
+    let mut pending = PendingEvents::default();
+    announce_revoked(&mut tx, &mut pending, &scope, &revoked).await?;
+    pending.commit_and_publish(tx, bus).await?;
     Ok(revoked)
 }
 

@@ -8,6 +8,7 @@
 
 pub mod activation_keys;
 pub mod app_meta;
+pub mod business_events;
 pub mod businesses;
 pub mod counters;
 pub mod devices;

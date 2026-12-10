@@ -11,12 +11,13 @@ use crate::db;
 use crate::dto::devices::LinkCodeBody;
 use crate::dto::session::SessionCreatedBody;
 use crate::errors::ApiError;
+use crate::events::{EventBus, PendingEvents};
 use crate::models::DeviceOrigin;
 use crate::repositories::link_codes::{self, CodeState};
 use crate::scope::BusinessScope;
 use crate::security::attempt_limiter::AttemptLimiter;
 use crate::security::link_code::{generate, hash_input};
-use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, issue_device_session};
+use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, issue_and_announce};
 use crate::services::session_view::session_created;
 
 const CODE_LIFETIME: Duration = Duration::minutes(10);
@@ -53,7 +54,7 @@ pub async fn create_link_code(
     })
 }
 
-async fn redeem(pool: &PgPool, input: LinkInput) -> Result<SessionCreatedBody, LinkFailure> {
+async fn redeem(pool: &PgPool, bus: &EventBus, input: LinkInput) -> Result<SessionCreatedBody, LinkFailure> {
     let code_hash = hash_input(&input.code).ok_or_else(|| LinkFailure::Code(unusable()))?;
     let mut tx = db::begin(pool).await?;
     let Some(claimed) = link_codes::claim(&mut tx, &code_hash).await? else {
@@ -72,11 +73,12 @@ async fn redeem(pool: &PgPool, input: LinkInput) -> Result<SessionCreatedBody, L
         platform: input.platform,
         origin: DeviceOrigin::Link,
     };
-    let session = issue_device_session(&mut tx, &scope, &request).await?;
+    let mut pending = PendingEvents::default();
+    let session = issue_and_announce(&mut tx, &mut pending, &scope, &request).await?;
     let scope = scope.with_device(session.device_id);
     link_codes::set_used_by(&mut tx, &scope, claimed.id, session.device_id).await?;
     let body = session_created(&mut tx, &scope, session.token).await?;
-    db::commit(tx).await?;
+    pending.commit_and_publish(tx, bus).await?;
     Ok(body)
 }
 
@@ -102,6 +104,7 @@ impl From<sqlx::Error> for LinkFailure {
 /// Cada código inválido, usado o vencido cuenta como fallo de la IP; con 5 fallos en 10 minutos responde 429.
 pub async fn link_device(
     pool: &PgPool,
+    bus: &EventBus,
     limiter: &AttemptLimiter,
     client_ip: &str,
     input: LinkInput,
@@ -109,7 +112,7 @@ pub async fn link_device(
     if let Some(retry_after_seconds) = limiter.retry_after(client_ip) {
         return Err(ApiError::RateLimited { retry_after_seconds });
     }
-    match redeem(pool, input).await {
+    match redeem(pool, bus, input).await {
         Ok(body) => Ok(body),
         Err(LinkFailure::Code(error)) => {
             limiter.record_failure(client_ip);
