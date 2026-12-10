@@ -26,6 +26,8 @@ pub struct RateLimits {
     pub rate_refresh_by_business: AttemptLimiter,
     /// 5 sincronizaciones por minuto y negocio al volver a `auto` sin tasa oficial.
     pub rate_mode_sync_by_business: AttemptLimiter,
+    /// Una exportación de datos por negocio y minuto.
+    pub export_by_business: AttemptLimiter,
 }
 
 impl Default for RateLimits {
@@ -38,6 +40,7 @@ impl Default for RateLimits {
             password_by_business: AttemptLimiter::new(5, WINDOW),
             rate_refresh_by_business: AttemptLimiter::new(1, RATE_REFRESH_WINDOW),
             rate_mode_sync_by_business: AttemptLimiter::new(5, RATE_REFRESH_WINDOW),
+            export_by_business: AttemptLimiter::new(1, RATE_REFRESH_WINDOW),
         }
     }
 }
