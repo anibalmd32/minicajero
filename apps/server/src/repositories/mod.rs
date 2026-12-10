@@ -19,6 +19,7 @@ pub mod idempotency_keys;
 pub mod invoices;
 pub mod link_codes;
 pub mod manual_rates;
+pub mod payments;
 pub mod products;
 pub mod settings;
 pub mod snapshots;

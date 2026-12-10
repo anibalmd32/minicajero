@@ -70,3 +70,33 @@ pub async fn mark_void(
     .await?;
     Ok(result.rows_affected() == 1)
 }
+
+/// Bloquea las facturas hasta el fin de la transacción, en orden de `id`.
+pub async fn lock(conn: &mut PgConnection, scope: &BusinessScope, ids: &[uuid::Uuid]) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "SELECT id FROM invoices WHERE business_id = $1 AND id = ANY($2) ORDER BY id FOR UPDATE",
+        scope.business_id() as _,
+        ids
+    )
+    .fetch_all(conn)
+    .await?;
+    Ok(())
+}
+
+/// Cambia una factura fiada entre `pending` y `paid` (nunca toca las anuladas).
+pub async fn set_credit_status(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    id: InvoiceId,
+    status: &str,
+) -> Result<(), sqlx::Error> {
+    sqlx::query!(
+        "UPDATE invoices SET status = $3 WHERE business_id = $1 AND id = $2 AND payment_type = 'credit' AND status <> 'void'",
+        scope.business_id() as _,
+        id as _,
+        status
+    )
+    .execute(conn)
+    .await?;
+    Ok(())
+}

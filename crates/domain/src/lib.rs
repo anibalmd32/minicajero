@@ -5,6 +5,7 @@ pub mod dates;
 pub mod decimal;
 pub mod documents;
 pub mod money;
+pub mod payments;
 pub mod product_code;
 pub mod sales;
 pub mod text;

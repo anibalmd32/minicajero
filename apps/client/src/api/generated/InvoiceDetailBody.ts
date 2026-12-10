@@ -6,6 +6,7 @@ import type { DeviceId } from "./DeviceId";
 import type { InvoiceId } from "./InvoiceId";
 import type { InvoiceItemBody } from "./InvoiceItemBody";
 import type { InvoiceStatus } from "./InvoiceStatus";
+import type { PaymentBody } from "./PaymentBody";
 import type { PaymentType } from "./PaymentType";
 import type { PercentValue } from "./PercentValue";
 import type { RateValue } from "./RateValue";
@@ -13,4 +14,4 @@ import type { RateValue } from "./RateValue";
 /**
  * Factura con sus líneas y el cliente completo (con su saldo).
  */
-export type InvoiceDetailBody = { customer: CustomerBody | null, items: Array<InvoiceItemBody>, id: InvoiceId, number: number, customer_id: CustomerId | null, status: InvoiceStatus, payment_type: PaymentType, rate: RateValue, tax_percent: PercentValue, subtotal_usd_cents: Cents, tax_usd_cents: Cents, total_usd_cents: Cents, subtotal_bs_cents: Cents, tax_bs_cents: Cents, total_bs_cents: Cents, notes: string | null, device_id: DeviceId | null, created_at: string, voided_at: string | null, void_reason: string | null, payments_usd_cents: Cents, payments_bs_cents: Cents, balance_usd_cents: Cents, items_count: number, };
+export type InvoiceDetailBody = { customer: CustomerBody | null, items: Array<InvoiceItemBody>, payments: Array<PaymentBody>, id: InvoiceId, number: number, customer_id: CustomerId | null, status: InvoiceStatus, payment_type: PaymentType, rate: RateValue, tax_percent: PercentValue, subtotal_usd_cents: Cents, tax_usd_cents: Cents, total_usd_cents: Cents, subtotal_bs_cents: Cents, tax_bs_cents: Cents, total_bs_cents: Cents, notes: string | null, device_id: DeviceId | null, created_at: string, voided_at: string | null, void_reason: string | null, payments_usd_cents: Cents, payments_bs_cents: Cents, balance_usd_cents: Cents, items_count: number, };

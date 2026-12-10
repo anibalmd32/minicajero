@@ -86,3 +86,8 @@ text_enum!(
     /// Condición de pago: `cash` contado, `credit` fiado.
     PaymentType { Cash => "cash", Credit => "credit" }
 );
+
+text_enum!(
+    /// Moneda en que se recibió un abono.
+    PaymentCurrency { Usd => "USD", Ves => "VES" }
+);

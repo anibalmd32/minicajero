@@ -10,7 +10,7 @@ use time::OffsetDateTime;
 
 pub use items::{ItemRow, NewItems, insert_items, list_items};
 pub use search::{InvoiceFilter, TotalsRow, list_ids, totals};
-pub use writes::{NewInvoice, insert, mark_void};
+pub use writes::{NewInvoice, insert, lock, mark_void, set_credit_status};
 
 use crate::scope::{BusinessScope, CustomerId, DeviceId, InvoiceId};
 

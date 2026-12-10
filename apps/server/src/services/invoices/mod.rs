@@ -75,6 +75,7 @@ pub async fn load_invoice(
         invoice: to_fields(row)?,
         customer,
         items: items.into_iter().map(item_body).collect(),
+        payments: crate::services::payments::invoice_payments(conn, scope, id).await?,
     })
 }
 
