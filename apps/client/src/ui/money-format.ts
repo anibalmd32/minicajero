@@ -24,8 +24,3 @@ export function formatUsd(cents: number): string {
 export function formatBs(cents: number): string {
   return formatCents(cents, "Bs");
 }
-
-/** Céntimos Bs de un monto en centavos USD a una tasa dada, redondeado al céntimo. */
-export function usdToBsCents(usdCents: number, rate: number): number {
-  return Math.round(usdCents * rate);
-}

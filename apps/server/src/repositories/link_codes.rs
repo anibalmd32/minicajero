@@ -95,6 +95,17 @@ pub async fn set_used_by(
     Ok(())
 }
 
+/// Borra los códigos sin usar del negocio (al cambiar o restablecer la contraseña).
+pub async fn delete_open(conn: &mut PgConnection, scope: &BusinessScope) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        "DELETE FROM link_codes WHERE business_id = $1 AND used_at IS NULL",
+        scope.business_id() as _
+    )
+    .execute(conn)
+    .await?;
+    Ok(result.rows_affected())
+}
+
 /// Borra, en todos los negocios, los códigos de vínculo vencidos o usados hace más de un día (tarea periódica).
 pub async fn delete_stale(conn: &mut PgConnection) -> Result<u64, sqlx::Error> {
     let result = sqlx::query!(

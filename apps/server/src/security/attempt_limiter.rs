@@ -47,13 +47,40 @@ impl AttemptLimiter {
     /// Segundos que faltan para que la clave se desbloquee, o `None` si no está bloqueada.
     pub fn retry_after(&self, key: &str) -> Option<u64> {
         let mut failures = self.failures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
-        if self.recent(&mut failures, key) < self.limit {
+        self.wait_seconds(&mut failures, key)
+    }
+
+    fn wait_seconds(&self, failures: &mut HashMap<String, Vec<Instant>>, key: &str) -> Option<u64> {
+        if self.recent(failures, key) < self.limit {
             return None;
         }
         let oldest = failures.get(key).and_then(|attempts| attempts.first().copied())?;
         let elapsed = (self.clock)().saturating_duration_since(oldest);
         let remaining = self.window.saturating_sub(elapsed);
         Some((remaining.as_secs() + u64::from(remaining.subsec_nanos() > 0)).max(1))
+    }
+
+    /// Anota un intento si queda cupo; si no, devuelve los segundos de espera. Comprobar y anotar es una sola
+    /// operación: una ráfaga simultánea no puede superar el límite.
+    pub fn try_reserve(&self, key: &str) -> Result<(), u64> {
+        let mut failures = self.failures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        if let Some(wait) = self.wait_seconds(&mut failures, key) {
+            return Err(wait);
+        }
+        failures.entry(key.to_owned()).or_default().push((self.clock)());
+        Ok(())
+    }
+
+    /// Devuelve el último intento reservado: no fue un fallo.
+    pub fn release(&self, key: &str) {
+        let mut failures = self.failures.lock().unwrap_or_else(|poisoned| poisoned.into_inner());
+        let emptied = failures.get_mut(key).is_some_and(|attempts| {
+            attempts.pop();
+            attempts.is_empty()
+        });
+        if emptied {
+            failures.remove(key);
+        }
     }
 
     /// Registra un fallo.
@@ -94,6 +121,20 @@ mod tests {
         assert_eq!(limiter.retry_after("10.0.0.2"), None);
         std::thread::sleep(Duration::from_millis(100));
         assert_eq!(limiter.retry_after("10.0.0.1"), None);
+    }
+
+    #[test]
+    fn reservar_no_supera_el_limite_y_liberar_devuelve_el_intento() {
+        let limiter = AttemptLimiter::new(2, Duration::from_secs(60));
+        assert_eq!(limiter.try_reserve("a"), Ok(()));
+        assert_eq!(limiter.try_reserve("a"), Ok(()));
+        assert_eq!(limiter.try_reserve("a"), Err(60));
+        limiter.release("a");
+        assert_eq!(limiter.try_reserve("a"), Ok(()));
+        limiter.release("a");
+        limiter.release("a");
+        limiter.release("a");
+        assert_eq!(limiter.retry_after("a"), None);
     }
 
     #[test]

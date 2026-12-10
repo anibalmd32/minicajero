@@ -12,8 +12,8 @@ use crate::guards::client_ip::ClientIp;
 use crate::guards::device_session::DeviceSession;
 use crate::security::rate_limits::RateLimits;
 use crate::services::activation::parse_activate;
-use crate::services::auth::{change_password, current_session, logout, parse_login, parse_password_change};
-use crate::services::limited::{activate_limited, login_limited};
+use crate::services::auth::{current_session, logout, parse_login, parse_password_change};
+use crate::services::limited::{activate_limited, change_password_limited, login_limited};
 
 type Created = (Status, Json<SessionCreatedBody>);
 
@@ -66,9 +66,11 @@ pub async fn post_logout(
 pub async fn post_password(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
+    limits: &State<RateLimits>,
     session: DeviceSession,
     body: Json<Value>,
 ) -> Result<Status, ApiError> {
-    change_password(pool, bus, &session.0, parse_password_change(&body)?).await?;
+    let input = parse_password_change(&body)?;
+    change_password_limited(pool, bus, limits, &session.0, input).await?;
     Ok(Status::NoContent)
 }

@@ -11,7 +11,7 @@ use crate::dto::session::{SessionBody, SessionCreatedBody};
 use crate::errors::{ApiError, ErrorDetails};
 use crate::events::{EventBus, PendingEvents};
 use crate::models::DeviceOrigin;
-use crate::repositories::{devices, users};
+use crate::repositories::{devices, link_codes, users};
 use crate::scope::{BusinessScope, DeviceId, UserId};
 use crate::security::password::{hash_password, verify_password};
 use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, announce_revoked, issue_and_announce};
@@ -59,8 +59,8 @@ pub async fn logout(pool: &PgPool, bus: &EventBus, device: &AuthenticatedDevice)
     Ok(device.device_id)
 }
 
-/// Cambia la contraseña del dueño y revoca los demás dispositivos creados al entrar con correo.
-/// Devuelve los dispositivos revocados.
+/// Cambia la contraseña del dueño, revoca **todos** los demás dispositivos y borra los códigos de vínculo abiertos:
+/// quien conocía la contraseña anterior pudo entrar o vincular otro dispositivo. Devuelve los revocados.
 pub async fn change_password(
     pool: &PgPool,
     bus: &EventBus,
@@ -72,7 +72,8 @@ pub async fn change_password(
     let new_hash = hash_password(input.new).await?;
     let mut tx = db::begin(pool).await?;
     users::update_password(&mut tx, &scope, user_id, &new_hash).await?;
-    let revoked = devices::revoke_logins_except(&mut tx, &scope, device.device_id).await?;
+    let revoked = devices::revoke_all_except(&mut tx, &scope, Some(device.device_id)).await?;
+    link_codes::delete_open(&mut tx, &scope).await?;
     let mut pending = PendingEvents::default();
     announce_revoked(&mut tx, &mut pending, &scope, &revoked).await?;
     pending.commit_and_publish(tx, bus).await?;

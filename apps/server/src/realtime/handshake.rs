@@ -3,16 +3,20 @@
 use std::time::Duration;
 
 use rocket::futures::StreamExt;
-use rocket_ws::Message;
 use rocket_ws::frame::{CloseCode, CloseFrame};
 use rocket_ws::stream::DuplexStream;
+use rocket_ws::{Config, Message};
 use sqlx::PgPool;
 
+use super::connections::ConnectionRegistry;
 use crate::events::{ClientMessage, close_codes};
 use crate::services::device_sessions::{AuthenticatedDevice, authenticate};
 
 /// Plazo para recibir `hello`.
 pub const HELLO_TIMEOUT: Duration = Duration::from_secs(5);
+
+/// Tamaño máximo de un mensaje o trama que envía el cliente.
+pub const MAX_CLIENT_MESSAGE_BYTES: usize = 4096;
 
 /// Motivo de cierre: código y texto.
 pub type CloseReason = (u16, &'static str);
@@ -40,8 +44,24 @@ pub fn parse_client(message: &Message) -> Option<ClientMessage> {
     }
 }
 
-/// Espera `{ "type": "hello", "token": … }` y autentica el dispositivo.
-pub async fn await_hello(stream: &mut DuplexStream, pool: &PgPool) -> Result<AuthenticatedDevice, CloseReason> {
+/// Límites de lo que el cliente puede enviar: solo `hello` y `pong`. Sin esto el valor por defecto es 64 MiB por
+/// mensaje, también antes de autenticar.
+pub fn socket_config() -> Config {
+    Config {
+        max_message_size: Some(MAX_CLIENT_MESSAGE_BYTES),
+        max_frame_size: Some(MAX_CLIENT_MESSAGE_BYTES),
+        ..Config::default()
+    }
+}
+
+/// Espera `{ "type": "hello", "token": … }` y autentica el dispositivo. Ocupa una plaza de espera mientras
+/// tanto: sin plazas libres cierra con «Demasiadas conexiones».
+pub async fn await_hello(
+    stream: &mut DuplexStream,
+    pool: &PgPool,
+    connections: &ConnectionRegistry,
+) -> Result<AuthenticatedDevice, CloseReason> {
+    let _waiting = connections.acquire_handshake().ok_or(TOO_MANY)?;
     let first = rocket::tokio::time::timeout(HELLO_TIMEOUT, stream.next())
         .await
         .map_err(|_| HELLO_MISSING)?;

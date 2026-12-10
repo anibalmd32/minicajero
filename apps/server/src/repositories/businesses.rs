@@ -31,11 +31,12 @@ pub async fn find_name(conn: &mut PgConnection, scope: &BusinessScope) -> Result
         .await
 }
 
-/// Bloquea la fila del negocio (`FOR UPDATE`) hasta el fin de la transacción y devuelve su cupo de dispositivos.
-/// Serializa las altas de dispositivos del mismo negocio.
+/// Bloquea la fila del negocio hasta el fin de la transacción y devuelve su cupo de dispositivos. Serializa las
+/// altas de dispositivos del mismo negocio. Usa `FOR NO KEY UPDATE`: `FOR UPDATE` haría esperar a toda inserción
+/// en una tabla hija (su clave foránea toma `FOR KEY SHARE`) y se interbloquearía con quien ya tiene el contador.
 pub async fn lock_max_devices(conn: &mut PgConnection, scope: &BusinessScope) -> Result<Option<i32>, sqlx::Error> {
     sqlx::query_scalar!(
-        "SELECT max_devices FROM businesses WHERE id = $1 FOR UPDATE",
+        "SELECT max_devices FROM businesses WHERE id = $1 FOR NO KEY UPDATE",
         scope.business_id() as _
     )
     .fetch_optional(conn)

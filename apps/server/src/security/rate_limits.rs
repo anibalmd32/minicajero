@@ -18,6 +18,9 @@ pub struct RateLimits {
     pub login_by_ip: AttemptLimiter,
     /// 10 claves de activación fallidas por IP en 15 minutos.
     pub activate_by_ip: AttemptLimiter,
+    /// 5 contraseñas actuales fallidas por negocio en 15 minutos al cambiar la contraseña. No va por dispositivo:
+    /// quien tiene una sesión puede crear y revocar dispositivos para reiniciar la cuenta.
+    pub password_by_business: AttemptLimiter,
 }
 
 impl Default for RateLimits {
@@ -27,25 +30,26 @@ impl Default for RateLimits {
             login_by_account: AttemptLimiter::new(5, WINDOW),
             login_by_ip: AttemptLimiter::new(20, WINDOW),
             activate_by_ip: AttemptLimiter::new(10, WINDOW),
+            password_by_business: AttemptLimiter::new(5, WINDOW),
         }
     }
 }
 
-/// 429 con `Retry-After` si alguna de las claves está bloqueada en su limitador.
-pub fn ensure_allowed(checks: &[(&AttemptLimiter, &str)]) -> Result<(), ApiError> {
-    let wait = checks
-        .iter()
-        .filter_map(|(limiter, key)| limiter.retry_after(key))
-        .max();
-    match wait {
-        Some(retry_after_seconds) => Err(ApiError::RateLimited { retry_after_seconds }),
-        None => Ok(()),
+/// Reserva un intento en cada limitador **antes** de comprobar nada costoso. Si alguno está agotado responde 429
+/// con `Retry-After` y no deja ninguna reserva.
+pub fn reserve_attempts(checks: &[(&AttemptLimiter, &str)]) -> Result<(), ApiError> {
+    for (index, (limiter, key)) in checks.iter().enumerate() {
+        if let Err(retry_after_seconds) = limiter.try_reserve(key) {
+            release_attempts(&checks[..index]);
+            return Err(ApiError::RateLimited { retry_after_seconds });
+        }
     }
+    Ok(())
 }
 
-/// Anota un fallo en cada limitador.
-pub fn record_failures(checks: &[(&AttemptLimiter, &str)]) {
+/// Devuelve las reservas: el intento no fue un fallo de credenciales.
+pub fn release_attempts(checks: &[(&AttemptLimiter, &str)]) {
     for (limiter, key) in checks {
-        limiter.record_failure(key);
+        limiter.release(key);
     }
 }

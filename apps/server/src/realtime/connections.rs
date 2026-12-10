@@ -1,6 +1,7 @@
 //! Conexiones abiertas por dispositivo: como máximo 3.
 
 use std::collections::HashMap;
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 
 use crate::scope::DeviceId;
@@ -10,10 +11,25 @@ pub const MAX_CONNECTIONS_PER_DEVICE: usize = 3;
 
 type Counts = Arc<Mutex<HashMap<DeviceId, usize>>>;
 
-/// Cuenta de conexiones por dispositivo, compartida por el servidor.
+/// Máximo de WebSockets abiertos a la espera de `hello`, en todo el servidor.
+pub const MAX_PENDING_HANDSHAKES: usize = 64;
+
+/// Cuenta de conexiones por dispositivo y de conexiones sin identificar, compartida por el servidor.
 #[derive(Clone, Default)]
 pub struct ConnectionRegistry {
     counts: Counts,
+    handshakes: Arc<AtomicUsize>,
+}
+
+/// Plaza de una conexión que aún no envió `hello`; al soltarla se libera.
+pub struct HandshakeSlot {
+    handshakes: Arc<AtomicUsize>,
+}
+
+impl Drop for HandshakeSlot {
+    fn drop(&mut self) {
+        self.handshakes.fetch_sub(1, Ordering::SeqCst);
+    }
 }
 
 /// Plaza ocupada por una conexión; al soltarla se libera.
@@ -38,6 +54,18 @@ impl ConnectionRegistry {
         Some(ConnectionSlot {
             counts: self.counts.clone(),
             device,
+        })
+    }
+
+    /// Ocupa una plaza de espera de `hello`, o `None` si ya hay demasiadas conexiones sin identificar.
+    pub fn acquire_handshake(&self) -> Option<HandshakeSlot> {
+        self.handshakes
+            .try_update(Ordering::SeqCst, Ordering::SeqCst, |waiting| {
+                (waiting < MAX_PENDING_HANDSHAKES).then_some(waiting + 1)
+            })
+            .ok()?;
+        Some(HandshakeSlot {
+            handshakes: self.handshakes.clone(),
         })
     }
 
@@ -73,5 +101,16 @@ mod tests {
         drop(slots);
         assert_eq!(registry.count(device), 0);
         assert!(registry.acquire(device).is_some());
+    }
+
+    #[test]
+    fn limita_las_conexiones_sin_identificar_y_libera_al_soltar() {
+        let registry = ConnectionRegistry::default();
+        let waiting: Vec<_> = (0..MAX_PENDING_HANDSHAKES + 5)
+            .filter_map(|_| registry.acquire_handshake())
+            .collect();
+        assert_eq!(waiting.len(), MAX_PENDING_HANDSHAKES);
+        drop(waiting);
+        assert!(registry.acquire_handshake().is_some());
     }
 }

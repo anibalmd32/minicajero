@@ -9,6 +9,7 @@ use crate::events::EventBus;
 use crate::guards::device_session::DeviceSession;
 use crate::guards::request_origin::is_allowed_origin;
 use crate::realtime::connections::ConnectionRegistry;
+use crate::realtime::handshake::socket_config;
 use crate::realtime::socket::{SocketContext, serve};
 
 /// Un navegador de otro sitio no puede abrir el WebSocket: si llega `Origin`, debe estar permitido.
@@ -51,5 +52,6 @@ pub fn get_realtime(
         device: session.map(|session| session.0),
         since,
     };
-    ws.channel(move |stream| Box::pin(serve(stream, context)))
+    ws.config(socket_config())
+        .channel(move |stream| Box::pin(serve(stream, context)))
 }

@@ -109,15 +109,18 @@ pub async fn link_device(
     client_ip: &str,
     input: LinkInput,
 ) -> Result<SessionCreatedBody, ApiError> {
-    if let Some(retry_after_seconds) = limiter.retry_after(client_ip) {
-        return Err(ApiError::RateLimited { retry_after_seconds });
-    }
+    limiter
+        .try_reserve(client_ip)
+        .map_err(|retry_after_seconds| ApiError::RateLimited { retry_after_seconds })?;
     match redeem(pool, bus, input).await {
-        Ok(body) => Ok(body),
-        Err(LinkFailure::Code(error)) => {
-            limiter.record_failure(client_ip);
+        Ok(body) => {
+            limiter.release(client_ip);
+            Ok(body)
+        }
+        Err(LinkFailure::Code(error)) => Err(error),
+        Err(LinkFailure::Other(error)) => {
+            limiter.release(client_ip);
             Err(error)
         }
-        Err(LinkFailure::Other(error)) => Err(error),
     }
 }

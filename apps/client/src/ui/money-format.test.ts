@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { formatBs, formatUsd, usdToBsCents } from "./money-format";
+import { formatBs, formatUsd } from "./money-format";
 
 describe("formato de montos", () => {
   test("usa coma decimal y punto de miles", () => {
@@ -13,9 +13,6 @@ describe("formato de montos", () => {
 
   test("muestra una raya si el monto no es un número", () => {
     expect(formatUsd(Number.NaN)).toBe("—");
-  });
-
-  test("convierte centavos USD a céntimos Bs con la tasa", () => {
-    expect(usdToBsCents(1000, 888.891)).toBe(888891);
+    expect(formatBs(Number.NaN)).toBe("—");
   });
 });
