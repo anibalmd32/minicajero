@@ -40,6 +40,15 @@ const links = [...MAIN_NAV, ...MORE_NAV];
     <div class="ml-auto flex items-center gap-1">
       <LiveIndicator />
       <RateIndicator />
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex"
+        aria-label="Vincular dispositivo"
+        title="Vincular dispositivo"
+        data-abre-vinculo
+      >
+        <Icon name="telefono" class="size-4" /><span class="hidden xl:inline">Vincular</span>
+      </button>
       <button type="button" class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex" data-salir>
         <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
         <Icon name="salir" class="size-4" />Salir

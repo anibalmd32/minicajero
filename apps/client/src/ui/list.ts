@@ -12,7 +12,7 @@ export type ListOptions<T> = {
   render: (items: T[]) => void;
 };
 
-/** Control de un listado: recargar o ir a una página. */
+/** Control de un listado: recargar (sin vaciar lo que se ve) o ir a una página. */
 export type ListController = { reload: () => Promise<void>; goTo: (offset: number) => Promise<void> };
 
 function part<T extends Element>(root: HTMLElement, selector: string): T | null {
@@ -43,8 +43,8 @@ function renderPager<T>(root: HTMLElement, page: ListPage<T>, noun: Noun): void 
 /** Monta un listado con carga, vacío con mensaje útil, error con reintento y paginación. */
 export function createList<T>(options: ListOptions<T>): ListController {
   let current: ListPage<T> | null = null;
-  const goTo = async (offset: number) => {
-    setListState(options.root, "loading");
+  const goTo = async (offset: number, quiet = false) => {
+    if (!quiet) setListState(options.root, "loading");
     try {
       current = await options.load(offset);
       options.render(current.items);
@@ -61,5 +61,5 @@ export function createList<T>(options: ListOptions<T>): ListController {
   part(options.root, "[data-list-retry]")?.addEventListener("click", () => void goTo(current?.offset ?? 0));
   part(options.root, "[data-list-previous]")?.addEventListener("click", () => move(previousOffset));
   part(options.root, "[data-list-next]")?.addEventListener("click", () => move(nextOffset));
-  return { reload: () => goTo(current?.offset ?? 0), goTo };
+  return { reload: () => goTo(current?.offset ?? 0, current !== null), goTo };
 }

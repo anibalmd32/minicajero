@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT name FROM businesses WHERE id = $1",
+  "query": "SELECT name, max_devices FROM businesses WHERE id = $1",
   "describe": {
     "columns": [
       {
@@ -13,6 +13,17 @@
             "name": "name"
           }
         }
+      },
+      {
+        "ordinal": 1,
+        "name": "max_devices",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "max_devices"
+          }
+        }
       }
     ],
     "parameters": {
@@ -21,8 +32,9 @@
       ]
     },
     "nullable": [
+      false,
       false
     ]
   },
-  "hash": "a4ae1e2ce255bbaf5d07de486f266ee43b71157376a29876cea78d6d4aa2b132"
+  "hash": "e2940721d0ec98ced95bb4666f51d8c2cce9d86af8eabc72bce065f4e7ebed16"
 }

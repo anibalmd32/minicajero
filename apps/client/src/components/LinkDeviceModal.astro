@@ -1,0 +1,49 @@
+---
+import Modal from "./Modal.astro";
+---
+
+<Modal id="vincular-dispositivo" title="Vincular un dispositivo">
+  <div class="mt-4" aria-live="polite">
+    <div data-vinculo-estado="cargando">
+      <div class="grid justify-items-center gap-3 py-4">
+        <div class="skeleton size-48"></div>
+        <span class="sr-only">Creando el código</span>
+      </div>
+    </div>
+    <div data-vinculo-estado="lleno" class="hidden">
+      <p class="alert alert-soft alert-warning whitespace-normal text-amber-text" data-vinculo-lleno></p>
+      <a href="/configuracion#dispositivos" class="btn btn-primary mt-4 w-full">Ir a Dispositivos</a>
+    </div>
+    <div data-vinculo-estado="error" class="hidden">
+      <p class="alert alert-soft alert-error whitespace-normal" data-vinculo-error></p>
+      <button type="button" class="btn btn-outline mt-4 w-full" data-vinculo-reintentar>Reintentar</button>
+    </div>
+    <div data-vinculo-estado="listo" class="hidden">
+      <div class="grid gap-4 sm:grid-cols-[13rem_1fr] sm:items-start">
+      <div class="mx-auto w-52 rounded-box border border-base-300 bg-white p-1" data-vinculo-qr></div>
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-ink-soft">Código</p>
+        <p class="text-3xl font-bold tracking-widest tabular-nums" data-vinculo-codigo></p>
+        <p class="text-sm text-ink-soft tabular-nums" data-vinculo-vence></p>
+        <ol class="mt-4 grid gap-3 text-sm">
+          <li class="flex gap-2">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-neutral text-xs font-bold text-neutral-content">1</span>
+            <span>En el otro dispositivo, abre la cámara y apunta a este código.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-neutral text-xs font-bold text-neutral-content">2</span>
+            <span>Toca el enlace que aparece: abre MiniCajero o la página para instalarla.</span>
+          </li>
+          <li class="flex gap-2">
+            <span class="grid size-6 shrink-0 place-items-center rounded-full bg-neutral text-xs font-bold text-neutral-content">3</span>
+            <span>¿Sin cámara? En MiniCajero elige «Tengo un código» y escribe <strong data-vinculo-codigo-paso></strong>.</span>
+          </li>
+        </ol>
+      </div>
+      </div>
+    </div>
+  </div>
+  <div class="modal-action">
+    <button type="button" class="btn btn-outline" data-cierra-modal>Cerrar</button>
+  </div>
+</Modal>

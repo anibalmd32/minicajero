@@ -24,11 +24,24 @@ pub async fn insert(conn: &mut PgConnection, name: &str, max_devices: i32) -> Re
     .await
 }
 
-/// Nombre del negocio.
-pub async fn find_name(conn: &mut PgConnection, scope: &BusinessScope) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar!("SELECT name FROM businesses WHERE id = $1", scope.business_id() as _)
-        .fetch_optional(conn)
-        .await
+/// Nombre y cupo de dispositivos del negocio.
+pub struct BusinessIdentity {
+    pub name: String,
+    pub max_devices: i32,
+}
+
+/// Nombre y cupo de dispositivos del negocio.
+pub async fn find_identity(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+) -> Result<Option<BusinessIdentity>, sqlx::Error> {
+    sqlx::query_as!(
+        BusinessIdentity,
+        "SELECT name, max_devices FROM businesses WHERE id = $1",
+        scope.business_id() as _
+    )
+    .fetch_optional(conn)
+    .await
 }
 
 /// Bloquea la fila del negocio hasta el fin de la transacción y devuelve su cupo de dispositivos. Serializa las

@@ -1,0 +1,62 @@
+---
+import Icon from "../../components/Icon.astro";
+import ListView from "../../components/ListView.astro";
+---
+
+<section id="dispositivos" class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="dispositivos-titulo">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b border-base-300 px-4 py-3">
+    <div>
+      <h2 id="dispositivos-titulo" class="text-lg font-bold">Dispositivos</h2>
+      <p class="text-sm text-ink-soft tabular-nums" data-cupo aria-live="polite">Contando dispositivos</p>
+    </div>
+    <button type="button" class="btn btn-accent font-bold" data-abre-vinculo data-vincular-principal>
+      <Icon name="telefono" class="size-4" />Vincular dispositivo
+    </button>
+  </div>
+  <p class="mx-4 mt-3 hidden alert alert-soft alert-warning whitespace-normal text-amber-text" data-cupo-lleno>
+    Llegaste al cupo de dispositivos. Desvincula uno para vincular otro.
+  </p>
+  <div class="p-2 sm:p-4">
+    <ListView
+      id="lista-dispositivos"
+      label="Dispositivos vinculados"
+      emptyTitle="Aún no hay dispositivos"
+      emptyText="Vincula el teléfono o la computadora de la caja para usar MiniCajero en ambos."
+    >
+      <div class="overflow-x-auto">
+        <table class="table">
+          <thead>
+            <tr class="text-ink-soft">
+              <th>Dispositivo</th>
+              <th class="hidden sm:table-cell">Plataforma</th>
+              <th class="hidden md:table-cell">Último uso</th>
+              <th><span class="sr-only">Acciones</span></th>
+            </tr>
+          </thead>
+          <tbody data-filas></tbody>
+        </table>
+      </div>
+    </ListView>
+  </div>
+</section>
+
+<template id="fila-dispositivo">
+  <tr>
+    <td class="min-w-0">
+      <span class="font-semibold break-words" data-nombre></span>
+      <span class="badge badge-sm badge-success badge-soft ml-1 hidden font-semibold" data-actual>Este dispositivo</span>
+      <span class="block text-[0.8125rem] text-ink-soft md:hidden" data-meta></span>
+    </td>
+    <td class="hidden sm:table-cell" data-plataforma></td>
+    <td class="hidden md:table-cell tabular-nums" data-uso></td>
+    <td class="text-right">
+      <div class="flex flex-wrap justify-end gap-1">
+        <button type="button" class="btn btn-sm btn-outline" data-accion="renombrar">Renombrar</button>
+        <button type="button" class="btn btn-sm btn-outline btn-error" data-accion="desvincular">
+          <span class="loading loading-spinner loading-xs hidden" aria-hidden="true"></span>
+          Desvincular
+        </button>
+      </div>
+    </td>
+  </tr>
+</template>

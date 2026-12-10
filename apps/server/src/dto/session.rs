@@ -10,6 +10,8 @@ use crate::scope::{BusinessId, DeviceId, UserId};
 pub struct SessionBusiness {
     pub id: BusinessId,
     pub name: String,
+    /// Cupo de dispositivos vinculados del negocio.
+    pub max_devices: i32,
 }
 
 /// Usuario de la sesión. Los dispositivos vinculados con código no tienen usuario.

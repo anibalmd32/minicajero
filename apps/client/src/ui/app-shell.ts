@@ -2,6 +2,8 @@ import { requireAccess } from "../api/access";
 import { getSession, type SessionBody } from "../api/auth";
 import { getSettings } from "../api/settings";
 import { startRealtime } from "../realtime/start";
+import { publishSession } from "./current-session";
+import { bindLinkModal } from "./link-device/link-modal";
 import { mountLiveIndicator } from "./live-indicator";
 import { bindLogoutButtons } from "./logout";
 import { bindModalTriggers } from "./modal";
@@ -24,7 +26,9 @@ export async function startAppShell(): Promise<void> {
   bindModalTriggers();
   bindLogoutButtons();
   keepMoneyUpdated();
+  bindLinkModal();
   const session = await pageSession();
+  publishSession(session);
   mountNavStatus();
   if (session) {
     mountLiveIndicator();
