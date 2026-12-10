@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invoices SET status = 'void', voided_at = clock_timestamp(), void_reason = $3\n         WHERE business_id = $1 AND id = $2 AND status <> 'void'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "55954a1949e6448baa21a80adcfc442672a9956ad47b11bcaaa09d5e48255d85"
+}

@@ -9,7 +9,9 @@ use crate::events::EventBus;
 use crate::guards::device_session::DeviceSession;
 use crate::idempotency::{IdempotencyHeader, IdempotentResponse};
 use crate::scope::InvoiceId;
-use crate::services::invoices::{InvoiceQuery, create_invoice, get_invoice, parse_sale, search_invoices};
+use crate::services::invoices::{
+    InvoiceQuery, create_invoice, get_invoice, parse_sale, parse_void_reason, search_invoices, void_invoice,
+};
 use crate::services::pagination::parse_pagination;
 
 /// Parámetros de `GET /invoices`.
@@ -63,4 +65,19 @@ pub async fn get(
     id: InvoiceId,
 ) -> Result<Json<InvoiceDetailBody>, ApiError> {
     Ok(Json(get_invoice(pool, session.scope(), id).await?))
+}
+
+#[post("/invoices/<id>/void", data = "<body>")]
+pub async fn void(
+    pool: &State<PgPool>,
+    bus: &State<EventBus>,
+    session: DeviceSession,
+    idempotency: IdempotencyHeader,
+    id: InvoiceId,
+    body: Option<Json<Value>>,
+) -> Result<IdempotentResponse, ApiError> {
+    let body = body.map_or_else(|| Value::Object(Default::default()), Json::into_inner);
+    let reason = parse_void_reason(&body)?;
+    let key = idempotency.request(&body);
+    void_invoice(pool, bus, session.scope(), id, reason.as_deref(), key.as_ref()).await
 }
