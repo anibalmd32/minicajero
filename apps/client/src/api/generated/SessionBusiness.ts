@@ -4,4 +4,8 @@ import type { BusinessId } from "./BusinessId";
 /**
  * Negocio de la sesión.
  */
-export type SessionBusiness = { id: BusinessId, name: string, };
+export type SessionBusiness = { id: BusinessId, name: string, 
+/**
+ * Cupo de dispositivos vinculados del negocio.
+ */
+max_devices: number, };

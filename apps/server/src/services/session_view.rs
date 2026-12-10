@@ -16,7 +16,7 @@ fn session_gone() -> ApiError {
 pub async fn load_session(conn: &mut PgConnection, scope: &BusinessScope) -> Result<SessionBody, ApiError> {
     let device_id = scope.device_id().ok_or_else(session_gone)?;
     let device = devices::find(conn, scope, device_id).await?.ok_or_else(session_gone)?;
-    let name = businesses::find_name(conn, scope).await?.ok_or_else(session_gone)?;
+    let business = businesses::find_identity(conn, scope).await?.ok_or_else(session_gone)?;
     let user = match device.user_id {
         Some(user_id) => users::find(conn, scope, user_id).await?,
         None => None,
@@ -24,7 +24,8 @@ pub async fn load_session(conn: &mut PgConnection, scope: &BusinessScope) -> Res
     Ok(SessionBody {
         business: SessionBusiness {
             id: scope.business_id(),
-            name,
+            name: business.name,
+            max_devices: business.max_devices,
         },
         user: user.map(|user| SessionUser {
             id: user.id,

@@ -2,6 +2,7 @@
 import AppDock from "../components/AppDock.astro";
 import AppNavbar from "../components/AppNavbar.astro";
 import ConfirmDialog from "../components/ConfirmDialog.astro";
+import LinkDeviceModal from "../components/LinkDeviceModal.astro";
 import MoreMenu from "../components/MoreMenu.astro";
 import BaseLayout from "./BaseLayout.astro";
 
@@ -23,6 +24,7 @@ const { title, description, requireSession = true } = Astro.props;
   <AppDock />
   <MoreMenu />
   <ConfirmDialog />
+  <LinkDeviceModal />
 </BaseLayout>
 
 <script>
