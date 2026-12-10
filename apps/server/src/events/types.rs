@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::dto::exchange_rates::RateBody;
 use crate::dto::settings::SettingsChangedPayload;
 use crate::models::Platform;
 use crate::scope::DeviceId;
@@ -32,6 +33,8 @@ pub enum Event {
     DeviceRevoked(DeviceRevokedPayload),
     #[serde(rename = "settings.changed")]
     SettingsChanged(SettingsChangedPayload),
+    #[serde(rename = "rate.changed")]
+    RateChanged(RateBody),
 }
 
 impl Event {
@@ -41,6 +44,7 @@ impl Event {
             Self::DeviceLinked(_) => "device.linked",
             Self::DeviceRevoked(_) => "device.revoked",
             Self::SettingsChanged(_) => "settings.changed",
+            Self::RateChanged(_) => "rate.changed",
         }
     }
 

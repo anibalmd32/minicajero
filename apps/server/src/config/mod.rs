@@ -4,6 +4,7 @@ use thiserror::Error;
 
 const DEFAULT_PORT: u16 = 4100;
 const DEFAULT_PUBLIC_URL: &str = "http://localhost:4321";
+const DEFAULT_RATE_API_URL: &str = "https://ve.dolarapi.com/v1/dolares";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppEnv {
@@ -22,6 +23,8 @@ pub struct AppConfig {
     pub public_url: String,
     /// IP de los proxies de confianza (Caddy): solo de ellos se acepta `X-Forwarded-For`.
     pub trusted_proxies: Vec<IpAddr>,
+    /// URL de la API de tasas (DolarAPI por defecto).
+    pub rate_api_url: String,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -47,6 +50,7 @@ impl AppConfig {
             allowed_origins: parse_origins(lookup("MC_ALLOWED_ORIGINS")),
             public_url: parse_public_url(lookup("MC_PUBLIC_URL")),
             trusted_proxies: parse_proxies(lookup("MC_TRUSTED_PROXIES"))?,
+            rate_api_url: parse_rate_api_url(lookup("MC_RATE_API_URL")),
         })
     }
 
@@ -83,6 +87,11 @@ fn parse_public_url(value: Option<String>) -> String {
     let url = value.map(|url| url.trim().trim_end_matches('/').to_owned());
     url.filter(|url| !url.is_empty())
         .unwrap_or_else(|| DEFAULT_PUBLIC_URL.to_owned())
+}
+
+fn parse_rate_api_url(value: Option<String>) -> String {
+    let url = value.map(|url| url.trim().to_owned()).filter(|url| !url.is_empty());
+    url.unwrap_or_else(|| DEFAULT_RATE_API_URL.to_owned())
 }
 
 fn parse_proxies(value: Option<String>) -> Result<Vec<IpAddr>, ConfigError> {

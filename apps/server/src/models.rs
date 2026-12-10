@@ -51,3 +51,13 @@ text_enum!(
     /// Moneda en la que se muestra el monto principal.
     DisplayCurrency { Usd => "USD", Ves => "VES" }
 );
+
+text_enum!(
+    /// Modo de tasa: `auto` usa la oficial sincronizada; `manual`, la fijada por el negocio.
+    RateMode { Auto => "auto", Manual => "manual" }
+);
+
+text_enum!(
+    /// Origen de una tasa registrada.
+    RateSource { Api => "api", Manual => "manual" }
+);

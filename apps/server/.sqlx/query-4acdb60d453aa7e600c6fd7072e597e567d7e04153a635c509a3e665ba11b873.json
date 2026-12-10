@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE rate_sync_status\n         SET last_attempt_at = $1, last_error = $2,\n             last_success_at = CASE WHEN $2::TEXT IS NULL THEN now() ELSE last_success_at END\n         WHERE id",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Timestamptz",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4acdb60d453aa7e600c6fd7072e597e567d7e04153a635c509a3e665ba11b873"
+}

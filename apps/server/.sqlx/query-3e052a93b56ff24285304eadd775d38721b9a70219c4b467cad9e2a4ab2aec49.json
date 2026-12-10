@@ -1,0 +1,60 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id AS \"id!\", rate_scaled AS \"rate_scaled!\", api_date, created_at AS \"created_at!\",\n                  last_checked_at AS \"last_checked_at!\", manual AS \"manual!\"\n           FROM (SELECT id, (rate * 10000)::BIGINT AS rate_scaled, api_date, created_at, last_checked_at,\n                        false AS manual FROM exchange_rates\n                 UNION ALL\n                 SELECT id, (rate * 10000)::BIGINT, NULL, created_at, created_at, true\n                 FROM manual_rates WHERE business_id = $1) AS rates\n           ORDER BY created_at DESC, id DESC LIMIT $2 OFFSET $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "rate_scaled!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "api_date",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "last_checked_at!",
+        "type_info": "Timestamptz",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "manual!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "3e052a93b56ff24285304eadd775d38721b9a70219c4b467cad9e2a4ab2aec49"
+}
