@@ -4,6 +4,7 @@ use ts_rs::TS;
 use crate::dto::changes::EntityChangedPayload;
 use crate::dto::exchange_rates::RateBody;
 use crate::dto::invoices::InvoiceChangedPayload;
+use crate::dto::payments::PaymentChangedPayload;
 use crate::dto::settings::SettingsChangedPayload;
 use crate::dto::stock::StockMovedPayload;
 use crate::models::Platform;
@@ -48,6 +49,10 @@ pub enum Event {
     InvoiceCreated(InvoiceChangedPayload),
     #[serde(rename = "invoice.voided")]
     InvoiceVoided(InvoiceChangedPayload),
+    #[serde(rename = "payment.created")]
+    PaymentCreated(PaymentChangedPayload),
+    #[serde(rename = "payment.deleted")]
+    PaymentDeleted(PaymentChangedPayload),
 }
 
 impl Event {
@@ -63,6 +68,8 @@ impl Event {
             Self::StockMoved(_) => "stock.moved",
             Self::InvoiceCreated(_) => "invoice.created",
             Self::InvoiceVoided(_) => "invoice.voided",
+            Self::PaymentCreated(_) => "payment.created",
+            Self::PaymentDeleted(_) => "payment.deleted",
         }
     }
 

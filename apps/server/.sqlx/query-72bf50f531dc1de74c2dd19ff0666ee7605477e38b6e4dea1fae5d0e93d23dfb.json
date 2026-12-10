@@ -1,0 +1,125 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT s.id AS \"id!: InvoiceId\", s.number AS \"number!\", s.created_at AS \"created_at!\",\n                  s.total_usd_cents AS \"total_usd_cents!\", s.total_bs_cents AS \"total_bs_cents!\",\n                  s.rate_scaled AS \"rate_scaled!\", s.payments_usd_cents AS \"payments_usd_cents!\",\n                  s.payments_bs_cents AS \"payments_bs_cents!\", s.balance_usd_cents AS \"balance_usd_cents!\"\n           FROM invoice_summaries s WHERE s.business_id = $1 AND s.customer_id = $2 AND s.status = 'pending'\n           ORDER BY s.created_at, s.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!: InvoiceId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "number!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_at!",
+        "type_info": "Timestamptz",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "created_at"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "total_usd_cents!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "total_usd_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "total_bs_cents!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "total_bs_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "rate_scaled!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "rate_scaled"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "payments_usd_cents!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "payments_usd_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "payments_bs_cents!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "payments_bs_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "balance_usd_cents!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_summaries",
+            "name": "balance_usd_cents"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ]
+  },
+  "hash": "72bf50f531dc1de74c2dd19ff0666ee7605477e38b6e4dea1fae5d0e93d23dfb"
+}

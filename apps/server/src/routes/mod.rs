@@ -6,6 +6,7 @@ pub mod exchange_rates;
 pub mod health;
 pub mod invoices;
 pub mod json_only;
+pub mod payments;
 pub mod products;
 pub mod realtime;
 pub mod session_cookie;
@@ -56,11 +57,20 @@ fn business_routes() -> Vec<Route> {
         products::remove,
         stock::patch_stock,
         stock::product_history,
-        stock::business_history,
+        stock::business_history
+    ]
+}
+
+fn sales_routes() -> Vec<Route> {
+    rocket::routes![
         invoices::list,
         invoices::create,
         invoices::get,
-        invoices::void
+        invoices::void,
+        invoices::pay,
+        payments::pay_customer,
+        payments::remove,
+        payments::statement
     ]
 }
 
@@ -68,5 +78,6 @@ fn business_routes() -> Vec<Route> {
 pub fn api_routes() -> Vec<Route> {
     let mut routes = platform_routes();
     routes.extend(business_routes());
+    routes.extend(sales_routes());
     routes
 }

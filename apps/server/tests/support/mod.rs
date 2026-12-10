@@ -4,6 +4,7 @@ pub mod customers;
 pub mod invoices;
 pub mod keyed;
 pub mod live;
+pub mod payments;
 pub mod products;
 pub mod rate_api;
 pub mod rate_sync;

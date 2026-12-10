@@ -6,6 +6,7 @@ use uuid::Uuid;
 use super::cents::Cents;
 use super::customers::CustomerBody;
 use super::numbers::{PercentValue, RateValue};
+use super::payments::PaymentBody;
 use crate::models::{InvoiceStatus, PaymentType};
 use crate::scope::{CustomerId, DeviceId, InvoiceId, ProductId};
 
@@ -85,6 +86,7 @@ pub struct InvoiceDetailBody {
     pub invoice: InvoiceFields,
     pub customer: Option<CustomerBody>,
     pub items: Vec<InvoiceItemBody>,
+    pub payments: Vec<PaymentBody>,
 }
 
 /// Totales de todas las facturas que cumplen el filtro. Los montos excluyen las anuladas; `collected_usd_cents`

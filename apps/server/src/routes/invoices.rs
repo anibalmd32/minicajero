@@ -13,6 +13,7 @@ use crate::services::invoices::{
     InvoiceQuery, create_invoice, get_invoice, parse_sale, parse_void_reason, search_invoices, void_invoice,
 };
 use crate::services::pagination::parse_pagination;
+use crate::services::payments::{parse_payment, record_invoice_payment};
 
 /// Parámetros de `GET /invoices`.
 #[derive(Debug, rocket::FromForm)]
@@ -80,4 +81,18 @@ pub async fn void(
     let reason = parse_void_reason(&body)?;
     let key = idempotency.request(&body);
     void_invoice(pool, bus, session.scope(), id, reason.as_deref(), key.as_ref()).await
+}
+
+#[post("/invoices/<id>/payments", data = "<body>")]
+pub async fn pay(
+    pool: &State<PgPool>,
+    bus: &State<EventBus>,
+    session: DeviceSession,
+    idempotency: IdempotencyHeader,
+    id: InvoiceId,
+    body: Json<Value>,
+) -> Result<IdempotentResponse, ApiError> {
+    let request = parse_payment(&body)?;
+    let key = idempotency.request(&body);
+    record_invoice_payment(pool, bus, session.scope(), id, &request, key.as_ref()).await
 }

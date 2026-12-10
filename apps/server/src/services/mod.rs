@@ -13,6 +13,7 @@ pub mod invoices;
 pub mod limited;
 pub mod maintenance;
 pub mod pagination;
+pub mod payments;
 pub mod products;
 pub mod session_view;
 pub mod settings;

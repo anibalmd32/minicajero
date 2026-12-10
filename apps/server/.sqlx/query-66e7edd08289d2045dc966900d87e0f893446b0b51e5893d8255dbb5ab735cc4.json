@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE invoices SET status = $3 WHERE business_id = $1 AND id = $2 AND payment_type = 'credit' AND status <> 'void'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "66e7edd08289d2045dc966900d87e0f893446b0b51e5893d8255dbb5ab735cc4"
+}
