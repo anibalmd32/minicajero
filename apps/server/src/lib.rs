@@ -19,6 +19,8 @@ pub mod telemetry;
 use rocket::config::LogLevel;
 use rocket::data::{Limits, ToByteUnit};
 use rocket::fairing::AdHoc;
+use std::sync::Arc;
+
 use rocket::{Build, Config, Rocket};
 use sqlx::PgPool;
 
@@ -26,12 +28,16 @@ use crate::config::{AppConfig, AppEnv};
 use crate::events::EventBus;
 use crate::realtime::connections::ConnectionRegistry;
 use crate::security::rate_limits::RateLimits;
+use crate::services::exchange_rates::RateSyncer;
+use crate::services::exchange_rates::dolar_api::{DolarApiClient, OfficialRateSource, RATE_API_TIMEOUT};
+use crate::services::exchange_rates::scheduler::spawn_rate_sync;
 
-fn background_jobs(env: AppEnv, pool: PgPool, bus: EventBus) -> AdHoc {
+fn background_jobs(env: AppEnv, pool: PgPool, bus: EventBus, syncer: Arc<RateSyncer>) -> AdHoc {
     AdHoc::on_liftoff("Tareas periódicas", move |_| {
         Box::pin(async move {
             if env != AppEnv::Test {
-                services::maintenance::spawn_cleanup(pool, bus);
+                services::maintenance::spawn_cleanup(pool.clone(), bus.clone());
+                spawn_rate_sync(pool, bus, syncer);
             }
         })
     })
@@ -57,13 +63,26 @@ fn figment(config: &AppConfig) -> rocket::figment::Figment {
         .merge(("limits", body_limits()))
 }
 
+/// Servidor con el cliente real de DolarAPI. Si no se puede preparar, la tasa queda sin sincronizar y el error
+/// aparece en el estado de la sincronización.
 pub fn build(config: AppConfig, pool: PgPool) -> Rocket<Build> {
+    let source: Arc<dyn OfficialRateSource> = match DolarApiClient::new(&config.rate_api_url, RATE_API_TIMEOUT) {
+        Ok(client) => Arc::new(client),
+        Err(error) => Arc::new(services::exchange_rates::dolar_api::Unavailable(error)),
+    };
+    build_with_rates(config, pool, source)
+}
+
+/// Servidor con otro origen de la tasa oficial (los tests lo simulan).
+pub fn build_with_rates(config: AppConfig, pool: PgPool, rates: Arc<dyn OfficialRateSource>) -> Rocket<Build> {
     let bus = EventBus::default();
+    let syncer = Arc::new(RateSyncer::new(rates));
     rocket::custom(figment(&config))
         .attach(telemetry::RequestLogger)
         .attach(cors::Cors)
         .attach(security_headers::SecurityHeaders)
-        .attach(background_jobs(config.env, pool.clone(), bus.clone()))
+        .attach(background_jobs(config.env, pool.clone(), bus.clone(), syncer.clone()))
+        .manage(syncer)
         .manage(config)
         .manage(RateLimits::default())
         .manage(ConnectionRegistry::default())

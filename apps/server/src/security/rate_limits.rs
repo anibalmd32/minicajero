@@ -7,6 +7,7 @@ use crate::errors::ApiError;
 
 const WINDOW: Duration = Duration::from_secs(15 * 60);
 const LINK_WINDOW: Duration = Duration::from_secs(10 * 60);
+const RATE_REFRESH_WINDOW: Duration = Duration::from_secs(60);
 
 /// Límites en memoria. Con varias instancias del servidor cada una lleva su cuenta.
 pub struct RateLimits {
@@ -21,6 +22,10 @@ pub struct RateLimits {
     /// 5 contraseñas actuales fallidas por negocio en 15 minutos al cambiar la contraseña. No va por dispositivo:
     /// quien tiene una sesión puede crear y revocar dispositivos para reiniciar la cuenta.
     pub password_by_business: AttemptLimiter,
+    /// Una actualización forzada de la tasa por negocio y minuto.
+    pub rate_refresh_by_business: AttemptLimiter,
+    /// 5 sincronizaciones por minuto y negocio al volver a `auto` sin tasa oficial.
+    pub rate_mode_sync_by_business: AttemptLimiter,
 }
 
 impl Default for RateLimits {
@@ -31,6 +36,8 @@ impl Default for RateLimits {
             login_by_ip: AttemptLimiter::new(20, WINDOW),
             activate_by_ip: AttemptLimiter::new(10, WINDOW),
             password_by_business: AttemptLimiter::new(5, WINDOW),
+            rate_refresh_by_business: AttemptLimiter::new(1, RATE_REFRESH_WINDOW),
+            rate_mode_sync_by_business: AttemptLimiter::new(5, RATE_REFRESH_WINDOW),
         }
     }
 }

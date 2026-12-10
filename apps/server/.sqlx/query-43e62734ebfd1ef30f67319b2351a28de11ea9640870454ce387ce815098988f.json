@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT rate_mode FROM businesses WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "rate_mode",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "businesses",
+            "name": "rate_mode"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "43e62734ebfd1ef30f67319b2351a28de11ea9640870454ce387ce815098988f"
+}

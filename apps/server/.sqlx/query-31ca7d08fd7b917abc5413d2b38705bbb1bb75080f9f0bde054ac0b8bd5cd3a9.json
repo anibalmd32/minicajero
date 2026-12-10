@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO exchange_rates (rate, api_date) VALUES ($1::BIGINT / 10000.0, $2)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Timestamptz"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "31ca7d08fd7b917abc5413d2b38705bbb1bb75080f9f0bde054ac0b8bd5cd3a9"
+}

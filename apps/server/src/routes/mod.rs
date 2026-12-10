@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod catchers;
 pub mod devices;
+pub mod exchange_rates;
 pub mod health;
 pub mod json_only;
 pub mod realtime;
@@ -27,6 +28,11 @@ pub fn api_routes() -> Vec<Route> {
         devices::delete_device,
         realtime::get_realtime,
         settings::get,
-        settings::put
+        settings::put,
+        exchange_rates::get,
+        exchange_rates::get_history,
+        exchange_rates::post_refresh,
+        exchange_rates::put_manual,
+        exchange_rates::put_mode
     ]
 }

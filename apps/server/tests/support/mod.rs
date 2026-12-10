@@ -1,6 +1,9 @@
 pub mod auth;
 pub mod business;
 pub mod live;
+pub mod rate_api;
+pub mod rate_sync;
+pub mod rates;
 pub mod settings;
 pub mod ws;
 
@@ -24,6 +27,7 @@ pub fn test_config() -> AppConfig {
         allowed_origins: Vec::new(),
         public_url: "https://app.minicajero.test".to_owned(),
         trusted_proxies: Vec::new(),
+        rate_api_url: "http://127.0.0.1:9/v1/dolares".to_owned(),
     }
 }
 
