@@ -1,5 +1,6 @@
 //! Clientes: listado con búsqueda y saldo, alta, consulta, edición y baja, con el mismo contrato que 1.x.
 
+mod errors;
 mod filter;
 mod mutations;
 mod validation;
@@ -7,7 +8,7 @@ mod validation;
 use minicajero_domain::documents::format_document;
 use sqlx::PgPool;
 
-pub use filter::parse_customer_filter;
+pub use filter::{join_document_prefixes, parse_customer_filter};
 pub use mutations::{create_customer, delete_customer, update_customer};
 pub use validation::{CustomerData, validate_customer};
 

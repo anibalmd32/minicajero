@@ -63,6 +63,14 @@ id_type!(
     /// Identificador de un producto.
     ProductId
 );
+id_type!(
+    /// Identificador de una factura.
+    InvoiceId
+);
+id_type!(
+    /// Identificador de un abono.
+    PaymentId
+);
 
 /// Negocio (y dispositivo, si lo hay) en cuyo nombre se ejecuta una operación.
 /// Lo produce el guard de sesión; los servicios de alta lo crean al dar de alta el negocio o el dispositivo.

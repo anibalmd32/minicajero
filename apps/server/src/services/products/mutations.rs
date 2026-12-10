@@ -7,7 +7,7 @@ use super::validation::{ProductData, validate_new_product, validate_product_upda
 use super::{find_product, load_product};
 use crate::db;
 use crate::dto::changes::EntityChangedPayload;
-use crate::errors::{ApiError, is_unique_violation};
+use crate::errors::{ApiError, is_foreign_key_violation, is_unique_violation};
 use crate::events::{Event, EventBus, PendingEvents};
 use crate::idempotency::{self, IdempotencyRequest, IdempotentResponse};
 use crate::models::ChangeAction;
@@ -17,6 +17,7 @@ use crate::services::inputs::as_object;
 use crate::services::stock::record_initial_stock;
 
 const CODE_INDEX: &str = "products_code_key";
+const SALE_REFERENCE: &str = "invoice_items_product_fkey";
 
 fn changed(id: ProductId, action: ChangeAction) -> Event {
     Event::ProductChanged(EntityChangedPayload { id: id.0, action })
@@ -103,6 +104,22 @@ pub async fn update_product(
     Ok(response)
 }
 
+async fn remove_unused(conn: &mut PgConnection, scope: &BusinessScope, id: ProductId) -> Result<(), ApiError> {
+    find_product(conn, scope, id).await?;
+    let sales = products::sales_count(conn, scope, id).await?;
+    if sales > 0 {
+        return Err(in_use(sales));
+    }
+    if stock_movements::count_for_product(conn, scope, id).await? > 0 {
+        return Err(has_movements());
+    }
+    let deleted = products::delete(conn, scope, id).await;
+    deleted.map(|_| ()).map_err(|error| match error {
+        error if is_foreign_key_violation(&error, SALE_REFERENCE) => in_use(0),
+        error => error.into(),
+    })
+}
+
 /// Elimina un producto sin ventas; 404 si no es del negocio y 409 (sugiriendo desactivarlo) si tiene ventas.
 pub async fn delete_product(
     pool: &PgPool,
@@ -116,15 +133,7 @@ pub async fn delete_product(
         return Ok(replayed);
     }
     let mut pending = PendingEvents::lock(&mut tx, scope).await?;
-    find_product(&mut tx, scope, id).await?;
-    let sales = products::sales_count(&mut tx, scope, id).await?;
-    if sales > 0 {
-        return Err(in_use(sales));
-    }
-    if stock_movements::count_for_product(&mut tx, scope, id).await? > 0 {
-        return Err(has_movements());
-    }
-    products::delete(&mut tx, scope, id).await?;
+    remove_unused(&mut tx, scope, id).await?;
     pending
         .record(&mut tx, scope, changed(id, ChangeAction::Deleted))
         .await?;

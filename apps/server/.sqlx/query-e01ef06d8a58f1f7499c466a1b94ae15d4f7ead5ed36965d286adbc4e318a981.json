@@ -1,0 +1,137 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT it.id, it.invoice_id AS \"invoice_id: InvoiceId\", it.product_id AS \"product_id: ProductId\",\n                  p.code AS \"product_code?\", it.product_name, it.quantity, it.unit_price_usd_cents,\n                  it.unit_price_bs_cents, it.line_total_usd_cents, it.line_total_bs_cents\n           FROM invoice_items it\n           LEFT JOIN products p ON p.business_id = it.business_id AND p.id = it.product_id\n           WHERE it.business_id = $1 AND it.invoice_id = $2\n           ORDER BY it.line_number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "invoice_id: InvoiceId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "invoice_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "product_id: ProductId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "product_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "product_code?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "code"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "product_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "product_name"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "quantity",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "unit_price_usd_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "unit_price_usd_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "unit_price_bs_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "unit_price_bs_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "line_total_usd_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "line_total_usd_cents"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "line_total_bs_cents",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoice_items",
+            "name": "line_total_bs_cents"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ]
+  },
+  "hash": "e01ef06d8a58f1f7499c466a1b94ae15d4f7ead5ed36965d286adbc4e318a981"
+}

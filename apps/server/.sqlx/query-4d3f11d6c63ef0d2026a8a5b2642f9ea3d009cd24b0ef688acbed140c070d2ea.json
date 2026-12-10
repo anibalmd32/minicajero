@@ -1,0 +1,22 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invoice_items (business_id, invoice_id, line_number, product_id, product_name, quantity,\n                                    unit_price_usd_cents, unit_price_bs_cents, line_total_usd_cents, line_total_bs_cents)\n         SELECT $1, $2, t.line_number::INTEGER, t.product_id, t.product_name, t.quantity, t.unit_usd, t.unit_bs,\n                t.line_usd, t.line_bs\n         FROM unnest($3::UUID[], $4::TEXT[], $5::INTEGER[], $6::BIGINT[], $7::BIGINT[], $8::BIGINT[], $9::BIGINT[])\n              WITH ORDINALITY AS t(product_id, product_name, quantity, unit_usd, unit_bs, line_usd, line_bs, line_number)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "UuidArray",
+        "TextArray",
+        "Int4Array",
+        "Int8Array",
+        "Int8Array",
+        "Int8Array",
+        "Int8Array"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "4d3f11d6c63ef0d2026a8a5b2642f9ea3d009cd24b0ef688acbed140c070d2ea"
+}

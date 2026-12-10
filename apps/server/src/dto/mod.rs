@@ -3,6 +3,7 @@ pub mod changes;
 pub mod customers;
 pub mod devices;
 pub mod exchange_rates;
+pub mod invoices;
 pub mod numbers;
 pub mod products;
 pub mod session;

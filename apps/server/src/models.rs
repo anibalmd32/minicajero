@@ -76,3 +76,13 @@ text_enum!(
     /// Motivo de un movimiento de stock.
     StockReason { Sale => "sale", Void => "void", Adjustment => "adjustment", Initial => "initial", Import => "import" }
 );
+
+text_enum!(
+    /// Estado de una factura: `paid` pagada, `pending` fiada con saldo, `void` anulada.
+    InvoiceStatus { Paid => "paid", Pending => "pending", Void => "void" }
+);
+
+text_enum!(
+    /// Condición de pago: `cash` contado, `credit` fiado.
+    PaymentType { Cash => "cash", Credit => "credit" }
+);

@@ -2,11 +2,12 @@ use rocket::http::Status;
 use serde_json::Value;
 use sqlx::{PgConnection, PgPool};
 
+use super::errors::{duplicate_document, has_invoices};
 use super::validation::{CustomerData, validate_customer};
-use super::{document_of, load_customer, not_found};
+use super::{load_customer, not_found};
 use crate::db;
 use crate::dto::changes::EntityChangedPayload;
-use crate::errors::{ApiError, ErrorDetails, is_unique_violation};
+use crate::errors::{ApiError, is_foreign_key_violation, is_unique_violation};
 use crate::events::{Event, EventBus, PendingEvents};
 use crate::idempotency::{self, IdempotencyRequest, IdempotentResponse};
 use crate::models::ChangeAction;
@@ -15,17 +16,7 @@ use crate::scope::{BusinessScope, CustomerId};
 use crate::services::inputs::as_object;
 
 const DOCUMENT_INDEX: &str = "customers_document_key";
-
-fn duplicate_document(data: &CustomerData) -> ApiError {
-    let document = document_of(data.doc_type, &data.doc_number);
-    ApiError::Conflict {
-        message: format!("Ya existe un cliente con el documento {document}"),
-        details: Some(ErrorDetails::from([(
-            "doc_number".to_owned(),
-            format!("El documento {document} ya está registrado"),
-        )])),
-    }
-}
+const INVOICE_REFERENCE: &str = "invoices_customer_fkey";
 
 fn changed(id: CustomerId, action: ChangeAction) -> Event {
     Event::CustomerChanged(EntityChangedPayload { id: id.0, action })
@@ -109,15 +100,20 @@ pub async fn update_customer(
     Ok(response)
 }
 
-fn has_invoices(count: i64) -> ApiError {
-    let label = match count {
-        1 => "1 factura registrada".to_owned(),
-        count => format!("{count} facturas registradas"),
-    };
-    ApiError::Conflict {
-        message: format!("No se puede eliminar el cliente porque tiene {label}"),
-        details: None,
+async fn remove_without_invoices(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    id: CustomerId,
+) -> Result<(), ApiError> {
+    let invoices = customers::invoice_count(conn, scope, id).await?;
+    if invoices > 0 {
+        return Err(has_invoices(invoices));
     }
+    let deleted = customers::delete(conn, scope, id).await.map_err(|error| match error {
+        error if is_foreign_key_violation(&error, INVOICE_REFERENCE) => has_invoices(0),
+        error => error.into(),
+    })?;
+    deleted.then_some(()).ok_or_else(not_found)
 }
 
 /// Elimina un cliente sin facturas; 404 si no es del negocio y 409 si tiene facturas.
@@ -133,13 +129,7 @@ pub async fn delete_customer(
         return Ok(replayed);
     }
     let mut pending = PendingEvents::lock(&mut tx, scope).await?;
-    let invoices = customers::invoice_count(&mut tx, scope, id).await?;
-    if invoices > 0 {
-        return Err(has_invoices(invoices));
-    }
-    if !customers::delete(&mut tx, scope, id).await? {
-        return Err(not_found());
-    }
+    remove_without_invoices(&mut tx, scope, id).await?;
     pending
         .record(&mut tx, scope, changed(id, ChangeAction::Deleted))
         .await?;

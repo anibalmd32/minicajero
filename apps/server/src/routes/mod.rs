@@ -4,6 +4,7 @@ pub mod customers;
 pub mod devices;
 pub mod exchange_rates;
 pub mod health;
+pub mod invoices;
 pub mod json_only;
 pub mod products;
 pub mod realtime;
@@ -55,7 +56,10 @@ fn business_routes() -> Vec<Route> {
         products::remove,
         stock::patch_stock,
         stock::product_history,
-        stock::business_history
+        stock::business_history,
+        invoices::list,
+        invoices::create,
+        invoices::get
     ]
 }
 
