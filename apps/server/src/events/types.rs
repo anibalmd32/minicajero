@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
+use crate::dto::settings::SettingsChangedPayload;
 use crate::models::Platform;
 use crate::scope::DeviceId;
 
@@ -29,6 +30,8 @@ pub enum Event {
     DeviceLinked(DeviceLinkedPayload),
     #[serde(rename = "device.revoked")]
     DeviceRevoked(DeviceRevokedPayload),
+    #[serde(rename = "settings.changed")]
+    SettingsChanged(SettingsChangedPayload),
 }
 
 impl Event {
@@ -37,16 +40,14 @@ impl Event {
         match self {
             Self::DeviceLinked(_) => "device.linked",
             Self::DeviceRevoked(_) => "device.revoked",
+            Self::SettingsChanged(_) => "settings.changed",
         }
     }
 
     /// Contenido del evento, para la columna `payload`.
     pub fn payload(&self) -> serde_json::Value {
-        let value = match self {
-            Self::DeviceLinked(payload) => serde_json::to_value(payload),
-            Self::DeviceRevoked(payload) => serde_json::to_value(payload),
-        };
-        value.unwrap_or(serde_json::Value::Null)
+        let tagged = serde_json::to_value(self).unwrap_or_default();
+        tagged.get("payload").cloned().unwrap_or_default()
     }
 
     /// Reconstruye un evento guardado. `None` si el tipo o el contenido no se reconocen.

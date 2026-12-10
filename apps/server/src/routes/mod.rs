@@ -5,6 +5,7 @@ pub mod health;
 pub mod json_only;
 pub mod realtime;
 pub mod session_cookie;
+pub mod settings;
 
 use rocket::Route;
 
@@ -24,6 +25,8 @@ pub fn api_routes() -> Vec<Route> {
         devices::get_devices,
         devices::patch_device,
         devices::delete_device,
-        realtime::get_realtime
+        realtime::get_realtime,
+        settings::get,
+        settings::put
     ]
 }

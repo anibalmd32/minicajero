@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod business;
 pub mod live;
+pub mod settings;
 pub mod ws;
 
 use std::time::Duration;
