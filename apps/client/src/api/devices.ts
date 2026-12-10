@@ -15,7 +15,7 @@ export function listDevices(): Promise<DeviceBody[]> {
 
 /** Crea un código de vínculo de 10 minutos y un solo uso. */
 export function createLinkCode(): Promise<LinkCodeBody> {
-  return apiRequest<LinkCodeBody>("POST", "/devices/link-codes");
+  return apiRequest<LinkCodeBody>("POST", "/devices/link-codes", undefined, undefined, { safeToRepeat: false });
 }
 
 /** Cambia el nombre de un dispositivo. */

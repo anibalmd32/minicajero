@@ -1,9 +1,16 @@
 import { isServerUnreachable } from "../api/api-error";
 import { type ExchangeRateOverview, getExchangeRate } from "../api/exchange-rate";
 import { onServerStatus } from "../api/server-status";
+import { onEvent, onResync } from "../realtime/bus";
 import { formatRate } from "./money";
 import { setCurrentRate } from "./money-preferences";
-import { describeRateStatus, type RateStatusView, type StatusTone, UNREACHABLE_RATE_VIEW } from "./rate-status";
+import {
+  describeRateStatus,
+  FAILED_RATE_VIEW,
+  type RateStatusView,
+  type StatusTone,
+  UNREACHABLE_RATE_VIEW,
+} from "./rate-status";
 
 const POLL_EVERY_MS = 5 * 60 * 1000;
 
@@ -33,7 +40,10 @@ function render(parts: RateParts, view: RateStatusView, rate: number | null): vo
   parts.link.setAttribute("aria-label", `Tasa ${value}. ${view.detail}`);
 }
 
-/** Monta el indicador de tasa y conexión de la barra: consulta al cargar, cada 5 minutos y al volver. */
+/**
+ * Monta el indicador de tasa y conexión de la barra: consulta al cargar, cada 5 minutos, al volver y en cuanto
+ * otro dispositivo cambia la tasa.
+ */
 export function mountNavStatus(): void {
   const parts = rateParts();
   if (!parts) return;
@@ -48,8 +58,11 @@ export function mountNavStatus(): void {
       show();
     } catch (error) {
       if (isServerUnreachable(error)) render(parts, UNREACHABLE_RATE_VIEW, last?.rate ?? null);
+      else if (last === null) render(parts, FAILED_RATE_VIEW, null);
     }
   };
+  onEvent("rate.changed", () => void load());
+  onResync(() => void load());
   window.addEventListener("offline", show);
   window.addEventListener("online", () => void load());
   document.addEventListener("visibilitychange", () => {

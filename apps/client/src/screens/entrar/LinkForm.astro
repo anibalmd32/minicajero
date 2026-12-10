@@ -10,7 +10,7 @@ interface Props {
 const { idPrefix } = Astro.props;
 ---
 
-<form class="grid gap-1" data-acceso="codigo">
+<form class="grid gap-1" method="post" data-acceso="codigo">
   <FormError />
   <p class="text-ink-soft text-sm">Pide el código en un dispositivo que ya usa MiniCajero: Configuración, Dispositivos, Vincular.</p>
   <Field
@@ -21,7 +21,7 @@ const { idPrefix } = Astro.props;
     autocomplete="one-time-code"
     autocapitalize="characters"
     spellcheck="false"
-    maxlength="9"
+    maxlength="20"
     placeholder="XXXX-XXXX"
     required
   />

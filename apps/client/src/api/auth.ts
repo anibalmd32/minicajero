@@ -1,6 +1,6 @@
 import { deviceSession } from "../platform/device-session";
-import { platform } from "../platform/runtime";
-import { apiRequest } from "./api";
+import { isTauri, platform } from "../platform/runtime";
+import { ApiError, apiRequest } from "./api";
 import type { SessionBody } from "./generated/SessionBody";
 import type { SessionCreatedBody } from "./generated/SessionCreatedBody";
 
@@ -28,6 +28,8 @@ export type LinkRequest = { code: string; device_name: string };
 export type PasswordChangeRequest = { current: string; new: string };
 
 const AUTH_OPTIONS = { redirectOnUnauthorized: false };
+const ONCE = { safeToRepeat: false };
+const ACCESS_OPTIONS = { ...AUTH_OPTIONS, ...ONCE };
 
 async function createSession(path: string, body: object): Promise<SessionBody> {
   const created = await apiRequest<SessionCreatedBody>(
@@ -35,7 +37,7 @@ async function createSession(path: string, body: object): Promise<SessionBody> {
     path,
     { ...body, platform: platform() },
     undefined,
-    AUTH_OPTIONS,
+    ACCESS_OPTIONS,
   );
   if (created.token !== undefined) await deviceSession.save(created.token);
   return created.session;
@@ -53,16 +55,21 @@ export function getSession(): Promise<SessionBody> {
   return apiRequest<SessionBody>("GET", "/auth/session", undefined, undefined, AUTH_OPTIONS);
 }
 
-/** Cierra la sesión en el servidor y borra la local aunque el servidor no responda. */
+/**
+ * Cierra la sesión en el servidor y borra la local. Un 401 significa que ya estaba cerrada. Si el servidor no lo
+ * confirma, en la web lanza el error (la cookie seguiría viva); en la app borra el token local, que basta para salir.
+ */
 export async function logout(): Promise<void> {
   try {
     await apiRequest<void>("POST", "/auth/logout", undefined, undefined, AUTH_OPTIONS);
-  } finally {
-    await deviceSession.clear();
+  } catch (error) {
+    const alreadyOut = error instanceof ApiError && error.status === 401;
+    if (!alreadyOut && !isTauri()) throw error;
   }
+  await deviceSession.clear();
 }
 
 /** Cambia la contraseña del dueño. */
 export function changePassword(request: PasswordChangeRequest): Promise<void> {
-  return apiRequest<void>("POST", "/auth/password", request);
+  return apiRequest<void>("POST", "/auth/password", request, undefined, ONCE);
 }

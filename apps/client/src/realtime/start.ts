@@ -1,6 +1,6 @@
-import { endLocalSession } from "../api/api";
+import { ApiError, endLocalSession } from "../api/api";
 import { apiBaseUrl } from "../api/api-url";
-import type { SessionBody } from "../api/auth";
+import { getSession, type SessionBody } from "../api/auth";
 import { deviceSession } from "../platform/device-session";
 import { isTauri } from "../platform/runtime";
 import { appEventBus } from "./bus";
@@ -20,6 +20,15 @@ function reportState(state: LiveState): void {
   setLiveState(state === "reconnecting" && !navigator.onLine ? "offline" : state);
 }
 
+/** El servidor no reconoció la sesión al conectar: si la API confirma que ya no existe, sale a la página de acceso. */
+async function leaveIfSessionEnded(): Promise<void> {
+  try {
+    await getSession();
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) await endLocalSession(REVOKED_REASON);
+  }
+}
+
 function bindWakeUps(connection: Connection): void {
   document.addEventListener("visibilitychange", () => {
     if (document.visibilityState === "visible") connection.retryNow();
@@ -35,10 +44,11 @@ export function startRealtime(session: SessionBody): Connection {
     createSocket: (url) => new WebSocket(url),
     url: (since) => realtimeUrl(apiBaseUrl(), window.location.origin, since),
     helloToken: () => (isTauri() ? deviceSession.read() : Promise.resolve(null)),
-    cursor: createCursor(localStorage, session.business.id),
+    cursor: createCursor(sessionStorage, localStorage, session.business.id),
     bus: appEventBus(),
     setState: reportState,
     onRevoked: () => void endLocalSession(REVOKED_REASON),
+    onSessionDoubt: () => void leaveIfSessionEnded(),
     nextDelay: backoff.next,
     resetDelay: backoff.reset,
     setTimer: (run, ms) => window.setTimeout(run, ms),

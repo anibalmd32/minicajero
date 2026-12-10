@@ -1,6 +1,6 @@
 import { createEventBus } from "./bus";
 import type { ConnectionDeps, SocketLike } from "./connection-types";
-import { createCursor } from "./cursor";
+import { type CursorStorage, createCursor } from "./cursor";
 import type { LiveState } from "./live-status";
 
 type Listener = (event: { data?: unknown; code?: number }) => void;
@@ -10,6 +10,8 @@ type Timers = Map<number, { run: () => void; ms: number }>;
 export class FakeSocket implements SocketLike {
   sent: string[] = [];
   closedWith: number | undefined;
+  /** Como un navegador con la red caída: `close()` no dispara el evento `close` hasta mucho después. */
+  hangsOnClose = false;
   private listeners = new Map<string, Listener[]>();
 
   constructor(readonly url: string) {}
@@ -20,7 +22,7 @@ export class FakeSocket implements SocketLike {
 
   close(code?: number): void {
     this.closedWith = code;
-    this.emit("close", { code: code ?? 1000 });
+    if (!this.hangsOnClose) this.emit("close", { code: code ?? 1000 });
   }
 
   addEventListener(type: string, listener: Listener): void {
@@ -47,9 +49,16 @@ function fakeClock(timers: Timers): Pick<ConnectionDeps, "setTimer" | "clearTime
   };
 }
 
-function memoryCursor() {
-  const storage = new Map<string, string>();
-  return createCursor({ getItem: (key) => storage.get(key) ?? null, setItem: (k, v) => storage.set(k, v) }, "b1");
+/** Almacén en memoria con la forma de `sessionStorage` y `localStorage`. */
+export function memoryStorage(initial: Record<string, string> = {}): CursorStorage & { data: Record<string, string> } {
+  const data = { ...initial };
+  return {
+    data,
+    getItem: (key) => data[key] ?? null,
+    setItem: (key, value) => {
+      data[key] = value;
+    },
+  };
 }
 
 function fakeDelays(delays: number[]): Pick<ConnectionDeps, "nextDelay" | "resetDelay"> {
@@ -65,14 +74,18 @@ function fakeDelays(delays: number[]): Pick<ConnectionDeps, "nextDelay" | "reset
   };
 }
 
-/** Dependencias falsas con reloj manual. `nextDelay` devuelve 1, 2, 3… y vuelve a 1 al conectar. */
-export function fakeDeps(token: string | null = null) {
+/**
+ * Dependencias falsas con reloj manual. `nextDelay` devuelve 1, 2, 3… y vuelve a 1 al conectar. `tab` es el cursor
+ * que la pestaña ya traía; sin él, la pestaña es nueva.
+ */
+export function fakeDeps(token: string | null = null, tab: Record<string, string> = {}) {
   const timers: Timers = new Map();
   const harness = {
     sockets: [] as FakeSocket[],
     states: [] as LiveState[],
     timers,
     revoked: 0,
+    doubts: 0,
     delays: [] as number[],
   };
   const deps: ConnectionDeps = {
@@ -83,10 +96,11 @@ export function fakeDeps(token: string | null = null) {
     },
     url: (since) => (since === null ? "ws://x/rt" : `ws://x/rt?since=${since}`),
     helloToken: async () => token,
-    cursor: memoryCursor(),
+    cursor: createCursor(memoryStorage(tab), memoryStorage(), "b1"),
     bus: createEventBus(),
     setState: (state) => harness.states.push(state),
     onRevoked: () => harness.revoked++,
+    onSessionDoubt: () => harness.doubts++,
     ...fakeDelays(harness.delays),
     ...fakeClock(timers),
     idleTimeoutMs: 60_000,

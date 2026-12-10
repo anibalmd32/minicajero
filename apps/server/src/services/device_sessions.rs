@@ -103,6 +103,7 @@ pub async fn issue_and_announce(
         id: session.device_id,
         name: request.name.to_owned(),
         platform: request.platform,
+        origin: request.origin,
     });
     pending
         .record(conn, &scope.with_device(session.device_id), event)

@@ -1,5 +1,13 @@
 import { describe, expect, test } from "bun:test";
-import { ApiError, errorMessage, isApiErrorBody, isServerUnreachable, networkError, toApiError } from "./api-error";
+import {
+  ApiError,
+  errorMessage,
+  isApiErrorBody,
+  isOutcomeUnknown,
+  isServerUnreachable,
+  networkError,
+  toApiError,
+} from "./api-error";
 
 describe("isApiErrorBody", () => {
   test("acepta el contrato de errores de la API", () => {
@@ -25,7 +33,8 @@ describe("toApiError", () => {
 
   test("sin cuerpo válido usa un mensaje por estado", () => {
     expect(toApiError(404, "texto").message).toBe("No encontramos lo que buscas");
-    expect(toApiError(418, undefined).message).toBe("Error inesperado (418)");
+    expect(toApiError(418, undefined).message).toBe("Algo salió mal. Inténtalo de nuevo");
+    expect(toApiError(503, "<html>").message).toBe("No hay conexión con MiniCajero");
     expect(toApiError(500, { error: "" }).hasFieldErrors).toBe(false);
   });
 });
@@ -51,5 +60,18 @@ describe("errorMessage", () => {
   test("muestra el mensaje del servidor o uno genérico", () => {
     expect(errorMessage(new ApiError(409, "La factura ya está anulada"))).toBe("La factura ya está anulada");
     expect(errorMessage(new Error("detalle interno"))).toBe("Algo salió mal. Inténtalo de nuevo");
+  });
+});
+
+describe("isOutcomeUnknown", () => {
+  test("lee Retry-After y solo un 409 que lo trae deja el resultado en duda", () => {
+    const busy = toApiError(409, { error: "en curso" }, "1");
+    expect(busy.retryAfterSeconds).toBe(1);
+    expect(isOutcomeUnknown(busy)).toBe(true);
+    expect(isOutcomeUnknown(networkError())).toBe(true);
+    expect(isOutcomeUnknown(toApiError(409, { error: "Sin stock" }))).toBe(false);
+    expect(isOutcomeUnknown(toApiError(429, { error: "Espera" }, "60"))).toBe(false);
+    expect(toApiError(409, {}, "pronto").retryAfterSeconds).toBeNull();
+    expect(toApiError(409, {}, "").retryAfterSeconds).toBeNull();
   });
 });

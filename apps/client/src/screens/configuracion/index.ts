@@ -1,5 +1,5 @@
 import { type DeviceBody, listDevices } from "../../api/devices";
-import { onEvent } from "../../realtime/bus";
+import { onEvent, onResync } from "../../realtime/bus";
 import { currentSession } from "../../ui/current-session";
 import { createList } from "../../ui/list";
 import { bindDeviceActions } from "./device-actions";
@@ -45,5 +45,6 @@ if (
   bindDeviceActions(body, dialog, form, (id) => devices.find((device) => device.id === id), list.reload);
   onEvent("device.linked", () => void list.reload());
   onEvent("device.revoked", () => void list.reload());
+  onResync(() => void list.reload());
   void list.goTo(0);
 }

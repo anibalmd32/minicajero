@@ -1,45 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { ApiError } from "./api-error";
-import { DEFAULT_RETRY_POLICY } from "./retry-policy";
-import { createTransport, type TransportConfig } from "./transport";
-
-type Recorded = { url: string; init: RequestInit };
-
-function jsonResponse(status: number, body: unknown, headers: Record<string, string> = {}): Response {
-  return new Response(JSON.stringify(body), {
-    status,
-    headers: { "content-type": "application/json", ...headers },
-  });
-}
-
-function fakeConfig(responses: Array<Response | Error>, overrides: Partial<TransportConfig> = {}) {
-  const calls: Recorded[] = [];
-  const sleeps: number[] = [];
-  let keys = 0;
-  const fetcher = async (url: string, init: RequestInit) => {
-    calls.push({ url, init });
-    const next = responses.shift();
-    if (next === undefined || next instanceof Error) throw next ?? new Error("sin respuesta");
-    return next;
-  };
-  const config: TransportConfig = {
-    fetch: fetcher,
-    baseUrl: "",
-    credentials: "include",
-    token: async () => null,
-    newKey: () => `clave-${++keys}`,
-    sleep: async (ms) => {
-      sleeps.push(ms);
-    },
-    retry: DEFAULT_RETRY_POLICY,
-    ...overrides,
-  };
-  return { config, calls, sleeps };
-}
-
-function header(call: Recorded | undefined, name: string): string | null {
-  return new Headers(call?.init.headers).get(name);
-}
+import { createTransport } from "./transport";
+import { fakeConfig, header, jsonResponse } from "./transport-fakes";
 
 describe("createTransport: Idempotency-Key", () => {
   test("una mutación reintentada envía la misma Idempotency-Key", async () => {

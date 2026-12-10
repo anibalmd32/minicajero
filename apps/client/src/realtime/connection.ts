@@ -4,11 +4,13 @@ import { handleServerMessage } from "./message-handler";
 import { parseServerMessage } from "./messages";
 
 const CLIENT_CLOSE = 1000;
+const CONNECTION_LOST = 1006;
 
 /**
  * Conexión en vivo con el libro de eventos: abre desde el cursor, envía `hello` con el token en Tauri, reconecta
  * con espera creciente y aleatoria y se rinde ante una sesión revocada, el límite de conexiones o un origen
- * no permitido. Si el servidor calla más de `idleTimeoutMs`, da la conexión por caída.
+ * no permitido. Si el servidor calla más de `idleTimeoutMs`, o se pierde la red, da la conexión por caída en el
+ * acto, sin esperar a que el navegador termine de cerrarla.
  */
 class RealtimeConnection implements Connection {
   private socket: SocketLike | null = null;
@@ -31,13 +33,13 @@ class RealtimeConnection implements Connection {
   }
 
   disconnect(): void {
-    this.socket?.close(CLIENT_CLOSE);
+    if (this.socket) this.abandon(this.socket);
   }
 
   stop(): void {
     this.stopped = true;
     this.clearRetry();
-    this.socket?.close(CLIENT_CLOSE);
+    if (this.socket) this.abandon(this.socket);
   }
 
   private open(): void {
@@ -51,29 +53,37 @@ class RealtimeConnection implements Connection {
   private async onOpen(socket: SocketLike): Promise<void> {
     this.armIdle(socket);
     const token = await this.deps.helloToken();
-    if (token !== null) socket.send(JSON.stringify({ type: "hello", token }));
+    if (token !== null && socket === this.socket) socket.send(JSON.stringify({ type: "hello", token }));
   }
 
   private onMessage(socket: SocketLike, data: unknown): void {
+    if (socket !== this.socket) return;
     this.armIdle(socket);
     const message = parseServerMessage(data);
     if (message) handleServerMessage(message, socket, this.deps);
+  }
+
+  private abandon(socket: SocketLike): void {
+    this.onClose(socket, CONNECTION_LOST);
+    socket.close(CLIENT_CLOSE);
   }
 
   private onClose(socket: SocketLike, code: number): void {
     if (socket !== this.socket) return;
     this.socket = null;
     if (this.idleTimer !== null) this.deps.clearTimer(this.idleTimer);
+    this.idleTimer = null;
     if (this.stopped) return;
     const action = closeAction(code);
-    if (action === "retry") this.schedule();
+    if (action === "retry" || action === "check-session") this.schedule();
     else this.deps.setState(action === "too-many" ? "too-many" : "offline");
     if (action === "revoked") this.deps.onRevoked();
+    if (action === "check-session") this.deps.onSessionDoubt();
   }
 
   private armIdle(socket: SocketLike): void {
     if (this.idleTimer !== null) this.deps.clearTimer(this.idleTimer);
-    this.idleTimer = this.deps.setTimer(() => socket.close(CLIENT_CLOSE), this.deps.idleTimeoutMs);
+    this.idleTimer = this.deps.setTimer(() => this.abandon(socket), this.deps.idleTimeoutMs);
   }
 
   private schedule(): void {

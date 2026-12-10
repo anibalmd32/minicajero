@@ -8,8 +8,16 @@ import type { HttpMethod } from "./request-init";
 export { ApiError, errorMessage, type FieldErrors, isServerUnreachable } from "./api-error";
 export type { QueryParams } from "./query";
 
-/** Opciones de una petición. Las pantallas de acceso desactivan la redirección del 401. */
-export type RequestOptions = { idempotencyKey?: string; redirectOnUnauthorized?: boolean };
+/**
+ * Opciones de una petición. Las pantallas de acceso desactivan la redirección del 401. `safeToRepeat: false` es
+ * para las rutas sin `Idempotency-Key` en el servidor: no se reintentan solas.
+ */
+export type RequestOptions = {
+  idempotencyKey?: string;
+  redirectOnUnauthorized?: boolean;
+  safeToRepeat?: boolean;
+  timeoutMs?: number;
+};
 
 /** Borra la sesión local y lleva a la página de acceso recordando la página actual. */
 export async function endLocalSession(reason?: string): Promise<void> {
@@ -29,14 +37,8 @@ export async function apiRequest<T>(
   options: RequestOptions = {},
 ): Promise<T> {
   try {
-    const call = {
-      method,
-      path,
-      body,
-      query,
-      ...(options.idempotencyKey ? { idempotencyKey: options.idempotencyKey } : {}),
-    };
-    return (await callApi<T>(call)).data;
+    const { idempotencyKey, safeToRepeat, timeoutMs } = options;
+    return (await callApi<T>({ method, path, body, query, idempotencyKey, safeToRepeat, timeoutMs })).data;
   } catch (error) {
     if (error instanceof ApiError && error.status === 401 && options.redirectOnUnauthorized !== false) {
       await endLocalSession();

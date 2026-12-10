@@ -11,8 +11,8 @@ impl<'r> Responder<'r, 'static> for ApiError {
             tracing::error!(cause = %cause, path = %request.uri(), "error interno");
         }
         let mut response = (self.status(), Json(self.body())).respond_to(request)?;
-        if let Self::RateLimited { retry_after_seconds } = self {
-            response.set_header(Header::new("Retry-After", retry_after_seconds.to_string()));
+        if let Some(seconds) = self.retry_after_seconds() {
+            response.set_header(Header::new("Retry-After", seconds.to_string()));
         }
         Ok(response)
     }

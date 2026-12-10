@@ -4,7 +4,7 @@ import Modal from "../../components/Modal.astro";
 ---
 
 <Modal id="renombrar-dispositivo" title="Renombrar dispositivo">
-  <form id="renombrar-formulario" class="mt-4 grid gap-1">
+  <form id="renombrar-formulario" method="post" class="mt-4 grid gap-1">
     <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
     <Field label="Nombre" name="name" id="renombrar-nombre" maxlength="60" autocomplete="off" required />
     <div class="modal-action">

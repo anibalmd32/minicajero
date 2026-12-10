@@ -8,7 +8,7 @@ use crate::dto::invoices::InvoiceChangedPayload;
 use crate::dto::payments::PaymentChangedPayload;
 use crate::dto::settings::SettingsChangedPayload;
 use crate::dto::stock::StockMovedPayload;
-use crate::models::Platform;
+use crate::models::{DeviceOrigin, Platform};
 use crate::scope::DeviceId;
 
 /// Dispositivo que se unió al negocio.
@@ -18,6 +18,8 @@ pub struct DeviceLinkedPayload {
     pub id: DeviceId,
     pub name: String,
     pub platform: Platform,
+    /// Cómo se unió: con un código de vínculo, al entrar con contraseña o al activar la cuenta.
+    pub origin: DeviceOrigin,
 }
 
 /// Dispositivo revocado: si es el propio, el servidor cierra su WebSocket.
