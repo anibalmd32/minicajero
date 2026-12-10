@@ -1,0 +1,28 @@
+---
+import { bsCentsOf, type DisplayCurrency, moneyText } from "../ui/money";
+
+interface Props {
+  usdCents: number;
+  rate?: number | null;
+  bsCents?: number;
+  currency?: DisplayCurrency;
+  stacked?: boolean;
+  class?: string;
+}
+
+const { usdCents, rate = null, bsCents, currency, stacked = false, class: className } = Astro.props;
+const text = moneyText(usdCents, bsCentsOf(usdCents, rate, bsCents), currency ?? "USD");
+const fixedRate = rate === null ? undefined : rate;
+---
+
+<span
+  class:list={["amount inline-flex whitespace-nowrap", stacked ? "flex-col items-end" : "flex-wrap items-baseline gap-x-1", className]}
+  data-money
+  data-usd-cents={usdCents}
+  data-bs-cents={bsCents}
+  data-rate={fixedRate}
+  data-currency={currency}
+>
+  <span data-primary>{text.primary}</span>
+  <span class="amount-secondary" data-secondary>{text.secondary}</span>
+</span>

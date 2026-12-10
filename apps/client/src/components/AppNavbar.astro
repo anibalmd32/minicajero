@@ -1,38 +1,47 @@
 ---
-const links = [
-  { href: "/", label: "Muestra", active: true },
-  { href: "#ventas", label: "Ventas", active: false },
-  { href: "#inventario", label: "Inventario", active: false },
-];
+import { isCurrentSection, MAIN_NAV, MORE_NAV } from "../ui/nav-items";
+import Icon from "./Icon.astro";
+import RateIndicator from "./RateIndicator.astro";
+
+const pathname = Astro.url.pathname;
+const links = [...MAIN_NAV, ...MORE_NAV];
 ---
 
-<header class="navbar bg-neutral text-neutral-content min-h-14 px-4">
-  <div class="navbar-start w-auto flex-1 gap-2">
-    <a href="/" class="flex items-center gap-2 text-lg font-bold">
+<header class="sticky top-0 z-40 bg-neutral text-neutral-content">
+  <div class="navbar mx-auto min-h-14 max-w-7xl gap-2 px-3 sm:px-4">
+    <a href="/" class="flex shrink-0 items-center gap-2 rounded-field text-lg font-bold">
       <img src="/minicajero.svg" alt="" width="28" height="28" />
-      MiniCajero
+      <span>MiniCajero</span>
     </a>
+    <nav class="ml-4 hidden flex-1 lg:block" aria-label="Principal">
+      <ul class="flex gap-1">
+        {
+          links.map((link) => {
+            const active = isCurrentSection(link.href, pathname);
+            return (
+              <li>
+                <a
+                  href={link.href}
+                  aria-current={active ? "page" : undefined}
+                  class:list={[
+                    "block border-b-[3px] px-2 py-2 font-semibold",
+                    active ? "border-accent text-neutral-content" : "border-transparent text-neutral-content/75 hover:text-neutral-content",
+                  ]}
+                >
+                  {link.label}
+                </a>
+              </li>
+            );
+          })
+        }
+      </ul>
+    </nav>
+    <div class="ml-auto flex items-center gap-1">
+      <RateIndicator />
+      <button type="button" class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex" data-salir>
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        <Icon name="salir" class="size-4" />Salir
+      </button>
+    </div>
   </div>
-  <nav class="navbar-end hidden flex-1 sm:flex" aria-label="Principal">
-    <ul class="flex gap-1">
-      {
-        links.map((link) => (
-          <li>
-            <a
-              href={link.href}
-              aria-current={link.active ? "page" : undefined}
-              class:list={[
-                "block border-b-[3px] px-2 py-2 font-semibold transition-colors",
-                link.active
-                  ? "border-accent text-neutral-content"
-                  : "border-transparent text-neutral-content/70 hover:text-neutral-content",
-              ]}
-            >
-              {link.label}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
-  </nav>
 </header>

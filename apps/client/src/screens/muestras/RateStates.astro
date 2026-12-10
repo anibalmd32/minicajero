@@ -1,0 +1,21 @@
+---
+const states = [
+  { tone: "status-success", value: "Bs 36,12 / $", label: "Actualizada" },
+  { tone: "status-warning", value: "Bs 36,12 / $", label: "Sin conexión" },
+  { tone: "bg-base-300", value: "Bs 40,00 / $", label: "Tasa manual" },
+  { tone: "status-error", value: "Bs — / $", label: "Sin tasa" },
+];
+---
+
+<ul class="grid gap-2 rounded-box bg-neutral p-3 text-sm font-semibold text-neutral-content sm:grid-cols-2">
+  {
+    states.map((state) => (
+      <li class="flex items-center gap-2">
+        <span class:list={["status", state.tone]} aria-hidden="true" />
+        <span class="tabular-nums">{state.value}</span>
+        <span class="text-neutral-content/80">{state.label}</span>
+      </li>
+    ))
+  }
+</ul>
+<p class="mt-2 text-sm text-ink-soft">Sin conexión a internet, la barra avisa que la tasa podría no estar actualizada.</p>

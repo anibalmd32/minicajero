@@ -39,3 +39,31 @@ describe("tema minicajero", () => {
     expect(contrast(themeColor("base-content"), themeColor("base-200"))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+function blend(foreground: string, background: string, alpha: number): string {
+  const mix = [1, 3, 5].map((start) => {
+    const front = Number.parseInt(foreground.slice(start, start + 2), 16);
+    const back = Number.parseInt(background.slice(start, start + 2), 16);
+    return Math.round(front * alpha + back * (1 - alpha))
+      .toString(16)
+      .padStart(2, "0");
+  });
+  return `#${mix.join("")}`;
+}
+
+describe("textos de los componentes", () => {
+  test("los textos de color sobre papel y blanco cumplen AA", () => {
+    for (const background of [themeColor("base-100"), themeColor("base-200")]) {
+      for (const text of [themeColor("ink-soft"), themeColor("error"), themeColor("success"), themeColor("info")]) {
+        expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+      }
+      expect(contrast(themeColor("amber-text"), background)).toBeGreaterThanOrEqual(4.5);
+    }
+  });
+
+  test("los enlaces atenuados de la barra cumplen AA sobre tinta", () => {
+    const dimmed = blend(themeColor("neutral-content"), themeColor("neutral"), 0.75);
+    expect(contrast(dimmed, themeColor("neutral"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(themeColor("accent"), themeColor("neutral"))).toBeGreaterThanOrEqual(4.5);
+  });
+});

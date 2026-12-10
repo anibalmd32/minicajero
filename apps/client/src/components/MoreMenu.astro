@@ -1,0 +1,32 @@
+---
+import { isCurrentSection, MORE_NAV } from "../ui/nav-items";
+import Icon from "./Icon.astro";
+import Modal from "./Modal.astro";
+
+const pathname = Astro.url.pathname;
+---
+
+<Modal id="menu-mas" title="Más opciones">
+  <ul class="menu mt-3 w-full gap-1 p-0 text-base">
+    {
+      MORE_NAV.map((link) => {
+        const active = isCurrentSection(link.href, pathname);
+        return (
+          <li>
+            <a href={link.href} aria-current={active ? "page" : undefined} class:list={["min-h-12 font-semibold", active && "menu-active"]}>
+              <Icon name={link.icon} />
+              {link.label}
+            </a>
+          </li>
+        );
+      })
+    }
+    <li class="mt-2 border-t border-base-300 pt-2">
+      <button type="button" class="min-h-12 font-semibold text-error" data-salir>
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        <Icon name="salir" />
+        Salir
+      </button>
+    </li>
+  </ul>
+</Modal>

@@ -1,0 +1,27 @@
+---
+import type { HTMLAttributes } from "astro/types";
+
+interface Props extends Omit<HTMLAttributes<"input">, "id" | "name"> {
+  label: string;
+  name: string;
+  id?: string;
+  hint?: string;
+}
+
+const { label, name, id = `campo-${name}`, hint, class: className, ...input } = Astro.props;
+const errorId = `${id}-error`;
+const hintId = hint ? `${id}-ayuda` : undefined;
+---
+
+<fieldset class="fieldset min-w-0">
+  <label class="fieldset-legend pb-1 text-sm font-semibold" for={id}>{label}</label>
+  <input
+    id={id}
+    name={name}
+    class:list={["input w-full", className]}
+    aria-describedby={[hintId, errorId].filter(Boolean).join(" ")}
+    {...input}
+  />
+  {hint && <p id={hintId} class="text-ink-soft text-sm">{hint}</p>}
+  <p id={errorId} class="hidden text-sm font-semibold text-error" data-error-for={name}></p>
+</fieldset>

@@ -1,0 +1,39 @@
+---
+import Field from "../../components/Field.astro";
+import Modal from "../../components/Modal.astro";
+---
+
+<Modal id="cliente-dialogo" title="Nuevo cliente">
+  <form id="cliente-formulario" class="mt-4 grid gap-2">
+    <p class="alert alert-soft alert-error hidden" role="alert" data-form-error></p>
+    <Field label="Nombre" name="nombre" autocomplete="off" required />
+    <fieldset class="fieldset min-w-0">
+      <label class="fieldset-legend pb-1 text-sm font-semibold" for="campo-documento">Documento</label>
+      <div class="join w-full">
+        <select name="tipo" class="select join-item w-20" aria-label="Tipo de documento">
+          <option>V</option>
+          <option>E</option>
+          <option>J</option>
+        </select>
+        <input
+          id="campo-documento"
+          name="documento"
+          class="input join-item w-full"
+          inputmode="numeric"
+          placeholder="12345678"
+          aria-describedby="campo-documento-ayuda campo-documento-error"
+          required
+        />
+      </div>
+      <p id="campo-documento-ayuda" class="text-ink-soft text-sm">Prueba con 12345678 para ver un error del servidor.</p>
+      <p id="campo-documento-error" class="hidden text-sm font-semibold text-error" data-error-for="documento"></p>
+    </fieldset>
+    <div class="modal-action">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar cliente
+      </button>
+    </div>
+  </form>
+</Modal>

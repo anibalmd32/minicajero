@@ -1,0 +1,31 @@
+---
+import { isCurrentSection, isInMoreMenu, MAIN_NAV } from "../ui/nav-items";
+import Icon from "./Icon.astro";
+
+const pathname = Astro.url.pathname;
+const moreActive = isInMoreMenu(pathname);
+const itemClass = "min-h-14 text-neutral-content/75 hover:text-neutral-content";
+---
+
+<nav class="dock z-40 border-t border-white/10 bg-neutral lg:hidden" aria-label="Principal">
+  {
+    MAIN_NAV.map((link) => {
+      const active = isCurrentSection(link.href, pathname);
+      return (
+        <a href={link.href} aria-current={active ? "page" : undefined} class:list={[itemClass, active && "dock-active text-accent!"]}>
+          <Icon name={link.icon} />
+          <span class="dock-label font-semibold">{link.label}</span>
+        </a>
+      );
+    })
+  }
+  <button
+    type="button"
+    class:list={[itemClass, moreActive && "dock-active text-accent!"]}
+    aria-haspopup="dialog"
+    data-abre-modal="menu-mas"
+  >
+    <Icon name="mas" />
+    <span class="dock-label font-semibold">Más</span>
+  </button>
+</nav>

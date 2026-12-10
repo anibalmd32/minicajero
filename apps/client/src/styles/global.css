@@ -103,3 +103,7 @@
 .select:focus-within {
   --input-color: var(--color-primary);
 }
+
+.bg-neutral :focus-visible {
+  outline-color: var(--color-accent);
+}
