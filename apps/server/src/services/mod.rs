@@ -3,6 +3,7 @@ pub mod activation;
 pub mod auth;
 pub mod businesses_admin;
 pub mod customers;
+pub mod dashboard;
 pub mod device_link;
 pub mod device_sessions;
 pub mod devices;

@@ -6,7 +6,7 @@ pub const MAX_SAFE_CENTS: i64 = 9_007_199_254_740_991;
 
 /// Monto entero en centavos (USD) o céntimos (Bs). En TypeScript es `number`:
 /// solo es exacto hasta 2^53 − 1 (9.007.199.254.740.991 centavos, unos 90 billones de dólares).
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Cents(pub i64);
 

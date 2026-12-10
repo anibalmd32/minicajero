@@ -20,7 +20,7 @@ pub use filter::{InvoiceQuery, parse_invoice_filter};
 pub use format::units;
 pub use sale_input::{SALE_ERROR_MESSAGE, SaleRequest, parse_sale};
 pub use sale_lines::{MAX_LINE_QUANTITY, MAX_SALE_LINES, SaleLine, group_sale_lines};
-pub use search::search_invoices;
+pub use search::{recent_invoices, search_invoices};
 pub use void::{parse_void_reason, void_invoice};
 
 use crate::dto::cents::Cents;

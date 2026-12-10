@@ -1,0 +1,37 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT COALESCE(sum(s.balance_usd_cents), 0)::BIGINT AS \"total_usd_cents!\",\n                  count(DISTINCT s.customer_id) FILTER (WHERE s.balance_usd_cents > 0) AS \"debtors!\",\n                  count(*) FILTER (WHERE s.balance_usd_cents > 0) AS \"pending_invoices!\"\n           FROM invoice_summaries s\n           WHERE s.business_id = $1 AND s.status = 'pending' AND s.customer_id IS NOT NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "total_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "debtors!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "pending_invoices!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6d9e2a12b75d7227ecef91c54467e6571f53ca545891dc2fa06aabdd27d95249"
+}

@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod catchers;
 pub mod customers;
+pub mod dashboard;
 pub mod devices;
 pub mod exchange_rates;
 pub mod health;
@@ -70,7 +71,8 @@ fn sales_routes() -> Vec<Route> {
         invoices::pay,
         payments::pay_customer,
         payments::remove,
-        payments::statement
+        payments::statement,
+        dashboard::get
     ]
 }
 
