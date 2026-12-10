@@ -10,6 +10,9 @@ pub const BUSINESS_TIME_ZONE: &str = "America/Caracas";
 /// Desfase de la hora local respecto a UTC, en horas.
 pub const BUSINESS_UTC_OFFSET_HOURS: i8 = -4;
 
+/// Primer año admitido en una fecha de calendario, como en 1.x (JavaScript lee los años 0 a 99 como 1900 a 1999).
+pub const MIN_YEAR: i32 = 100;
+
 /// Atajos de rango de fechas: hoy, esta semana (desde el lunes) y este mes (desde el día 1).
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum DateRangePreset {
@@ -35,7 +38,7 @@ pub fn parse_local_date(value: &str) -> Option<Date> {
     if !shape_ok {
         return None;
     }
-    let year = value[0..4].parse::<i32>().ok()?;
+    let year = value[0..4].parse::<i32>().ok().filter(|year| *year >= MIN_YEAR)?;
     let month = Month::try_from(value[5..7].parse::<u8>().ok()?).ok()?;
     Date::from_calendar_date(year, month, value[8..10].parse::<u8>().ok()?).ok()
 }
@@ -52,9 +55,10 @@ pub fn local_day_start_utc(date: Date) -> OffsetDateTime {
         .to_offset(UtcOffset::UTC)
 }
 
-/// Instante UTC en que empieza el día local siguiente (límite exclusivo).
+/// Instante UTC en que empieza el día local siguiente (límite exclusivo). En el último día representable
+/// (`9999-12-31`) se queda en el instante máximo en vez de desbordar.
 pub fn local_day_end_utc(date: Date) -> OffsetDateTime {
-    local_day_start_utc(date) + Duration::DAY
+    local_day_start_utc(date).saturating_add(Duration::DAY)
 }
 
 /// Día local de un instante: las 23:30 del 28 en Caracas (03:30Z del 29) pertenecen al 28.

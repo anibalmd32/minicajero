@@ -36,6 +36,18 @@ fn el_dia_local_va_de_las_04z_a_las_04z_del_dia_siguiente() {
 }
 
 #[test]
+fn el_ultimo_dia_representable_no_desborda() {
+    let last = parse_local_date("9999-12-31").unwrap();
+    assert!(local_day_end_utc(last) > local_day_start_utc(last));
+}
+
+#[test]
+fn rechaza_los_anos_que_javascript_lee_como_1900() {
+    assert!(!is_local_date("0099-12-31"));
+    assert!(is_local_date("0100-01-01"));
+}
+
+#[test]
 fn una_venta_a_las_2330_pertenece_a_ese_dia() {
     for case in cases("to_local_date") {
         let instant = parse_instant(&text(&case, "instant")).unwrap();

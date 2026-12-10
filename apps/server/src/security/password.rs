@@ -6,8 +6,13 @@ use argon2::Argon2;
 use argon2::password_hash::phc::PasswordHash;
 use argon2::password_hash::{PasswordHasher, PasswordVerifier};
 use rocket::tokio::task::spawn_blocking;
+use tokio::sync::Semaphore;
 
 use crate::errors::ApiError;
+
+const MAX_CONCURRENT_HASHES: usize = 4;
+
+static HASH_PERMITS: Semaphore = Semaphore::const_new(MAX_CONCURRENT_HASHES);
 
 /// Longitud mínima de una contraseña.
 pub const PASSWORD_MIN_LENGTH: usize = 8;
@@ -41,18 +46,26 @@ fn verify_blocking(password: &str, stored: Option<&str>) -> bool {
     found && matches
 }
 
+/// Ejecuta un cálculo de Argon2 fuera del hilo de peticiones. Como mucho `MAX_CONCURRENT_HASHES` a la vez:
+/// cada uno ocupa 19 MiB y una ráfaga de peticiones no debe agotar la memoria.
+async fn run_limited<T: Send + 'static>(work: impl FnOnce() -> T + Send + 'static) -> Result<T, ApiError> {
+    let _permit = HASH_PERMITS
+        .acquire()
+        .await
+        .map_err(|error| ApiError::Internal(format!("argon2: {error}")))?;
+    spawn_blocking(work)
+        .await
+        .map_err(|error| ApiError::Internal(format!("argon2: {error}")))
+}
+
 /// Hash PHC de la contraseña, calculado fuera del hilo de peticiones.
 pub async fn hash_password(password: String) -> Result<String, ApiError> {
-    spawn_blocking(move || hash_blocking(&password))
-        .await
-        .map_err(|error| ApiError::Internal(format!("argon2: {error}")))?
+    run_limited(move || hash_blocking(&password)).await?
 }
 
 /// ¿La contraseña corresponde al hash? Sin hash (correo inexistente) gasta el mismo tiempo y responde `false`.
 pub async fn verify_password(password: String, stored: Option<String>) -> Result<bool, ApiError> {
-    spawn_blocking(move || verify_blocking(&password, stored.as_deref()))
-        .await
-        .map_err(|error| ApiError::Internal(format!("argon2: {error}")))
+    run_limited(move || verify_blocking(&password, stored.as_deref())).await
 }
 
 #[cfg(test)]

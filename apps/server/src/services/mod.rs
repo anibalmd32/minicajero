@@ -1,3 +1,4 @@
+pub mod account_admin;
 pub mod activation;
 pub mod auth;
 pub mod businesses_admin;

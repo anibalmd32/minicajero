@@ -1,7 +1,7 @@
 use clap::{Parser, Subcommand};
 use uuid::Uuid;
 
-/// Administración de MiniCajero: claves de activación y negocios. Usa `MC_DATABASE_URL`.
+/// Administración de MiniCajero: claves de activación, negocios, dispositivos y contraseñas. Usa `MC_DATABASE_URL`.
 #[derive(Debug, Parser)]
 #[command(name = "mc-admin", version)]
 pub struct Cli {
@@ -17,6 +17,28 @@ pub enum Command {
     /// Negocios activados.
     #[command(subcommand)]
     Businesses(BusinessesCommand),
+    /// Dispositivos vinculados de un negocio.
+    #[command(subcommand)]
+    Devices(DevicesCommand),
+    /// Pone una contraseña temporal a un dueño y cierra todos los dispositivos de su negocio.
+    ResetPassword {
+        /// Correo del dueño.
+        email: String,
+    },
+}
+
+#[derive(Debug, Subcommand)]
+pub enum DevicesCommand {
+    /// Lista los dispositivos activos de un negocio.
+    List {
+        /// Identificador del negocio.
+        business: Uuid,
+    },
+    /// Revoca un dispositivo y libera su cupo.
+    Revoke {
+        /// Identificador del dispositivo.
+        id: Uuid,
+    },
 }
 
 #[derive(Debug, Subcommand)]

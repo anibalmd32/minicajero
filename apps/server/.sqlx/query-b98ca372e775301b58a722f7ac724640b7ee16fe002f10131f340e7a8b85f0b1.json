@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT max_devices FROM businesses WHERE id = $1 FOR UPDATE",
+  "query": "SELECT max_devices FROM businesses WHERE id = $1 FOR NO KEY UPDATE",
   "describe": {
     "columns": [
       {
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "ec80068132f8eda0e8aef86e6b73d6d3809c179d9ebb1a760d49e96dfaea9c86"
+  "hash": "b98ca372e775301b58a722f7ac724640b7ee16fe002f10131f340e7a8b85f0b1"
 }

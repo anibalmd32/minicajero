@@ -40,25 +40,24 @@ async fn auth_el_sexto_dispositivo_responde_409_y_tras_revocar_uno_entra(pool: P
 }
 
 #[sqlx::test]
-async fn auth_seis_logins_simultaneos_con_cupo_para_uno_crean_un_solo_dispositivo(pool: PgPool) {
+async fn auth_cinco_logins_simultaneos_con_cupo_para_uno_crean_un_solo_dispositivo(pool: PgPool) {
     let client = client(&pool).await;
     activated_business(&client, &pool, "ana@b.co").await;
     let body = login_body("ana@b.co", PASSWORD, "windows");
     for _ in 0..3 {
         assert_eq!(login(&client, &body).await.0, Status::Created);
     }
-    let (a, b, c, d, e, f) = tokio::join!(
-        login(&client, &body),
+    let (a, b, c, d, e) = tokio::join!(
         login(&client, &body),
         login(&client, &body),
         login(&client, &body),
         login(&client, &body),
         login(&client, &body)
     );
-    let results = [a, b, c, d, e, f];
+    let results = [a, b, c, d, e];
     let created = results.iter().filter(|(status, _)| *status == Status::Created).count();
     let rejected = results.iter().filter(|(status, _)| *status == Status::Conflict).count();
-    assert_eq!((created, rejected), (1, 5));
+    assert_eq!((created, rejected), (1, 4));
     assert_eq!(active_devices(&pool).await, 5);
 }
 

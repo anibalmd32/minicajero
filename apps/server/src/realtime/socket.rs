@@ -8,11 +8,10 @@ use rocket_ws::stream::DuplexStream;
 use sqlx::PgPool;
 
 use super::connections::ConnectionRegistry;
-use super::feed::{Feed, FeedItem};
+use super::feed::{Feed, FeedItem, Signal};
 use super::handshake::{
     CloseReason, PROTOCOL, SERVER_ERROR, SESSION_CLOSED, TOO_MANY, await_hello, close, parse_client,
 };
-use crate::errors::ApiError;
 use crate::events::{EventBus, ServerMessage};
 use crate::repositories::devices;
 use crate::services::device_sessions::AuthenticatedDevice;
@@ -71,7 +70,7 @@ async fn still_active(pool: &PgPool, device: &AuthenticatedDevice) -> bool {
 pub async fn serve(mut stream: DuplexStream, context: SocketContext) -> WsResult {
     let device = match context.device {
         Some(device) => device,
-        None => match await_hello(&mut stream, &context.pool).await {
+        None => match await_hello(&mut stream, &context.pool, &context.connections).await {
             Ok(device) => device,
             Err(reason) => return close(&mut stream, reason).await,
         },
@@ -102,12 +101,13 @@ fn on_incoming(incoming: Option<rocket_ws::result::Result<Message>>) -> Step {
     }
 }
 
-async fn on_items(
+async fn on_signal(
     stream: &mut DuplexStream,
-    items: Result<Vec<FeedItem>, ApiError>,
+    feed: &mut Feed,
+    signal: Signal,
     device: &AuthenticatedDevice,
 ) -> rocket_ws::result::Result<Step> {
-    let Ok(items) = items else {
+    let Ok(items) = feed.resolve(signal).await else {
         return Ok(Step::Close(SERVER_ERROR));
     };
     let revoked = deliver(stream, items, device).await?;
@@ -136,7 +136,7 @@ async fn run(mut stream: DuplexStream, mut feed: Feed, pool: &PgPool, device: &A
     loop {
         let step = rocket::tokio::select! {
             incoming = stream.next() => on_incoming(incoming),
-            items = feed.next() => on_items(&mut stream, items, device).await?,
+            signal = feed.signal() => on_signal(&mut stream, &mut feed, signal, device).await?,
             _ = ping.tick() => on_ping(&mut stream, pool, device).await?,
         };
         match step {

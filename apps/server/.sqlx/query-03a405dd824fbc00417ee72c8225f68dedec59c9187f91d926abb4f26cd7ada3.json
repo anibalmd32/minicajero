@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE devices SET revoked_at = now()\n           WHERE business_id = $1 AND origin = 'login' AND id <> $2 AND revoked_at IS NULL\n           RETURNING id AS \"id: DeviceId\"",
+  "query": "UPDATE devices SET revoked_at = now()\n           WHERE business_id = $1 AND ($2::uuid IS NULL OR id <> $2) AND revoked_at IS NULL\n           RETURNING id AS \"id: DeviceId\"",
   "describe": {
     "columns": [
       {
@@ -25,5 +25,5 @@
       false
     ]
   },
-  "hash": "019911b37686d8de4295a891b3ae85207defedd7f7a1c00b0245e57c43c3ab1e"
+  "hash": "03a405dd824fbc00417ee72c8225f68dedec59c9187f91d926abb4f26cd7ada3"
 }

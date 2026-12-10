@@ -1,3 +1,4 @@
+mod accounts;
 mod businesses;
 mod cli;
 mod keys;
@@ -22,6 +23,8 @@ async fn run(cli: Cli) -> Result<(), String> {
     match cli.command {
         Command::Keys(command) => keys::run(&pool, command).await,
         Command::Businesses(command) => businesses::run(&pool, command).await,
+        Command::Devices(command) => accounts::run(&pool, command).await,
+        Command::ResetPassword { email } => accounts::reset(&pool, &email).await,
     }
 }
 
