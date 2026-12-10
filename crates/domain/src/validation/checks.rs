@@ -4,7 +4,7 @@ use serde_json::Value;
 
 use super::options::StringOptions;
 use crate::decimal::Decimal;
-use crate::text::js_length;
+use crate::text::{js_length, js_trim};
 
 const SIGNIFICANT_DIGITS: usize = 15;
 
@@ -15,7 +15,7 @@ pub fn is_missing(value: Option<&Value>) -> bool {
 
 /// Ausente o texto en blanco.
 pub fn is_blank(value: Option<&Value>) -> bool {
-    is_missing(value) || matches!(value, Some(Value::String(text)) if text.trim().is_empty())
+    is_missing(value) || matches!(value, Some(Value::String(text)) if js_trim(text).is_empty())
 }
 
 /// Número JSON como decimal exacto, leído desde su forma de texto.
@@ -36,7 +36,7 @@ pub fn check_string(value: &Value, options: &StringOptions) -> Result<String, St
     let Value::String(text) = value else {
         return Err("Debe ser un texto".to_owned());
     };
-    let trimmed = text.trim();
+    let trimmed = js_trim(text);
     let length = js_length(trimmed);
     if let Some(min) = options.min.filter(|min| length < *min) {
         return Err(format!("Debe tener al menos {min} caracteres"));

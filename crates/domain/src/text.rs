@@ -48,11 +48,11 @@ pub fn search_text(parts: &[Option<&str>]) -> String {
     let joined = parts
         .iter()
         .flatten()
-        .filter(|part| !part.trim().is_empty())
+        .filter(|part| !js_trim(part).is_empty())
         .copied()
         .collect::<Vec<_>>()
         .join(" ");
-    search_key(collapse_spaces(&joined).trim())
+    search_key(js_trim(&collapse_spaces(&joined)))
 }
 
 /// Reemplaza cada secuencia de espacios en blanco por un único espacio.
@@ -60,7 +60,7 @@ pub fn collapse_spaces(value: &str) -> String {
     let mut collapsed = String::with_capacity(value.len());
     let mut previous_space = false;
     for letter in value.chars() {
-        let space = letter.is_whitespace();
+        let space = is_js_whitespace(letter);
         if !space {
             collapsed.push(letter);
         } else if !previous_space {

@@ -61,3 +61,13 @@ text_enum!(
     /// Origen de una tasa registrada.
     RateSource { Api => "api", Manual => "manual" }
 );
+
+text_enum!(
+    /// Tipo de documento: cédula venezolana (V), extranjera (E) o RIF jurídico (J).
+    DocType { V => "V", E => "E", J => "J" }
+);
+
+text_enum!(
+    /// Qué le pasó a un registro en un evento `*.changed`.
+    ChangeAction { Created => "created", Updated => "updated", Deleted => "deleted" }
+);

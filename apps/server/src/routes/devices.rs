@@ -1,10 +1,8 @@
 use rocket::State;
 use rocket::http::{CookieJar, Status};
-use rocket::request::FromParam;
 use rocket::serde::json::{Json, Value};
 use rocket::{delete, get, patch, post};
 use sqlx::PgPool;
-use uuid::Uuid;
 
 use super::session_cookie::created_session;
 use crate::config::AppConfig;
@@ -19,14 +17,6 @@ use crate::scope::DeviceId;
 use crate::security::rate_limits::RateLimits;
 use crate::services::device_link::{create_link_code, link_device, parse_link};
 use crate::services::devices::{list_devices, parse_rename, rename_device, revoke_device};
-
-impl<'a> FromParam<'a> for DeviceId {
-    type Error = &'a str;
-
-    fn from_param(param: &'a str) -> Result<Self, Self::Error> {
-        Uuid::parse_str(param).map(DeviceId).map_err(|_| param)
-    }
-}
 
 #[post("/devices/link-codes")]
 pub async fn post_link_code(
