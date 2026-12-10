@@ -6,6 +6,6 @@ import type { SessionBody } from "./SessionBody";
  */
 export type SessionCreatedBody = { 
 /**
- * Token del dispositivo para la cabecera `Authorization: Bearer`.
+ * Token del dispositivo para la cabecera `Authorization: Bearer`. En la web no viene: va en una cookie `HttpOnly`.
  */
-token: string, session: SessionBody, };
+token?: string, session: SessionBody, };

@@ -22,7 +22,7 @@ pub struct ApiErrorBody {
     pub details: Option<ErrorDetails>,
 }
 
-#[derive(Debug, Error)]
+#[derive(Debug, Clone, Error)]
 pub enum ApiError {
     #[error("{message}")]
     BadRequest {
@@ -31,6 +31,8 @@ pub enum ApiError {
     },
     #[error("{0}")]
     Unauthorized(String),
+    #[error("{0}")]
+    Forbidden(String),
     #[error("{0}")]
     NotFound(String),
     #[error("{message}")]
@@ -49,6 +51,7 @@ impl ApiError {
         match self {
             Self::BadRequest { .. } => Status::BadRequest,
             Self::Unauthorized(_) => Status::Unauthorized,
+            Self::Forbidden(_) => Status::Forbidden,
             Self::NotFound(_) => Status::NotFound,
             Self::Conflict { .. } => Status::Conflict,
             Self::TooManyRequests(_) => Status::TooManyRequests,

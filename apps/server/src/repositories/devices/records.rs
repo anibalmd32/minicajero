@@ -2,7 +2,7 @@ use sqlx::PgConnection;
 use time::OffsetDateTime;
 
 use crate::models::{DeviceOrigin, Platform};
-use crate::scope::{BusinessId, BusinessScope, DeviceId, UserId};
+use crate::scope::{BusinessScope, DeviceId, UserId};
 
 /// Datos de un dispositivo nuevo. `token_hash` es el SHA-256 del token: el token nunca llega a la base.
 pub struct NewDevice<'a> {
@@ -13,12 +13,14 @@ pub struct NewDevice<'a> {
     pub token_hash: &'a [u8],
 }
 
-/// Dispositivo encontrado por el hash de su token.
+/// Dispositivo del negocio tal como lo ve su dueño.
 #[derive(Debug, Clone)]
-pub struct DeviceSessionRow {
+pub struct DeviceRow {
     pub id: DeviceId,
-    pub business_id: BusinessId,
     pub user_id: Option<UserId>,
+    pub name: String,
+    pub platform: String,
+    pub created_at: OffsetDateTime,
     pub last_seen_at: OffsetDateTime,
     pub revoked_at: Option<OffsetDateTime>,
 }
@@ -43,43 +45,6 @@ pub async fn insert(
     .await
 }
 
-/// Dispositivos no revocados del negocio.
-pub async fn count_active(conn: &mut PgConnection, scope: &BusinessScope) -> Result<i64, sqlx::Error> {
-    sqlx::query_scalar!(
-        r#"SELECT count(*) AS "count!" FROM devices WHERE business_id = $1 AND revoked_at IS NULL"#,
-        scope.business_id() as _
-    )
-    .fetch_one(conn)
-    .await
-}
-
-/// Dispositivo por el hash de su token. Es global: el negocio se conoce justo por este dato.
-pub async fn find_by_token_hash(
-    conn: &mut PgConnection,
-    token_hash: &[u8],
-) -> Result<Option<DeviceSessionRow>, sqlx::Error> {
-    sqlx::query_as!(
-        DeviceSessionRow,
-        r#"SELECT id AS "id: DeviceId", business_id AS "business_id: BusinessId", user_id AS "user_id: UserId",
-                  last_seen_at, revoked_at
-           FROM devices WHERE token_hash = $1"#,
-        token_hash
-    )
-    .fetch_optional(conn)
-    .await
-}
-
-/// Dispositivo del negocio tal como lo ve su dueño.
-#[derive(Debug, Clone)]
-pub struct DeviceRow {
-    pub id: DeviceId,
-    pub user_id: Option<UserId>,
-    pub name: String,
-    pub platform: String,
-    pub last_seen_at: OffsetDateTime,
-    pub revoked_at: Option<OffsetDateTime>,
-}
-
 /// Dispositivo del negocio por id (también si está revocado).
 pub async fn find(
     conn: &mut PgConnection,
@@ -88,11 +53,45 @@ pub async fn find(
 ) -> Result<Option<DeviceRow>, sqlx::Error> {
     sqlx::query_as!(
         DeviceRow,
-        r#"SELECT id AS "id: DeviceId", user_id AS "user_id: UserId", name, platform, last_seen_at, revoked_at
+        r#"SELECT id AS "id: DeviceId", user_id AS "user_id: UserId", name, platform, created_at, last_seen_at,
+                  revoked_at
            FROM devices WHERE business_id = $1 AND id = $2"#,
         scope.business_id() as _,
         id as _
     )
     .fetch_optional(conn)
     .await
+}
+
+/// Dispositivos activos del negocio, del más reciente al más antiguo.
+pub async fn list_active(conn: &mut PgConnection, scope: &BusinessScope) -> Result<Vec<DeviceRow>, sqlx::Error> {
+    sqlx::query_as!(
+        DeviceRow,
+        r#"SELECT id AS "id: DeviceId", user_id AS "user_id: UserId", name, platform, created_at, last_seen_at,
+                  revoked_at
+           FROM devices
+           WHERE business_id = $1 AND revoked_at IS NULL AND last_seen_at > now() - interval '90 days'
+           ORDER BY last_seen_at DESC"#,
+        scope.business_id() as _
+    )
+    .fetch_all(conn)
+    .await
+}
+
+/// Cambia el nombre de un dispositivo activo. `false` si no existe en el negocio.
+pub async fn rename(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    id: DeviceId,
+    name: &str,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query!(
+        "UPDATE devices SET name = $3 WHERE business_id = $1 AND id = $2 AND revoked_at IS NULL",
+        scope.business_id() as _,
+        id as _,
+        name
+    )
+    .execute(conn)
+    .await?;
+    Ok(result.rows_affected() == 1)
 }

@@ -105,3 +105,13 @@ pub async fn update_password(
     .await?;
     Ok(result.rows_affected() == 1)
 }
+
+/// Dueño del negocio (el primero creado).
+pub async fn find_owner(conn: &mut PgConnection, scope: &BusinessScope) -> Result<Option<UserId>, sqlx::Error> {
+    sqlx::query_scalar!(
+        r#"SELECT id AS "id: UserId" FROM users WHERE business_id = $1 AND role = 'owner' ORDER BY created_at LIMIT 1"#,
+        scope.business_id() as _
+    )
+    .fetch_optional(conn)
+    .await
+}

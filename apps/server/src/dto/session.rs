@@ -43,7 +43,9 @@ pub struct SessionBody {
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
 #[ts(export)]
 pub struct SessionCreatedBody {
-    /// Token del dispositivo para la cabecera `Authorization: Bearer`.
-    pub token: String,
+    /// Token del dispositivo para la cabecera `Authorization: Bearer`. En la web no viene: va en una cookie `HttpOnly`.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    #[ts(optional)]
+    pub token: Option<String>,
     pub session: SessionBody,
 }
