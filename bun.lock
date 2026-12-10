@@ -33,6 +33,15 @@
         "typescript": "^5",
       },
     },
+    "tools/realtime-probe": {
+      "name": "@minicajero/realtime-probe",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@biomejs/biome": "2.6.8",
+        "@types/bun": "^1.4.4",
+        "typescript": "^5",
+      },
+    },
   },
   "packages": {
     "@astrojs/astro2tsx": ["@astrojs/astro2tsx@0.1.6", "", { "dependencies": { "@emnapi/core": "2.0.0-beta.3", "@emnapi/runtime": "2.0.0-beta.3", "@napi-rs/wasm-runtime": "1.2.7" } }, "sha512-dbGUIf6YyX7Rba7pdspLMfixXGz0+0jlcs490FJjeupJHKjACC4kFBpPPSBAUbpCNVuZomr9u1/4F0vNCrHmZQ=="],
@@ -224,6 +233,8 @@
     "@minicajero/check-rules": ["@minicajero/check-rules@workspace:tools/check-rules"],
 
     "@minicajero/client": ["@minicajero/client@workspace:apps/client"],
+
+    "@minicajero/realtime-probe": ["@minicajero/realtime-probe@workspace:tools/realtime-probe"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 

@@ -2,6 +2,7 @@ pub mod auth;
 pub mod catchers;
 pub mod devices;
 pub mod health;
+pub mod realtime;
 pub mod session_cookie;
 
 use rocket::Route;
@@ -18,6 +19,7 @@ pub fn api_routes() -> Vec<Route> {
         devices::post_link,
         devices::get_devices,
         devices::patch_device,
-        devices::delete_device
+        devices::delete_device,
+        realtime::get_realtime
     ]
 }

@@ -1,0 +1,62 @@
+use serde::{Deserialize, Serialize};
+use ts_rs::TS;
+
+use crate::models::Platform;
+use crate::scope::DeviceId;
+
+/// Dispositivo que se unió al negocio.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DeviceLinkedPayload {
+    pub id: DeviceId,
+    pub name: String,
+    pub platform: Platform,
+}
+
+/// Dispositivo revocado: si es el propio, el servidor cierra su WebSocket.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[ts(export)]
+pub struct DeviceRevokedPayload {
+    pub id: DeviceId,
+}
+
+/// Evento del libro de un negocio. Se escribe en la transacción del cambio y se difunde tras el `COMMIT`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+#[serde(tag = "type", content = "payload")]
+#[ts(export)]
+pub enum Event {
+    #[serde(rename = "device.linked")]
+    DeviceLinked(DeviceLinkedPayload),
+    #[serde(rename = "device.revoked")]
+    DeviceRevoked(DeviceRevokedPayload),
+}
+
+impl Event {
+    /// Nombre del tipo, igual al de la columna `business_events.type`.
+    pub fn type_name(&self) -> &'static str {
+        match self {
+            Self::DeviceLinked(_) => "device.linked",
+            Self::DeviceRevoked(_) => "device.revoked",
+        }
+    }
+
+    /// Contenido del evento, para la columna `payload`.
+    pub fn payload(&self) -> serde_json::Value {
+        let value = match self {
+            Self::DeviceLinked(payload) => serde_json::to_value(payload),
+            Self::DeviceRevoked(payload) => serde_json::to_value(payload),
+        };
+        value.unwrap_or(serde_json::Value::Null)
+    }
+
+    /// Reconstruye un evento guardado. `None` si el tipo o el contenido no se reconocen.
+    pub fn from_stored(type_name: &str, payload: serde_json::Value) -> Option<Self> {
+        let tagged = serde_json::json!({ "type": type_name, "payload": payload });
+        serde_json::from_value(tagged).ok()
+    }
+
+    /// ¿Revoca este evento al dispositivo `device`?
+    pub fn revokes(&self, device: DeviceId) -> bool {
+        matches!(self, Self::DeviceRevoked(payload) if payload.id == device)
+    }
+}

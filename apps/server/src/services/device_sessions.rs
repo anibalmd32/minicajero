@@ -3,6 +3,7 @@
 use sqlx::{PgConnection, PgPool};
 
 use crate::errors::ApiError;
+use crate::events::{DeviceLinkedPayload, DeviceRevokedPayload, Event, PendingEvents};
 use crate::models::{DeviceOrigin, Platform};
 use crate::repositories::{businesses, devices};
 use crate::scope::{BusinessScope, DeviceId, UserId};
@@ -88,4 +89,37 @@ pub async fn authenticate(pool: &PgPool, token: &str) -> Result<Option<Authentic
         device_id: row.id,
         user_id: row.user_id,
     }))
+}
+
+/// Emite la sesión y escribe `device.linked` en la misma transacción.
+pub async fn issue_and_announce(
+    conn: &mut PgConnection,
+    pending: &mut PendingEvents,
+    scope: &BusinessScope,
+    request: &DeviceRequest<'_>,
+) -> Result<IssuedSession, ApiError> {
+    let session = issue_device_session(conn, scope, request).await?;
+    let event = Event::DeviceLinked(DeviceLinkedPayload {
+        id: session.device_id,
+        name: request.name.to_owned(),
+        platform: request.platform,
+    });
+    pending
+        .record(conn, &scope.with_device(session.device_id), event)
+        .await?;
+    Ok(session)
+}
+
+/// Escribe `device.revoked` para cada dispositivo revocado.
+pub async fn announce_revoked(
+    conn: &mut PgConnection,
+    pending: &mut PendingEvents,
+    scope: &BusinessScope,
+    revoked: &[DeviceId],
+) -> Result<(), ApiError> {
+    for id in revoked {
+        let event = Event::DeviceRevoked(DeviceRevokedPayload { id: *id });
+        pending.record(conn, scope, event).await?;
+    }
+    Ok(())
 }

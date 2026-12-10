@@ -11,6 +11,7 @@ use crate::config::AppConfig;
 use crate::dto::devices::{DeviceBody, LinkCodeBody};
 use crate::dto::session::SessionCreatedBody;
 use crate::errors::ApiError;
+use crate::events::EventBus;
 use crate::guards::client_ip::ClientIp;
 use crate::guards::device_session::DeviceSession;
 use crate::scope::DeviceId;
@@ -39,12 +40,13 @@ pub async fn post_link_code(
 #[post("/auth/link", data = "<body>")]
 pub async fn post_link(
     pool: &State<PgPool>,
+    bus: &State<EventBus>,
     limits: &State<RateLimits>,
     client_ip: ClientIp,
     cookies: &CookieJar<'_>,
     body: Json<Value>,
 ) -> Result<(Status, Json<SessionCreatedBody>), ApiError> {
-    let created = link_device(pool, &limits.link_by_ip, &client_ip.0, parse_link(&body)?).await?;
+    let created = link_device(pool, bus, &limits.link_by_ip, &client_ip.0, parse_link(&body)?).await?;
     Ok(created_session(cookies, created))
 }
 
@@ -65,7 +67,12 @@ pub async fn patch_device(
 }
 
 #[delete("/devices/<id>")]
-pub async fn delete_device(pool: &State<PgPool>, session: DeviceSession, id: DeviceId) -> Result<Status, ApiError> {
-    revoke_device(pool, &session.0, id).await?;
+pub async fn delete_device(
+    pool: &State<PgPool>,
+    bus: &State<EventBus>,
+    session: DeviceSession,
+    id: DeviceId,
+) -> Result<Status, ApiError> {
+    revoke_device(pool, bus, &session.0, id).await?;
     Ok(Status::NoContent)
 }
