@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT to_jsonb(i) - 'business_id' || jsonb_build_object('items', COALESCE((\n                    SELECT jsonb_agg(to_jsonb(it) - 'business_id' - 'invoice_id' ORDER BY it.line_number)\n                    FROM invoice_items it WHERE it.business_id = i.business_id AND it.invoice_id = i.id), '[]'::JSONB))\n                  AS \"row!\"\n           FROM invoices i WHERE i.business_id = $1 ORDER BY i.number",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e2fc936f5c17380ae1bee589f411c7eade6b53029412b838fdcd3bb50909e98b"
+}

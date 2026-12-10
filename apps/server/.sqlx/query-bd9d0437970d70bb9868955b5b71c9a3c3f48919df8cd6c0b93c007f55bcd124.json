@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object('id', id, 'code', code, 'name', name, 'price_usd_cents', price_usd_cents,\n                  'stock', stock, 'active', active, 'created_at', created_at, 'updated_at', updated_at) AS \"row!\"\n           FROM products WHERE business_id = $1 ORDER BY created_at, id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "bd9d0437970d70bb9868955b5b71c9a3c3f48919df8cd6c0b93c007f55bcd124"
+}

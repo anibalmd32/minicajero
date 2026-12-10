@@ -15,6 +15,7 @@ pub mod customers;
 pub mod dashboard;
 pub mod devices;
 pub mod exchange_rates;
+pub mod export;
 pub mod health;
 pub mod idempotency_keys;
 pub mod invoices;

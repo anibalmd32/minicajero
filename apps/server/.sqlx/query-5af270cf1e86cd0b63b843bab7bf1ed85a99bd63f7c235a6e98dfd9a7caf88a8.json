@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT jsonb_build_object('id', id, 'name', name, 'rif', rif, 'address', address, 'phone', phone,\n                  'tax_percent', tax_percent, 'display_currency', display_currency, 'rate_mode', rate_mode,\n                  'low_stock_threshold', low_stock_threshold, 'timezone', timezone, 'created_at', created_at) AS \"row!\"\n           FROM businesses WHERE id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "row!",
+        "type_info": "Jsonb",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "5af270cf1e86cd0b63b843bab7bf1ed85a99bd63f7c235a6e98dfd9a7caf88a8"
+}
