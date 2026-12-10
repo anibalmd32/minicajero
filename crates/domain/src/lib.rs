@@ -6,6 +6,7 @@ pub mod decimal;
 pub mod documents;
 pub mod money;
 pub mod product_code;
+pub mod sales;
 pub mod text;
 pub mod validation;
 

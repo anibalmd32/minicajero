@@ -3,11 +3,13 @@
 
 mod amount;
 mod convert;
+mod format;
 mod percent;
 mod rate;
 
 pub use amount::{BsCents, UsdCents, cents_from_decimal, cents_to_decimal};
 pub use convert::{bs_to_usd, div_round, usd_to_bs};
+pub use format::{format_amount, format_bs, format_count, format_dual, format_percent, format_rate, format_usd};
 pub use percent::{PERCENT_DECIMALS, Percent, percent_of};
 pub use rate::{RATE_DECIMALS, Rate};
 

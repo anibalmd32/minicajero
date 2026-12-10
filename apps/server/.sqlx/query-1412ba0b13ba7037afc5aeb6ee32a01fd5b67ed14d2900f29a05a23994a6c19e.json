@@ -1,0 +1,42 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO invoices (business_id, number, customer_id, status, payment_type, rate, tax_percent,\n                                 subtotal_usd_cents, tax_usd_cents, total_usd_cents, subtotal_bs_cents, tax_bs_cents,\n                                 total_bs_cents, notes, device_id)\n           VALUES ($1, $2, $3, $4, $5, $6::BIGINT / 10000.0, $7::BIGINT / 100.0, $8, $9, $10, $11, $12, $13, $14, $15)\n           RETURNING id AS \"id: InvoiceId\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id: InvoiceId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Uuid",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Int8",
+        "Text",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "1412ba0b13ba7037afc5aeb6ee32a01fd5b67ed14d2900f29a05a23994a6c19e"
+}

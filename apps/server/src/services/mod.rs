@@ -9,6 +9,7 @@ pub mod devices;
 pub mod exchange_rates;
 pub mod health;
 pub mod inputs;
+pub mod invoices;
 pub mod limited;
 pub mod maintenance;
 pub mod pagination;

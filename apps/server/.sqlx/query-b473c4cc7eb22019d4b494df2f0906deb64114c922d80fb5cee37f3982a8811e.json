@@ -1,0 +1,106 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"matched!\", count(*) FILTER (WHERE NOT s.voided) AS \"invoices!\",\n             count(*) FILTER (WHERE s.voided) AS \"voided!\",\n             COALESCE(sum(s.subtotal_usd), 0)::BIGINT AS \"subtotal_usd_cents!\", COALESCE(sum(s.tax_usd), 0)::BIGINT AS \"tax_usd_cents!\",\n             COALESCE(sum(s.total_usd), 0)::BIGINT AS \"total_usd_cents!\", COALESCE(sum(s.subtotal_bs), 0)::BIGINT AS \"subtotal_bs_cents!\",\n             COALESCE(sum(s.tax_bs), 0)::BIGINT AS \"tax_bs_cents!\", COALESCE(sum(s.total_bs), 0)::BIGINT AS \"total_bs_cents!\",\n             COALESCE(sum(s.payments_usd), 0)::BIGINT AS \"payments_usd_cents!\",\n             COALESCE(sum(s.collected_usd), 0)::BIGINT AS \"collected_usd_cents!\",\n             COALESCE(sum(s.balance_usd_cents), 0)::BIGINT AS \"balance_usd_cents!\"\n           FROM filtered_invoice_amounts($1, $2, $3, $4, $5, $6, $7) s",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "matched!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "invoices!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "voided!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "subtotal_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "tax_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "total_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "subtotal_bs_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "tax_bs_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 8,
+        "name": "total_bs_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 9,
+        "name": "payments_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 10,
+        "name": "collected_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "balance_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb",
+        "Text",
+        "Text",
+        "Uuid",
+        "Timestamptz",
+        "Timestamptz"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "b473c4cc7eb22019d4b494df2f0906deb64114c922d80fb5cee37f3982a8811e"
+}

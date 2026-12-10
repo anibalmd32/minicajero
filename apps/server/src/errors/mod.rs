@@ -83,6 +83,13 @@ pub fn is_unique_violation(error: &sqlx::Error, constraint: &str) -> bool {
         .is_some_and(|database| database.is_unique_violation() && database.constraint() == Some(constraint))
 }
 
+/// ¿El error es una violación de la clave foránea `constraint`?
+pub fn is_foreign_key_violation(error: &sqlx::Error, constraint: &str) -> bool {
+    error
+        .as_database_error()
+        .is_some_and(|database| database.is_foreign_key_violation() && database.constraint() == Some(constraint))
+}
+
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
         Self::Internal(error.to_string())

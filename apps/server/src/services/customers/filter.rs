@@ -26,7 +26,7 @@ fn digits_follow(rest: &str) -> Option<usize> {
 }
 
 /// `v 123` → `v-123`: une la letra de documento con sus dígitos (si no va pegada a otra letra o dígito).
-fn join_document_prefixes(q: &str) -> String {
+pub fn join_document_prefixes(q: &str) -> String {
     let mut joined = String::with_capacity(q.len());
     let mut previous: Option<char> = None;
     let mut index = 0;

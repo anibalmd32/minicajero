@@ -25,6 +25,7 @@ fn cannot_delete(reason: &str) -> ApiError {
 /// 409: el producto aparece en ventas.
 pub fn in_use(sales: i64) -> ApiError {
     match sales {
+        0 => cannot_delete("ventas registradas"),
         1 => cannot_delete("1 venta registrada"),
         sales => cannot_delete(&format!("{sales} ventas registradas")),
     }

@@ -68,3 +68,20 @@ pub async fn find_id_by_code(
     .fetch_optional(conn)
     .await
 }
+
+/// Productos del negocio con esos ids (los que no existen en el negocio se omiten).
+pub async fn find_many(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    ids: &[uuid::Uuid],
+) -> Result<Vec<ProductRow>, sqlx::Error> {
+    sqlx::query_as!(
+        ProductRow,
+        r#"SELECT id AS "id: ProductId", code, name, price_usd_cents, stock, active, created_at, updated_at
+           FROM products WHERE business_id = $1 AND id = ANY($2)"#,
+        scope.business_id() as _,
+        ids
+    )
+    .fetch_all(conn)
+    .await
+}
