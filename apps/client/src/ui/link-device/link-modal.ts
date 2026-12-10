@@ -1,11 +1,11 @@
 import { errorMessage } from "../../api/api-error";
-import { createLinkCode, type LinkCodeBody, listDevices } from "../../api/devices";
-import { onEvent } from "../../realtime/bus";
+import { createLinkCode, type DeviceLinkedPayload, type LinkCodeBody, listDevices } from "../../api/devices";
+import { type EventMeta, onEvent } from "../../realtime/bus";
 import { capacityLabel, isAtCapacity } from "../../screens/configuracion/device-format";
 import { currentSession } from "../current-session";
 import { openModal } from "../modal";
 import { showToast } from "../toast";
-import { formatCountdown, localExpiry, remainingSeconds, shouldRenew } from "./countdown";
+import { formatCountdown, issuedAt, localExpiry, remainingSeconds, shouldRenew, wasLinkedWithCode } from "./countdown";
 import { LinkModalView } from "./link-modal-view";
 
 const TICK_MS = 1000;
@@ -14,11 +14,12 @@ class LinkModal {
   private timer: number | undefined;
   private renewing = false;
   private session = 0;
+  private firstCodeIssuedAt: number | null = null;
 
   constructor(private readonly view: LinkModalView) {
     view.dialog.addEventListener("close", () => this.stop());
     view.dialog.querySelector("[data-vinculo-reintentar]")?.addEventListener("click", () => void this.start());
-    onEvent("device.linked", (device) => this.onLinked(device.name));
+    onEvent("device.linked", (device, meta) => this.onLinked(device, meta));
   }
 
   open(opener: Element | null): void {
@@ -52,6 +53,7 @@ class LinkModal {
 
   private showCode(code: LinkCodeBody, run: number): void {
     this.view.showCode(code.code, code.url);
+    this.firstCodeIssuedAt ??= issuedAt(code.expires_at);
     window.clearInterval(this.timer);
     const expiresAt = localExpiry(Date.now());
     let renewed = false;
@@ -60,25 +62,28 @@ class LinkModal {
       this.view.showCountdown(`Vence en ${formatCountdown(seconds)}. Se renueva solo.`);
       if (!shouldRenew(seconds) || renewed || this.renewing) return;
       renewed = true;
-      void this.renew(run).catch((error) => this.fail(error));
+      void this.renew(run).catch((error) => this.fail(error, run));
     };
     tick();
     this.timer = window.setInterval(tick, TICK_MS);
   }
 
-  private fail(error: unknown): void {
+  private fail(error: unknown, run: number): void {
+    if (run !== this.session) return;
     window.clearInterval(this.timer);
     this.view.showMessage("error", errorMessage(error));
   }
 
-  private onLinked(name: string): void {
+  private onLinked(device: DeviceLinkedPayload, meta: EventMeta): void {
     if (!this.view.dialog.open) return;
+    if (!wasLinkedWithCode(device.origin, meta.createdAt, this.firstCodeIssuedAt)) return;
     this.view.dialog.close();
-    showToast(`«${name}» se vinculó`);
+    showToast(`«${device.name}» se vinculó`);
   }
 
   private stop(): void {
     this.session += 1;
+    this.firstCodeIssuedAt = null;
     window.clearInterval(this.timer);
   }
 }

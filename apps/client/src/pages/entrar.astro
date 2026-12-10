@@ -21,7 +21,7 @@ const tabs = [
             <input type="radio" name="modo" class="tab grow font-semibold" aria-label={tab.label} value={tab.mode} checked={tab.mode === "entrar"} />
             <div class="tab-content mt-3 rounded-box border border-base-300 bg-base-100 p-4 sm:p-6">
               {tab.mode === "entrar" && <LoginForm />}
-              {tab.mode === "codigo" && <LinkForm idPrefix="entrar" />}
+              {tab.mode === "codigo" && <LinkForm idPrefix="codigo" />}
               {tab.mode === "activar" && <ActivateForm />}
             </div>
           </>

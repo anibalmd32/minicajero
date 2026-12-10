@@ -1,5 +1,6 @@
 import { errorMessage } from "../api/api-error";
 import { type ListPage, type Noun, nextOffset, pageCountLabel, previousOffset } from "./list-pages";
+import { createLatestLoader } from "./list-requests";
 
 /** Estado visible de un listado. */
 export type ListState = "loading" | "empty" | "error" | "ready";
@@ -40,26 +41,35 @@ function renderPager<T>(root: HTMLElement, page: ListPage<T>, noun: Noun): void 
   part<HTMLElement>(root, "[data-list-buttons]")?.classList.toggle("hidden", page.total <= page.items.length);
 }
 
-/** Monta un listado con carga, vacío con mensaje útil, error con reintento y paginación. */
+/**
+ * Monta un listado con carga, vacío con mensaje útil, error con reintento y paginación. Solo se muestra la
+ * respuesta de la última petición. Si una recarga silenciosa falla, lo que ya se ve se queda en pantalla.
+ */
 export function createList<T>(options: ListOptions<T>): ListController {
+  const { root } = options;
+  const load = createLatestLoader(options.load);
   let current: ListPage<T> | null = null;
+  let wanted = 0;
+  const show = (page: ListPage<T>) => {
+    current = page;
+    options.render(page.items);
+    renderPager(root, page, options.noun);
+    setListState(root, page.total === 0 ? "empty" : "ready");
+  };
   const goTo = async (offset: number, quiet = false) => {
-    if (!quiet) setListState(options.root, "loading");
-    try {
-      current = await options.load(offset);
-      options.render(current.items);
-      renderPager(options.root, current, options.noun);
-      setListState(options.root, current.total === 0 ? "empty" : "ready");
-    } catch (error) {
-      setListState(options.root, "error", errorMessage(error));
-    }
+    wanted = offset;
+    if (!quiet) setListState(root, "loading");
+    const outcome = await load(offset);
+    if (outcome === null) return;
+    if ("page" in outcome) show(outcome.page);
+    else if (!quiet || current === null) setListState(root, "error", errorMessage(outcome.error));
   };
   const move = (pick: (page: ListPage<T>) => number | null) => {
     const offset = current ? pick(current) : null;
     if (offset !== null) void goTo(offset);
   };
-  part(options.root, "[data-list-retry]")?.addEventListener("click", () => void goTo(current?.offset ?? 0));
-  part(options.root, "[data-list-previous]")?.addEventListener("click", () => move(previousOffset));
-  part(options.root, "[data-list-next]")?.addEventListener("click", () => move(nextOffset));
-  return { reload: () => goTo(current?.offset ?? 0, current !== null), goTo };
+  part(root, "[data-list-retry]")?.addEventListener("click", () => void goTo(wanted));
+  part(root, "[data-list-previous]")?.addEventListener("click", () => move(previousOffset));
+  part(root, "[data-list-next]")?.addEventListener("click", () => move(nextOffset));
+  return { reload: () => goTo(current?.offset ?? wanted, current !== null), goTo };
 }

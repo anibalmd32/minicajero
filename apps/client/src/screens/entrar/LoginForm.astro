@@ -4,7 +4,7 @@ import FormError from "./FormError.astro";
 import SubmitButton from "./SubmitButton.astro";
 ---
 
-<form class="grid gap-1" data-acceso="entrar">
+<form class="grid gap-1" method="post" data-acceso="entrar">
   <FormError />
   <Field label="Correo" name="email" id="entrar-correo" type="email" autocomplete="email" inputmode="email" required />
   <Field label="Contraseña" name="password" id="entrar-clave" type="password" autocomplete="current-password" required />

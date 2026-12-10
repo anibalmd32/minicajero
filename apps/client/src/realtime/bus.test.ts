@@ -9,7 +9,7 @@ describe("createEventBus", () => {
     bus.on("device.linked", (payload, meta) => linked.push(`${payload.name}@${meta.seq}`));
     const cancel = bus.on("device.revoked", (payload) => revoked.push(payload.id));
     bus.emit(
-      { type: "device.linked", payload: { id: "d2", name: "Teléfono", platform: "android" } },
+      { type: "device.linked", payload: { id: "d2", name: "Teléfono", platform: "android", origin: "link" } },
       { seq: 3, createdAt: "" },
     );
     bus.emit({ type: "device.revoked", payload: { id: "d2" } }, { seq: 4, createdAt: "" });

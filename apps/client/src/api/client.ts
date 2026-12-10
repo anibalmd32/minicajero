@@ -6,6 +6,8 @@ import { DEFAULT_RETRY_POLICY } from "./retry-policy";
 import { reportServerStatus } from "./server-status";
 import { type ApiCall, type ApiResponse, createTransport } from "./transport";
 
+const REQUEST_TIMEOUT_MS = 20_000;
+
 const transport = createTransport({
   fetch: (url, init) => fetch(url, init),
   baseUrl: apiBaseUrl(),
@@ -14,6 +16,8 @@ const transport = createTransport({
   newKey: () => crypto.randomUUID(),
   sleep: (ms) => new Promise((resolve) => window.setTimeout(resolve, ms)),
   retry: DEFAULT_RETRY_POLICY,
+  timeoutMs: REQUEST_TIMEOUT_MS,
+  abortAfter: (ms) => AbortSignal.timeout(ms),
 });
 
 /** Llama a la API y avisa si el servidor dejó de estar, o volvió a estar, al alcance. */

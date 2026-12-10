@@ -21,6 +21,7 @@ export type ConnectionDeps = {
   bus: EventBus;
   setState: (state: LiveState) => void;
   onRevoked: () => void;
+  onSessionDoubt: () => void;
   nextDelay: () => number;
   resetDelay: () => void;
   setTimer: (run: () => void, ms: number) => number;

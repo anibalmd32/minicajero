@@ -8,6 +8,7 @@ export type RequestParts = {
   token: string | null;
   idempotencyKey: string | null;
   credentials: RequestCredentials;
+  signal: AbortSignal;
 };
 
 const MUTATIONS = new Set<HttpMethod>(["POST", "PUT", "PATCH", "DELETE"]);
@@ -32,6 +33,7 @@ export function requestInit(parts: RequestParts): RequestInit {
     headers: requestHeaders(parts),
     credentials: parts.credentials,
     cache: "no-store",
+    signal: parts.signal,
   };
   if (parts.body !== undefined) init.body = JSON.stringify(parts.body);
   return init;

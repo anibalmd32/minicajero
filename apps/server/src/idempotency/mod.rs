@@ -42,7 +42,7 @@ async fn replay(
     request: &IdempotencyRequest,
 ) -> Result<Option<IdempotentResponse>, ApiError> {
     if !idempotency_keys::try_lock(tx, scope, request.key).await? {
-        return Err(conflict("Una petición con esta Idempotency-Key está en curso"));
+        return Err(ApiError::IdempotencyInProgress);
     }
     let Some(stored) = idempotency_keys::find(tx, scope, request.key).await? else {
         return Ok(None);

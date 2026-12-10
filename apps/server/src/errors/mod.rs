@@ -41,6 +41,9 @@ pub enum ApiError {
         message: String,
         details: Option<ErrorDetails>,
     },
+    /// La petición original con la misma `Idempotency-Key` sigue en curso: 409 con `Retry-After`.
+    #[error("Una petición con esta Idempotency-Key está en curso")]
+    IdempotencyInProgress,
     #[error("{0}")]
     TooManyRequests(String),
     #[error("Demasiados intentos. Inténtalo de nuevo en unos minutos")]
@@ -56,9 +59,18 @@ impl ApiError {
             Self::Unauthorized(_) => Status::Unauthorized,
             Self::Forbidden(_) => Status::Forbidden,
             Self::NotFound(_) => Status::NotFound,
-            Self::Conflict { .. } => Status::Conflict,
+            Self::Conflict { .. } | Self::IdempotencyInProgress => Status::Conflict,
             Self::TooManyRequests(_) | Self::RateLimited { .. } => Status::TooManyRequests,
             Self::Internal(_) => Status::InternalServerError,
+        }
+    }
+
+    /// Segundos que el cliente debe esperar antes de repetir la petición, si el error lo indica.
+    pub fn retry_after_seconds(&self) -> Option<u64> {
+        match self {
+            Self::RateLimited { retry_after_seconds } => Some(*retry_after_seconds),
+            Self::IdempotencyInProgress => Some(1),
+            _ => None,
         }
     }
 

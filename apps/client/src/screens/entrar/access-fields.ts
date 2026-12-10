@@ -1,14 +1,22 @@
 import { platform } from "../../platform/runtime";
 import { scanQrCode } from "../../platform/scanner";
 import { showToast } from "../../ui/toast";
-import { formatActivationKey, formatLinkCode } from "./access-codes";
+import { caretAfterFormat, formatActivationKey, formatLinkCode, linkCodeFromScan } from "./access-codes";
 import { suggestDeviceName } from "./device-name";
 
+function applyFormat(input: HTMLInputElement, format: (raw: string) => string): void {
+  const formatted = format(input.value);
+  if (formatted === input.value) return;
+  const caret = caretAfterFormat(input.value, input.selectionStart ?? input.value.length, format);
+  input.value = formatted;
+  input.setSelectionRange(caret, caret);
+}
+
 function formatWhileTyping(input: HTMLInputElement, format: (raw: string) => string): void {
-  input.addEventListener("input", () => {
-    const formatted = format(input.value);
-    if (formatted !== input.value) input.value = formatted;
+  input.addEventListener("input", (event) => {
+    if (!(event instanceof InputEvent && event.isComposing)) applyFormat(input, format);
   });
+  input.addEventListener("compositionend", () => applyFormat(input, format));
 }
 
 function bindScanButton(root: ParentNode): void {
@@ -17,7 +25,7 @@ function bindScanButton(root: ParentNode): void {
     button.addEventListener("click", async () => {
       const code = await scanQrCode().catch(() => null);
       const input = button.form?.querySelector<HTMLInputElement>("[name=code]");
-      if (code && input) input.value = formatLinkCode(code);
+      if (code && input) input.value = linkCodeFromScan(code);
       else showToast("Aún no se puede escanear aquí. Escribe el código.", "info");
     });
   }

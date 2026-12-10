@@ -12,7 +12,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
   <div class="navbar mx-auto min-h-14 max-w-7xl gap-2 px-3 sm:px-4">
     <a href="/" class="flex shrink-0 items-center gap-2 rounded-field text-lg font-bold" aria-label="MiniCajero, inicio">
       <img src="/minicajero.svg" alt="" width="28" height="28" />
-      <span class="hidden min-[400px]:inline">MiniCajero</span>
+      <span class="hidden min-[400px]:inline lg:hidden xl:inline">MiniCajero</span>
     </a>
     <nav class="ml-4 hidden flex-1 lg:block" aria-label="Principal">
       <ul class="flex gap-1">
@@ -49,9 +49,15 @@ const links = [...MAIN_NAV, ...MORE_NAV];
       >
         <Icon name="telefono" class="size-4" /><span class="hidden xl:inline">Vincular</span>
       </button>
-      <button type="button" class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex" data-salir>
+      <button
+        type="button"
+        class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex"
+        aria-label="Salir"
+        title="Salir"
+        data-salir
+      >
         <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
-        <Icon name="salir" class="size-4" />Salir
+        <Icon name="salir" class="size-4" /><span class="hidden xl:inline">Salir</span>
       </button>
     </div>
   </div>

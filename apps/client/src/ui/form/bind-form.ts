@@ -4,6 +4,14 @@ import { withBusyButton } from "./busy-button";
 import { clearFieldErrors, showFieldErrors } from "./field-errors";
 import { type FormValues, formValues, isFormField } from "./form-values";
 
+/**
+ * Promesa que nunca termina. Devuélvela tras navegar a otra página para que el formulario siga ocupado hasta que
+ * la página se descargue: así un segundo clic no repite el envío.
+ */
+export function leavingPage(): Promise<never> {
+  return new Promise<never>(() => undefined);
+}
+
 /** Lo que hace el formulario al enviarse. Si lanza, sus errores se muestran en el formulario. */
 export type SubmitHandler = (values: FormValues, form: HTMLFormElement) => Promise<void>;
 
@@ -15,7 +23,7 @@ function submitButton(form: HTMLFormElement, event: SubmitEvent): HTMLButtonElem
 function showFormMessage(form: HTMLFormElement, message: string): void {
   const slot = form.querySelector<HTMLElement>("[data-form-error]");
   if (!slot) {
-    showToast(message, "error");
+    if (message !== "") showToast(message, "error");
     return;
   }
   slot.textContent = message;
@@ -31,13 +39,17 @@ export function reportFormError(form: HTMLFormElement, error: unknown): void {
 
 /**
  * Conecta el envío (Enter o botón): evita envíos dobles, pone el botón con spinner, limpia y muestra los
- * errores del servidor. Al editar un campo con error se quita su marca.
+ * errores del servidor. Al editar un campo con error se quita su marca, y `form.reset()` los quita todos.
  */
 export function bindForm(form: HTMLFormElement, onSubmit: SubmitHandler): void {
   let submitting = false;
   form.noValidate = true;
   form.addEventListener("input", (event) => {
     if (event.target instanceof Element && isFormField(event.target)) clearFieldErrors(form, event.target.name);
+  });
+  form.addEventListener("reset", () => {
+    clearFieldErrors(form);
+    showFormMessage(form, "");
   });
   form.addEventListener("submit", async (event) => {
     event.preventDefault();

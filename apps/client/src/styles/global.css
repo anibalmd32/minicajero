@@ -107,3 +107,12 @@
 .bg-neutral :focus-visible {
   outline-color: var(--color-accent);
 }
+
+.menu :where(a, button):focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.btn-accent:focus-visible {
+  outline-color: var(--color-neutral);
+}

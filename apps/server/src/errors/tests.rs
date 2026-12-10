@@ -28,3 +28,11 @@ fn omite_detalles_vacios() {
     let json = serde_json::to_value(conflict.body()).unwrap();
     assert_eq!(json, serde_json::json!({ "error": "Ya existe" }));
 }
+
+#[test]
+fn una_clave_en_curso_responde_409_y_pide_reintentar_en_un_segundo() {
+    let busy = ApiError::IdempotencyInProgress;
+    assert_eq!(busy.status(), Status::Conflict);
+    assert_eq!(busy.retry_after_seconds(), Some(1));
+    assert_eq!(ApiError::NotFound("x".into()).retry_after_seconds(), None);
+}

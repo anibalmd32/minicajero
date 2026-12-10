@@ -4,7 +4,7 @@ import Modal from "../../components/Modal.astro";
 ---
 
 <Modal id="cliente-dialogo" title="Nuevo cliente">
-  <form id="cliente-formulario" class="mt-4 grid gap-2">
+  <form id="cliente-formulario" method="post" class="mt-4 grid gap-2">
     <p class="alert alert-soft alert-error hidden" role="alert" data-form-error></p>
     <Field label="Nombre" name="nombre" autocomplete="off" required />
     <fieldset class="fieldset min-w-0">

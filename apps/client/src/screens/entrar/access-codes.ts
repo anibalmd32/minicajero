@@ -21,13 +21,36 @@ function group(symbols: string, size: number): string {
   return symbols.match(new RegExp(`.{1,${size}}`, "g"))?.join("-") ?? "";
 }
 
-/** Da formato a la clave mientras se escribe: `MC-XXXXX-XXXXX-XXXXX-XXXXX`. Acepta la clave con o sin `MC`. */
+function keySymbols(raw: string): string {
+  const symbols = crockfordSymbols(raw.startsWith(KEY_PREFIX) ? raw.slice(KEY_PREFIX.length) : raw);
+  const repeatsPrefix = symbols.length > KEY_SYMBOLS && symbols.startsWith(KEY_PREFIX);
+  return (repeatsPrefix ? symbols.slice(KEY_PREFIX.length) : symbols).slice(0, KEY_SYMBOLS);
+}
+
+/**
+ * Da formato a la clave mientras se escribe: `MC-XXXXX-XXXXX-XXXXX-XXXXX`. Acepta la clave con o sin `MC`, y
+ * también pegada completa detrás de un `MC-` ya escrito.
+ */
 export function formatActivationKey(input: string): string {
   const raw = input.trim().toUpperCase();
   if (raw !== "" && `${KEY_PREFIX}-`.startsWith(raw)) return raw;
-  const withoutPrefix = raw.startsWith(KEY_PREFIX) ? raw.slice(KEY_PREFIX.length) : raw;
-  const symbols = crockfordSymbols(withoutPrefix).slice(0, KEY_SYMBOLS);
+  const symbols = keySymbols(raw);
   return symbols === "" ? "" : `${KEY_PREFIX}-${group(symbols, KEY_GROUP)}`;
+}
+
+/**
+ * Posición del cursor tras dar formato: detrás del mismo texto que tenía delante, ya con formato. Así escribir o
+ * borrar en medio de la clave no manda el cursor al final.
+ */
+export function caretAfterFormat(value: string, caret: number, format: (raw: string) => string): number {
+  return Math.min(format(value.slice(0, caret)).length, format(value).length);
+}
+
+/** Código de un QR de vínculo: acepta el enlace completo `…/vincular#c=<código>` o el código solo. */
+export function linkCodeFromScan(scanned: string): string {
+  const hash = scanned.indexOf("#");
+  const code = hash < 0 ? scanned : (new URLSearchParams(scanned.slice(hash + 1)).get("c") ?? "");
+  return formatLinkCode(code);
 }
 
 /** Da formato al código de vínculo: `XXXX-XXXX`. */

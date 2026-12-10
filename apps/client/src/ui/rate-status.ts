@@ -47,6 +47,13 @@ export function describeRateStatus(overview: ExchangeRateOverview, browserOnline
   return { tone: "success", label: "Actualizada", detail: `Tasa oficial actualizada.${lastUpdate(overview, now)}` };
 }
 
+/** Estado cuando el servidor respondió con un error al consultar la tasa. */
+export const FAILED_RATE_VIEW: RateStatusView = {
+  tone: "warning",
+  label: "Sin datos",
+  detail: "No se pudo consultar la tasa. MiniCajero lo intentará de nuevo.",
+};
+
 /** Estado cuando no se pudo consultar la tasa con el servidor. */
 export const UNREACHABLE_RATE_VIEW: RateStatusView = {
   tone: "warning",

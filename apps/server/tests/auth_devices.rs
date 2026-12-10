@@ -98,3 +98,22 @@ async fn auth_el_uso_renueva_el_vencimiento(pool: PgPool) {
         .expect("fecha");
     assert!(fresh);
 }
+
+async fn link_with_new_code(client: &rocket::local::asynchronous::Client, owner: &str) -> Status {
+    let (_, code) = send(client, Method::Post, "/api/v1/devices/link-codes", owner).await;
+    let body = serde_json::json!({ "code": code["code"], "device_name": "Teléfono", "platform": "android" });
+    let request = client.post("/api/v1/auth/link").header(rocket::http::ContentType::JSON);
+    request.body(body.to_string()).dispatch().await.status()
+}
+
+#[sqlx::test]
+async fn auth_el_evento_de_alta_dice_como_se_unio_el_dispositivo(pool: PgPool) {
+    let client = client(&pool).await;
+    let (owner, _) = activated_business(&client, &pool, "ana@b.co").await;
+    let body = login_body("ana@b.co", PASSWORD, "web");
+    assert_eq!(login(&client, &body).await.0, Status::Created);
+    assert_eq!(link_with_new_code(&client, &owner).await, Status::Created);
+    let query = "SELECT payload->>'origin' FROM business_events WHERE type = 'device.linked' ORDER BY seq";
+    let origins: Vec<String> = sqlx::query_scalar(query).fetch_all(&pool).await.expect("eventos");
+    assert_eq!(origins, ["activation", "login", "link"]);
+}

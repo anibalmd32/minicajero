@@ -9,6 +9,10 @@ describe("closeAction", () => {
   });
 
   test("reintenta los cierres de red, de protocolo o del servidor", () => {
-    for (const code of [1000, 1006, 1011, 4002, 4004]) expect(closeAction(code)).toBe("retry");
+    for (const code of [1000, 1006, 1011, 4004]) expect(closeAction(code)).toBe("retry");
+  });
+
+  test("4002 reintenta y además pide comprobar la sesión", () => {
+    expect(closeAction(4002)).toBe("check-session");
   });
 });

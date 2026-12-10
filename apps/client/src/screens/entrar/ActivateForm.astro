@@ -4,7 +4,7 @@ import FormError from "./FormError.astro";
 import SubmitButton from "./SubmitButton.astro";
 ---
 
-<form class="grid gap-1" data-acceso="activar">
+<form class="grid gap-1" method="post" data-acceso="activar">
   <FormError />
   <Field
     label="Clave de activación"
@@ -14,7 +14,7 @@ import SubmitButton from "./SubmitButton.astro";
     autocomplete="off"
     autocapitalize="characters"
     spellcheck="false"
-    maxlength="26"
+    maxlength="40"
     placeholder="MC-XXXXX-XXXXX-XXXXX-XXXXX"
     hint="Te la dimos al contratar MiniCajero. Solo sirve una vez."
     required
