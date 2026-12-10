@@ -1,14 +1,10 @@
-import { type ApiResult, ProbeApi, textAt } from "./api";
+import { expectStatus, ProbeApi, textAt } from "./api";
 import { assertExpectations } from "./expectations";
 import { openProbeSocket, pause } from "./socket";
+import { moveStock } from "./stock";
 
 const USAGE = "Uso: bun tools/realtime-probe/src/index.ts <url del servidor> <token del dueño>";
 const SETTLE_MS = 1500;
-
-function expectStatus(step: string, result: ApiResult, status: number): void {
-  console.log(`${step}: ${result.status}`);
-  if (result.status !== status) throw new Error(`${step} respondió ${result.status}: ${JSON.stringify(result.body)}`);
-}
 
 async function linkPhone(owner: ProbeApi): Promise<{ token: string; deviceId: string }> {
   const code = await owner.request("POST", "/devices/link-codes");
@@ -30,6 +26,8 @@ async function main(): Promise<void> {
   const first = await openProbeSocket(owner.realtimeUrl(), token, "dueño");
   const phone = await linkPhone(owner);
   const second = await openProbeSocket(owner.realtimeUrl(), phone.token, "sonda");
+  await pause(SETTLE_MS);
+  await moveStock(owner);
   await pause(SETTLE_MS);
   expectStatus("Revocar la sonda", await owner.request("DELETE", `/devices/${phone.deviceId}`), 204);
   await pause(SETTLE_MS);

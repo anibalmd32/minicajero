@@ -2,7 +2,7 @@ use rocket::http::Status;
 use serde_json::Value;
 use sqlx::{PgConnection, PgPool};
 
-use super::errors::{duplicate_code, in_use};
+use super::errors::{duplicate_code, has_movements, in_use};
 use super::validation::{ProductData, validate_new_product, validate_product_update};
 use super::{find_product, load_product};
 use crate::db;
@@ -11,9 +11,10 @@ use crate::errors::{ApiError, is_unique_violation};
 use crate::events::{Event, EventBus, PendingEvents};
 use crate::idempotency::{self, IdempotencyRequest, IdempotentResponse};
 use crate::models::ChangeAction;
-use crate::repositories::products;
+use crate::repositories::{products, stock_movements};
 use crate::scope::{BusinessScope, ProductId};
 use crate::services::inputs::as_object;
+use crate::services::stock::record_initial_stock;
 
 const CODE_INDEX: &str = "products_code_key";
 
@@ -58,12 +59,13 @@ pub async fn create_product(
     }
     let mut pending = PendingEvents::lock(&mut tx, scope).await?;
     ensure_code_free(&mut tx, scope, &data, None).await?;
-    let id = products::insert(&mut tx, scope, &data.to_record(), stock)
+    let id = products::insert(&mut tx, scope, &data.to_record())
         .await
         .map_err(|error| map_unique(error, &data))?;
     pending
         .record(&mut tx, scope, changed(id, ChangeAction::Created))
         .await?;
+    record_initial_stock(&mut tx, &mut pending, scope, id, stock).await?;
     let product = load_product(&mut tx, scope, id).await?;
     let response = idempotency::finish(&mut tx, scope, key, Status::Created, &product).await?;
     pending.commit_and_publish(tx, bus).await?;
@@ -118,6 +120,9 @@ pub async fn delete_product(
     let sales = products::sales_count(&mut tx, scope, id).await?;
     if sales > 0 {
         return Err(in_use(sales));
+    }
+    if stock_movements::count_for_product(&mut tx, scope, id).await? > 0 {
+        return Err(has_movements());
     }
     products::delete(&mut tx, scope, id).await?;
     pending

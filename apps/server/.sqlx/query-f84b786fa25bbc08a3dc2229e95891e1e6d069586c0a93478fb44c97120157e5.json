@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO products (business_id, code, name, name_key, search_text, price_usd_cents, active, stock)\n           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id AS \"id: ProductId\"",
+  "query": "INSERT INTO products (business_id, code, name, name_key, search_text, price_usd_cents, active)\n           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id AS \"id: ProductId\"",
   "describe": {
     "columns": [
       {
@@ -23,13 +23,12 @@
         "Text",
         "Text",
         "Int8",
-        "Bool",
-        "Int4"
+        "Bool"
       ]
     },
     "nullable": [
       false
     ]
   },
-  "hash": "12a9f8356b546ca57afd236523a191788b312344c44f6dffa596f82b3868ec4c"
+  "hash": "f84b786fa25bbc08a3dc2229e95891e1e6d069586c0a93478fb44c97120157e5"
 }

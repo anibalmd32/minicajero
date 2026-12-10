@@ -11,6 +11,8 @@ const SESSION_CLOSE_CODE = 4001;
 export const EXPECTATIONS: Expectation[] = [
   { label: "el dueño recibe device.linked", met: (owner) => receivedEvent(owner, "device.linked") },
   { label: "el dueño recibe device.revoked", met: (owner) => receivedEvent(owner, "device.revoked") },
+  { label: "el dueño recibe stock.moved", met: (owner) => receivedEvent(owner, "stock.moved") },
+  { label: "la sonda recibe stock.moved", met: (_, phone) => receivedEvent(phone, "stock.moved") },
   { label: "la sonda recibe device.revoked", met: (_, phone) => receivedEvent(phone, "device.revoked") },
   { label: "la sonda se cierra con 4001", met: (_, phone) => phone.closeCodes.includes(SESSION_CLOSE_CODE) },
 ];
