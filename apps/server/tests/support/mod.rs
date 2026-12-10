@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod business;
 pub mod customers;
+pub mod dashboard;
 pub mod invoices;
 pub mod keyed;
 pub mod live;

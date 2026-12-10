@@ -55,3 +55,16 @@ pub async fn search_invoices(
         totals: totals_body(&totals),
     })
 }
+
+/// Últimas `limit` facturas (de cualquier estado), de la más reciente a la más antigua.
+pub async fn recent_invoices(
+    conn: &mut sqlx::PgConnection,
+    scope: &BusinessScope,
+    limit: i64,
+) -> Result<Vec<InvoiceSummaryBody>, ApiError> {
+    let filter = parse_invoice_filter(&InvoiceQuery::default())?;
+    let ids = invoices::list_ids(conn, scope, &filter, (limit, 0)).await?;
+    let raw: Vec<uuid::Uuid> = ids.iter().map(|id| id.0).collect();
+    let rows = invoices::find_many(conn, scope, &raw).await?;
+    in_order(&ids, rows)
+}
