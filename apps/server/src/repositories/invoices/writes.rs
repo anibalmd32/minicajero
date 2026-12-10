@@ -51,3 +51,22 @@ pub async fn insert(
     .fetch_one(conn)
     .await
 }
+
+/// Anula la factura si aún no lo está. `false` si ya estaba anulada o no es del negocio.
+pub async fn mark_void(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    id: InvoiceId,
+    reason: Option<&str>,
+) -> Result<bool, sqlx::Error> {
+    let result = sqlx::query!(
+        "UPDATE invoices SET status = 'void', voided_at = clock_timestamp(), void_reason = $3
+         WHERE business_id = $1 AND id = $2 AND status <> 'void'",
+        scope.business_id() as _,
+        id as _,
+        reason
+    )
+    .execute(conn)
+    .await?;
+    Ok(result.rows_affected() == 1)
+}

@@ -10,6 +10,7 @@ mod sale_lines;
 mod sale_products;
 mod search;
 mod search_terms;
+mod void;
 
 use sqlx::{PgConnection, PgPool};
 
@@ -20,6 +21,7 @@ pub use format::units;
 pub use sale_input::{SALE_ERROR_MESSAGE, SaleRequest, parse_sale};
 pub use sale_lines::{MAX_LINE_QUANTITY, MAX_SALE_LINES, SaleLine, group_sale_lines};
 pub use search::search_invoices;
+pub use void::{parse_void_reason, void_invoice};
 
 use crate::dto::cents::Cents;
 use crate::dto::invoices::{InvoiceChangedPayload, InvoiceDetailBody, InvoiceItemBody};

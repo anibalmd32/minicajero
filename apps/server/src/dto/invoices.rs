@@ -130,3 +130,15 @@ pub struct InvoiceChangedPayload {
     pub balance_usd_cents: Cents,
     pub customer_balance_usd_cents: Option<Cents>,
 }
+
+/// Factura anulada: los abonos se conservan; `refund_*` es lo abonado (los Bs tal como se recibieron) y
+/// `warning` avisa que se reintegre al cliente si corresponde.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct VoidedInvoiceBody {
+    #[serde(flatten)]
+    pub invoice: InvoiceDetailBody,
+    pub refund_usd_cents: Cents,
+    pub refund_bs_cents: Cents,
+    pub warning: Option<String>,
+}

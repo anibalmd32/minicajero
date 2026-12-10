@@ -59,7 +59,8 @@ fn business_routes() -> Vec<Route> {
         stock::business_history,
         invoices::list,
         invoices::create,
-        invoices::get
+        invoices::get,
+        invoices::void
     ]
 }
 
