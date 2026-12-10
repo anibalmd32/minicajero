@@ -6,7 +6,7 @@
   "workspaces": ["apps/client", "tools/*"],
   "scripts": {
     "verify": "bun run verify:tools && bun run verify:legacy && bun run verify:server && bun run verify:client && bun run verify:desktop",
-    "verify:tools": "cd tools/check-rules && bun run verify && cd ../realtime-probe && bun run verify",
+    "verify:tools": "cd tools/check-rules && bun run verify && cd ../realtime-probe && bun run verify && cd ../seed-demo && bun run verify && cd ../e2e-api && bun run verify",
     "verify:legacy": "cd legacy/app && bun run verify",
     "verify:server": "cargo fmt -p minicajero-server -p minicajero-domain --check && bun run server:lint && bun run server:test && bun run db:check && bun tools/check-rules/src/index.ts apps/server crates/domain",
     "verify:client": "cd apps/client && bun run verify",
@@ -22,6 +22,8 @@
     "db:migrate": "cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx migrate run",
     "db:prepare": "bun run db:migrate && cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx prepare -- --all-targets",
     "db:check": "bun run db:migrate && cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx prepare --check -- --all-targets",
+    "demo:seed": "bun tools/seed-demo/src/index.ts",
+    "e2e:api": "bun tools/e2e-api/src/index.ts",
     "check-rules": "bun tools/check-rules/src/index.ts"
   }
 }
