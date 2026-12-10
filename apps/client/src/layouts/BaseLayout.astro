@@ -1,6 +1,7 @@
 ---
 import "../styles/global.css";
 import AppNavbar from "../components/AppNavbar.astro";
+import OfflineScreen from "../components/OfflineScreen.astro";
 
 interface Props {
   title: string;
@@ -27,5 +28,6 @@ const pageTitle = `${title} · MiniCajero`;
     <main id="contenido" class="mx-auto w-full max-w-6xl px-4 py-4 sm:py-6">
       <slot />
     </main>
+    <OfflineScreen />
   </body>
 </html>

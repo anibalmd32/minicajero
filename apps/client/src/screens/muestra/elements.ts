@@ -11,6 +11,8 @@ export function sampleElements(root: ParentNode = document) {
   return {
     opener: required(root, "#nuevo-cliente", HTMLButtonElement),
     toastButton: required(root, "#probar-aviso", HTMLButtonElement),
+    sessionButton: required(root, "#consultar-sesion", HTMLButtonElement),
+    sessionOutput: required(root, "#sesion-resultado", HTMLElement),
     customer: {
       dialog: required(root, "#cliente-dialogo", HTMLDialogElement),
       form,
