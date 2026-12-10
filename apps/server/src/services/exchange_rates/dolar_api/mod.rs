@@ -18,6 +18,9 @@ pub const RATE_API_TIMEOUT: Duration = Duration::from_secs(10);
 /// Tamaño máximo aceptado de la respuesta (la real ocupa unos cientos de bytes).
 const MAX_BODY_BYTES: usize = 256 * 1024;
 
+/// Identificación genérica del cliente HTTP: no revela versión ni negocio.
+const USER_AGENT: &str = "MiniCajero";
+
 /// Origen de la tasa oficial.
 #[rocket::async_trait]
 pub trait OfficialRateSource: Send + Sync {
@@ -32,6 +35,7 @@ pub struct DolarApiClient {
 }
 
 fn request_error(error: &reqwest::Error) -> RateApiError {
+    tracing::warn!(cause = %error, "la consulta a la API de tasas falló");
     if error.is_timeout() {
         return RateApiError::new("La API de tasas no respondió a tiempo");
     }
@@ -47,6 +51,8 @@ impl DolarApiClient {
     pub fn new(url: &str, timeout: Duration) -> Result<Self, RateApiError> {
         let client = reqwest::Client::builder()
             .timeout(timeout)
+            .redirect(reqwest::redirect::Policy::none())
+            .user_agent(USER_AGENT)
             .build()
             .map_err(|_| RateApiError::new("No se pudo preparar el cliente de la API de tasas"))?;
         Ok(Self {

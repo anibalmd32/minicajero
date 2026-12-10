@@ -135,6 +135,9 @@ async fn finish_with_overview(
     key: Option<&IdempotencyRequest>,
 ) -> Result<IdempotentResponse, ApiError> {
     let mut tx = db::begin(context.pool).await?;
+    if let Some(replayed) = idempotency::begin(&mut tx, scope, key).await? {
+        return Ok(replayed);
+    }
     let body = overview(&mut tx, context.syncer, scope).await?;
     let response = idempotency::finish(&mut tx, scope, key, Status::Ok, &body).await?;
     db::commit(tx).await?;
