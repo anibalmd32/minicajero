@@ -1,6 +1,7 @@
 ---
 import { isCurrentSection, MAIN_NAV, MORE_NAV } from "../ui/nav-items";
 import Icon from "./Icon.astro";
+import LiveIndicator from "./LiveIndicator.astro";
 import RateIndicator from "./RateIndicator.astro";
 
 const pathname = Astro.url.pathname;
@@ -9,9 +10,9 @@ const links = [...MAIN_NAV, ...MORE_NAV];
 
 <header class="sticky top-0 z-40 bg-neutral text-neutral-content">
   <div class="navbar mx-auto min-h-14 max-w-7xl gap-2 px-3 sm:px-4">
-    <a href="/" class="flex shrink-0 items-center gap-2 rounded-field text-lg font-bold">
+    <a href="/" class="flex shrink-0 items-center gap-2 rounded-field text-lg font-bold" aria-label="MiniCajero, inicio">
       <img src="/minicajero.svg" alt="" width="28" height="28" />
-      <span>MiniCajero</span>
+      <span class="hidden min-[400px]:inline">MiniCajero</span>
     </a>
     <nav class="ml-4 hidden flex-1 lg:block" aria-label="Principal">
       <ul class="flex gap-1">
@@ -37,6 +38,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
       </ul>
     </nav>
     <div class="ml-auto flex items-center gap-1">
+      <LiveIndicator />
       <RateIndicator />
       <button type="button" class="btn btn-ghost btn-sm hidden text-neutral-content hover:bg-white/10 lg:inline-flex" data-salir>
         <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
