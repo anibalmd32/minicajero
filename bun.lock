@@ -33,8 +33,26 @@
         "typescript": "^5",
       },
     },
+    "tools/e2e-api": {
+      "name": "@minicajero/e2e-api",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@biomejs/biome": "2.6.8",
+        "@types/bun": "^1.4.4",
+        "typescript": "^5",
+      },
+    },
     "tools/realtime-probe": {
       "name": "@minicajero/realtime-probe",
+      "version": "0.0.1",
+      "devDependencies": {
+        "@biomejs/biome": "2.6.8",
+        "@types/bun": "^1.4.4",
+        "typescript": "^5",
+      },
+    },
+    "tools/seed-demo": {
+      "name": "@minicajero/seed-demo",
       "version": "0.0.1",
       "devDependencies": {
         "@biomejs/biome": "2.6.8",
@@ -234,7 +252,11 @@
 
     "@minicajero/client": ["@minicajero/client@workspace:apps/client"],
 
+    "@minicajero/e2e-api": ["@minicajero/e2e-api@workspace:tools/e2e-api"],
+
     "@minicajero/realtime-probe": ["@minicajero/realtime-probe@workspace:tools/realtime-probe"],
+
+    "@minicajero/seed-demo": ["@minicajero/seed-demo@workspace:tools/seed-demo"],
 
     "@napi-rs/wasm-runtime": ["@napi-rs/wasm-runtime@1.2.7", "", { "dependencies": { "@tybys/wasm-util": "^0.10.3" }, "peerDependencies": { "@emnapi/core": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3", "@emnapi/runtime": "^1.7.1 || 2.0.0-beta.2 || 2.0.0-beta.3" } }, "sha512-zJccwplOAbgfZju95IUHazLnx9RAPtPN2YGJXI6UbrgeaR9QfPjGrQL6ERkSAtnVCA4Q+83ApGyaX5zdpCaKkQ=="],
 
