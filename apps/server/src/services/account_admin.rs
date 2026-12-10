@@ -22,9 +22,8 @@ pub struct PasswordReset {
     pub revoked_devices: usize,
 }
 
-async fn record_revoked(conn: &mut PgConnection, scope: &BusinessScope, ids: &[DeviceId]) -> Result<(), ApiError> {
-    let mut pending = PendingEvents::default();
-    announce_revoked(conn, &mut pending, scope, ids).await
+async fn lock_ledger(conn: &mut PgConnection, scope: &BusinessScope) -> Result<PendingEvents, ApiError> {
+    PendingEvents::lock(conn, scope).await
 }
 
 /// Pone una contraseña temporal al usuario de ese correo, revoca todos los dispositivos de su negocio y borra
@@ -38,10 +37,11 @@ pub async fn reset_password(pool: &PgPool, email: &str) -> Result<Option<Passwor
     let hash = hash_password(temporary_password.clone()).await?;
     let scope = BusinessScope::system(user.business_id);
     let mut tx = db::begin(pool).await?;
+    let mut pending = lock_ledger(&mut tx, &scope).await?;
     users::update_password(&mut tx, &scope, user.id, &hash).await?;
     let revoked = devices::revoke_all_except(&mut tx, &scope, None).await?;
     link_codes::delete_open(&mut tx, &scope).await?;
-    record_revoked(&mut tx, &scope, &revoked).await?;
+    announce_revoked(&mut tx, &mut pending, &scope, &revoked).await?;
     db::commit(tx).await?;
     Ok(Some(PasswordReset {
         temporary_password,
@@ -62,10 +62,11 @@ pub async fn revoke_device(pool: &PgPool, id: DeviceId) -> Result<bool, ApiError
         return Ok(false);
     };
     let scope = BusinessScope::system(business);
+    let mut pending = lock_ledger(&mut tx, &scope).await?;
     if !devices::revoke(&mut tx, &scope, id).await? {
         return Ok(false);
     }
-    record_revoked(&mut tx, &scope, &[id]).await?;
+    announce_revoked(&mut tx, &mut pending, &scope, &[id]).await?;
     db::commit(tx).await?;
     Ok(true)
 }

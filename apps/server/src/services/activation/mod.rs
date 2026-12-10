@@ -13,7 +13,7 @@ use crate::errors::{ApiError, ErrorDetails, is_unique_violation};
 use crate::events::{EventBus, PendingEvents};
 use crate::models::{DeviceOrigin, UserRole};
 use crate::repositories::activation_keys::{self, ClaimedKey};
-use crate::repositories::{businesses, counters, users};
+use crate::repositories::{businesses, users};
 use crate::scope::{BusinessScope, UserId};
 use crate::security::activation_key::hash_input;
 use crate::security::password::hash_password;
@@ -60,7 +60,7 @@ pub async fn activate(pool: &PgPool, bus: &EventBus, input: ActivateInput) -> Re
         return Err(email_taken());
     }
     let (scope, user_id) = create_account(&mut tx, &input, &claimed, &password_hash).await?;
-    let mut pending = PendingEvents::default();
+    let mut pending = PendingEvents::lock(&mut tx, &scope).await?;
     let session = issue_and_announce(&mut tx, &mut pending, &scope, &owner_device(&input, user_id)).await?;
     let body = session_created(&mut tx, &scope.with_device(session.device_id), session.token).await?;
     pending.commit_and_publish(tx, bus).await?;
@@ -75,7 +75,6 @@ async fn create_account(
 ) -> Result<(BusinessScope, UserId), ApiError> {
     let business_id = businesses::insert(conn, &input.business_name, claimed.max_devices).await?;
     let scope = BusinessScope::system(business_id);
-    counters::insert(conn, &scope).await?;
     activation_keys::attach_business(conn, claimed.id, business_id).await?;
     let user_id = users::insert(conn, &scope, &input.email, password_hash, UserRole::Owner)
         .await

@@ -43,7 +43,7 @@ async fn realtime_una_transaccion_revertida_no_deja_evento_ni_lo_difunde(pool: P
     let bus = EventBus::default();
     let mut receiver = bus.subscribe(scope.business_id());
     let mut tx = pool.begin().await.expect("transacción");
-    let mut pending = PendingEvents::default();
+    let mut pending = PendingEvents::lock(&mut tx, &scope).await.expect("contador");
     pending.record(&mut tx, &scope, marker()).await.expect("evento");
     drop(pending);
     tx.rollback().await.expect("rollback");

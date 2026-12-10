@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT business_id AS \"business_id: BusinessId\" FROM link_codes WHERE code_hash = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "business_id: BusinessId",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "link_codes",
+            "name": "business_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "9f68c7dad2fa0b135566257fa0836aa8f53c09f6b3ea335a467c0e3862162d2b"
+}

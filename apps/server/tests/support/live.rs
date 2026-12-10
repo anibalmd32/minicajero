@@ -47,7 +47,7 @@ impl LiveServer {
     /// Escribe un evento en una transacción propia y lo difunde tras el `COMMIT`, como un servicio.
     pub async fn emit(&self, pool: &PgPool, scope: &BusinessScope, event: Event) {
         let mut tx = pool.begin().await.expect("transacción");
-        let mut pending = PendingEvents::default();
+        let mut pending = PendingEvents::lock(&mut tx, scope).await.expect("contador");
         pending.record(&mut tx, scope, event).await.expect("evento");
         pending.commit_and_publish(tx, &self.bus).await.expect("commit");
     }

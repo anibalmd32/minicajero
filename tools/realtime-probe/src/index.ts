@@ -1,4 +1,5 @@
 import { type ApiResult, ProbeApi, textAt } from "./api";
+import { assertExpectations } from "./expectations";
 import { openProbeSocket, pause } from "./socket";
 
 const USAGE = "Uso: bun tools/realtime-probe/src/index.ts <url del servidor> <token del dueño>";
@@ -32,8 +33,9 @@ async function main(): Promise<void> {
   await pause(SETTLE_MS);
   expectStatus("Revocar la sonda", await owner.request("DELETE", `/devices/${phone.deviceId}`), 204);
   await pause(SETTLE_MS);
-  first.close();
-  second.close();
+  first.socket.close();
+  second.socket.close();
+  assertExpectations(first, second);
 }
 
 main().catch((error: unknown) => {

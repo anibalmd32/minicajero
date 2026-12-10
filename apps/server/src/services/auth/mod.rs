@@ -35,7 +35,7 @@ pub async fn login(pool: &PgPool, bus: &EventBus, input: LoginInput) -> Result<S
         origin: DeviceOrigin::Login,
     };
     let mut tx = db::begin(pool).await?;
-    let mut pending = PendingEvents::default();
+    let mut pending = PendingEvents::lock(&mut tx, &scope).await?;
     let session = issue_and_announce(&mut tx, &mut pending, &scope, &request).await?;
     let body = session_created(&mut tx, &scope.with_device(session.device_id), session.token).await?;
     pending.commit_and_publish(tx, bus).await?;
@@ -51,7 +51,7 @@ pub async fn current_session(pool: &PgPool, device: &AuthenticatedDevice) -> Res
 /// Revoca el dispositivo actual.
 pub async fn logout(pool: &PgPool, bus: &EventBus, device: &AuthenticatedDevice) -> Result<DeviceId, ApiError> {
     let mut tx = db::begin(pool).await?;
-    let mut pending = PendingEvents::default();
+    let mut pending = PendingEvents::lock(&mut tx, &device.scope).await?;
     if devices::revoke(&mut tx, &device.scope, device.device_id).await? {
         announce_revoked(&mut tx, &mut pending, &device.scope, &[device.device_id]).await?;
     }
@@ -71,10 +71,10 @@ pub async fn change_password(
     let user_id = verify_current_password(pool, device, input.current).await?;
     let new_hash = hash_password(input.new).await?;
     let mut tx = db::begin(pool).await?;
+    let mut pending = PendingEvents::lock(&mut tx, &scope).await?;
     users::update_password(&mut tx, &scope, user_id, &new_hash).await?;
     let revoked = devices::revoke_all_except(&mut tx, &scope, Some(device.device_id)).await?;
     link_codes::delete_open(&mut tx, &scope).await?;
-    let mut pending = PendingEvents::default();
     announce_revoked(&mut tx, &mut pending, &scope, &revoked).await?;
     pending.commit_and_publish(tx, bus).await?;
     Ok(revoked)

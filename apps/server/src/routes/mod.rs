@@ -2,6 +2,7 @@ pub mod auth;
 pub mod catchers;
 pub mod devices;
 pub mod health;
+pub mod json_only;
 pub mod realtime;
 pub mod session_cookie;
 
@@ -12,6 +13,9 @@ pub fn api_routes() -> Vec<Route> {
         health::get_health,
         auth::post_activate,
         auth::post_login,
+        json_only::activate_not_json,
+        json_only::login_not_json,
+        json_only::link_not_json,
         auth::get_session,
         auth::post_logout,
         auth::post_password,

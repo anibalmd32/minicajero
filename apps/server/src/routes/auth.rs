@@ -17,7 +17,7 @@ use crate::services::limited::{activate_limited, change_password_limited, login_
 
 type Created = (Status, Json<SessionCreatedBody>);
 
-#[post("/auth/activate", data = "<body>")]
+#[post("/auth/activate", format = "json", data = "<body>")]
 pub async fn post_activate(
     pool: &State<PgPool>,
     bus: &State<EventBus>,
@@ -31,7 +31,7 @@ pub async fn post_activate(
     Ok(created_session(cookies, created))
 }
 
-#[post("/auth/login", data = "<body>")]
+#[post("/auth/login", format = "json", data = "<body>")]
 pub async fn post_login(
     pool: &State<PgPool>,
     bus: &State<EventBus>,

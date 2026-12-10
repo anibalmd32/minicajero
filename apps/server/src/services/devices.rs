@@ -87,10 +87,10 @@ pub async fn revoke_device(
     }
     let scope = device.scope;
     let mut tx = db::begin(pool).await?;
-    let mut pending = PendingEvents::default();
     if let Some(replayed) = idempotency::begin(&mut tx, &scope, key).await? {
         return Ok(replayed);
     }
+    let mut pending = PendingEvents::lock(&mut tx, &scope).await?;
     if !devices::revoke(&mut tx, &scope, id).await? {
         return Err(not_found());
     }
