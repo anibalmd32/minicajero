@@ -1,0 +1,120 @@
+//! Vínculo de dispositivos: un dispositivo con sesión crea un código y otro lo canjea para unirse al negocio.
+
+mod input;
+
+use sqlx::PgPool;
+use time::{Duration, OffsetDateTime};
+
+pub use input::{LinkInput, parse_link};
+
+use crate::db;
+use crate::dto::devices::LinkCodeBody;
+use crate::dto::session::SessionCreatedBody;
+use crate::errors::ApiError;
+use crate::models::DeviceOrigin;
+use crate::repositories::link_codes::{self, CodeState};
+use crate::scope::BusinessScope;
+use crate::security::attempt_limiter::AttemptLimiter;
+use crate::security::link_code::{generate, hash_input};
+use crate::services::device_sessions::{AuthenticatedDevice, DeviceRequest, issue_device_session};
+use crate::services::session_view::session_created;
+
+const CODE_LIFETIME: Duration = Duration::minutes(10);
+
+fn unusable() -> ApiError {
+    ApiError::Conflict {
+        message: "El código no es válido o ya se usó".into(),
+        details: None,
+    }
+}
+
+fn expired() -> ApiError {
+    ApiError::Conflict {
+        message: "El código venció. Genera uno nuevo en el otro dispositivo".into(),
+        details: None,
+    }
+}
+
+/// Crea un código nuevo para el dispositivo y anula el anterior.
+pub async fn create_link_code(
+    pool: &PgPool,
+    device: &AuthenticatedDevice,
+    public_url: &str,
+) -> Result<LinkCodeBody, ApiError> {
+    let code = generate()?;
+    let expires_at = OffsetDateTime::now_utc() + CODE_LIFETIME;
+    let mut tx = db::begin(pool).await?;
+    link_codes::replace_open(&mut tx, &device.scope, device.device_id, &code.hash, expires_at).await?;
+    db::commit(tx).await?;
+    Ok(LinkCodeBody {
+        url: format!("{public_url}/vincular#c={}", code.plaintext),
+        code: code.plaintext,
+        expires_at,
+    })
+}
+
+async fn redeem(pool: &PgPool, input: LinkInput) -> Result<SessionCreatedBody, LinkFailure> {
+    let code_hash = hash_input(&input.code).ok_or_else(|| LinkFailure::Code(unusable()))?;
+    let mut tx = db::begin(pool).await?;
+    let Some(claimed) = link_codes::claim(&mut tx, &code_hash).await? else {
+        let state = link_codes::unclaimable_state(&mut tx, &code_hash).await?;
+        let error = if state == Some(CodeState::Expired) {
+            expired()
+        } else {
+            unusable()
+        };
+        return Err(LinkFailure::Code(error));
+    };
+    let scope = BusinessScope::system(claimed.business_id);
+    let request = DeviceRequest {
+        user_id: None,
+        name: &input.device_name,
+        platform: input.platform,
+        origin: DeviceOrigin::Link,
+    };
+    let session = issue_device_session(&mut tx, &scope, &request).await?;
+    let scope = scope.with_device(session.device_id);
+    link_codes::set_used_by(&mut tx, &scope, claimed.id, session.device_id).await?;
+    let body = session_created(&mut tx, &scope, session.token).await?;
+    db::commit(tx).await?;
+    Ok(body)
+}
+
+/// Por qué falló un canje: el código (cuenta para el límite de intentos) u otra causa.
+enum LinkFailure {
+    Code(ApiError),
+    Other(ApiError),
+}
+
+impl From<ApiError> for LinkFailure {
+    fn from(error: ApiError) -> Self {
+        Self::Other(error)
+    }
+}
+
+impl From<sqlx::Error> for LinkFailure {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Other(error.into())
+    }
+}
+
+/// Canjea un código y devuelve la sesión del dispositivo nuevo (con el límite de dispositivos del negocio).
+/// Cada código inválido, usado o vencido cuenta como fallo de la IP; con 5 fallos en 10 minutos responde 429.
+pub async fn link_device(
+    pool: &PgPool,
+    limiter: &AttemptLimiter,
+    client_ip: &str,
+    input: LinkInput,
+) -> Result<SessionCreatedBody, ApiError> {
+    if let Some(retry_after_seconds) = limiter.retry_after(client_ip) {
+        return Err(ApiError::RateLimited { retry_after_seconds });
+    }
+    match redeem(pool, input).await {
+        Ok(body) => Ok(body),
+        Err(LinkFailure::Code(error)) => {
+            limiter.record_failure(client_ip);
+            Err(error)
+        }
+        Err(LinkFailure::Other(error)) => Err(error),
+    }
+}

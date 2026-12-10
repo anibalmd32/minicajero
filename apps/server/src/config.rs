@@ -3,6 +3,7 @@ use std::net::{IpAddr, Ipv4Addr};
 use thiserror::Error;
 
 const DEFAULT_PORT: u16 = 4100;
+const DEFAULT_PUBLIC_URL: &str = "http://localhost:4321";
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppEnv {
@@ -17,6 +18,8 @@ pub struct AppConfig {
     pub database_url: Option<String>,
     pub env: AppEnv,
     pub allowed_origins: Vec<String>,
+    /// Dirección pública de la web, para los enlaces de vínculo (sin barra final).
+    pub public_url: String,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -38,6 +41,7 @@ impl AppConfig {
             database_url: lookup("MC_DATABASE_URL").filter(|url| !url.trim().is_empty()),
             env: parse_env(lookup("MC_ENV"))?,
             allowed_origins: parse_origins(lookup("MC_ALLOWED_ORIGINS")),
+            public_url: parse_public_url(lookup("MC_PUBLIC_URL")),
         })
     }
 
@@ -68,6 +72,12 @@ fn parse_env(value: Option<String>) -> Result<AppEnv, ConfigError> {
         Some("production") => Ok(AppEnv::Production),
         Some(other) => Err(ConfigError::InvalidEnv(other.to_owned())),
     }
+}
+
+fn parse_public_url(value: Option<String>) -> String {
+    let url = value.map(|url| url.trim().trim_end_matches('/').to_owned());
+    url.filter(|url| !url.is_empty())
+        .unwrap_or_else(|| DEFAULT_PUBLIC_URL.to_owned())
 }
 
 fn parse_origins(value: Option<String>) -> Vec<String> {

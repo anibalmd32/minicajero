@@ -1,12 +1,13 @@
 use std::collections::BTreeMap;
 
-use rocket::Request;
 use rocket::http::Status;
-use rocket::response::{self, Responder};
-use rocket::serde::json::Json;
 use serde::Serialize;
 use thiserror::Error;
 use ts_rs::TS;
+
+mod responder;
+#[cfg(test)]
+mod tests;
 
 pub type ErrorDetails = BTreeMap<String, String>;
 
@@ -42,6 +43,8 @@ pub enum ApiError {
     },
     #[error("{0}")]
     TooManyRequests(String),
+    #[error("Demasiados intentos. Inténtalo de nuevo en unos minutos")]
+    RateLimited { retry_after_seconds: u64 },
     #[error("Error interno del servidor")]
     Internal(String),
 }
@@ -54,7 +57,7 @@ impl ApiError {
             Self::Forbidden(_) => Status::Forbidden,
             Self::NotFound(_) => Status::NotFound,
             Self::Conflict { .. } => Status::Conflict,
-            Self::TooManyRequests(_) => Status::TooManyRequests,
+            Self::TooManyRequests(_) | Self::RateLimited { .. } => Status::TooManyRequests,
             Self::Internal(_) => Status::InternalServerError,
         }
     }
@@ -83,48 +86,5 @@ pub fn is_unique_violation(error: &sqlx::Error, constraint: &str) -> bool {
 impl From<sqlx::Error> for ApiError {
     fn from(error: sqlx::Error) -> Self {
         Self::Internal(error.to_string())
-    }
-}
-
-impl<'r> Responder<'r, 'static> for ApiError {
-    fn respond_to(self, request: &'r Request<'_>) -> response::Result<'static> {
-        if let Self::Internal(cause) = &self {
-            tracing::error!(cause = %cause, path = %request.uri(), "error interno");
-        }
-        (self.status(), Json(self.body())).respond_to(request)
-    }
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn cada_variante_tiene_su_estado() {
-        let bad = ApiError::BadRequest {
-            message: "Datos inválidos".into(),
-            details: None,
-        };
-        assert_eq!(bad.status(), Status::BadRequest);
-        assert_eq!(ApiError::Unauthorized("x".into()).status(), Status::Unauthorized);
-        assert_eq!(ApiError::NotFound("x".into()).status(), Status::NotFound);
-        assert_eq!(ApiError::TooManyRequests("x".into()).status(), Status::TooManyRequests);
-        assert_eq!(ApiError::Internal("x".into()).status(), Status::InternalServerError);
-    }
-
-    #[test]
-    fn el_error_interno_no_expone_la_causa() {
-        let body = ApiError::Internal("contraseña de la base".into()).body();
-        assert_eq!(body.error, "Error interno del servidor");
-    }
-
-    #[test]
-    fn omite_detalles_vacios() {
-        let conflict = ApiError::Conflict {
-            message: "Ya existe".into(),
-            details: Some(ErrorDetails::new()),
-        };
-        let json = serde_json::to_value(conflict.body()).unwrap();
-        assert_eq!(json, serde_json::json!({ "error": "Ya existe" }));
     }
 }

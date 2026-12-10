@@ -1,5 +1,6 @@
 pub mod auth;
 pub mod catchers;
+pub mod devices;
 pub mod health;
 pub mod session_cookie;
 
@@ -12,6 +13,11 @@ pub fn api_routes() -> Vec<Route> {
         auth::post_login,
         auth::get_session,
         auth::post_logout,
-        auth::post_password
+        auth::post_password,
+        devices::post_link_code,
+        devices::post_link,
+        devices::get_devices,
+        devices::patch_device,
+        devices::delete_device
     ]
 }
