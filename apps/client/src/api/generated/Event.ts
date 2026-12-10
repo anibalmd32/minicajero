@@ -8,4 +8,4 @@ import type { SettingsChangedPayload } from "./SettingsChangedPayload";
 /**
  * Evento del libro de un negocio. Se escribe en la transacción del cambio y se difunde tras el `COMMIT`.
  */
-export type Event = { "type": "device.linked", "payload": DeviceLinkedPayload } | { "type": "device.revoked", "payload": DeviceRevokedPayload } | { "type": "settings.changed", "payload": SettingsChangedPayload } | { "type": "rate.changed", "payload": RateBody } | { "type": "customer.changed", "payload": EntityChangedPayload };
+export type Event = { "type": "device.linked", "payload": DeviceLinkedPayload } | { "type": "device.revoked", "payload": DeviceRevokedPayload } | { "type": "settings.changed", "payload": SettingsChangedPayload } | { "type": "rate.changed", "payload": RateBody } | { "type": "customer.changed", "payload": EntityChangedPayload } | { "type": "product.changed", "payload": EntityChangedPayload };

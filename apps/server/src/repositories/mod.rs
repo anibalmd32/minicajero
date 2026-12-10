@@ -18,5 +18,6 @@ pub mod health;
 pub mod idempotency_keys;
 pub mod link_codes;
 pub mod manual_rates;
+pub mod products;
 pub mod settings;
 pub mod users;

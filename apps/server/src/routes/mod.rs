@@ -5,6 +5,7 @@ pub mod devices;
 pub mod exchange_rates;
 pub mod health;
 pub mod json_only;
+pub mod products;
 pub mod realtime;
 pub mod session_cookie;
 pub mod settings;
@@ -44,7 +45,13 @@ fn business_routes() -> Vec<Route> {
         customers::create,
         customers::get,
         customers::update,
-        customers::remove
+        customers::remove,
+        products::list,
+        products::by_code,
+        products::create,
+        products::get,
+        products::update,
+        products::remove
     ]
 }
 

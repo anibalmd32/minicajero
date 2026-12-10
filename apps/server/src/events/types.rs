@@ -38,6 +38,8 @@ pub enum Event {
     RateChanged(RateBody),
     #[serde(rename = "customer.changed")]
     CustomerChanged(EntityChangedPayload),
+    #[serde(rename = "product.changed")]
+    ProductChanged(EntityChangedPayload),
 }
 
 impl Event {
@@ -49,6 +51,7 @@ impl Event {
             Self::SettingsChanged(_) => "settings.changed",
             Self::RateChanged(_) => "rate.changed",
             Self::CustomerChanged(_) => "customer.changed",
+            Self::ProductChanged(_) => "product.changed",
         }
     }
 
