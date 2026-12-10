@@ -7,6 +7,7 @@ pub mod models;
 pub mod repositories;
 pub mod routes;
 pub mod scope;
+pub mod security;
 pub mod services;
 pub mod telemetry;
 

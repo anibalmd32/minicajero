@@ -68,3 +68,31 @@ pub async fn find_by_token_hash(
     .fetch_optional(conn)
     .await
 }
+
+/// Dispositivo del negocio tal como lo ve su dueño.
+#[derive(Debug, Clone)]
+pub struct DeviceRow {
+    pub id: DeviceId,
+    pub user_id: Option<UserId>,
+    pub name: String,
+    pub platform: String,
+    pub last_seen_at: OffsetDateTime,
+    pub revoked_at: Option<OffsetDateTime>,
+}
+
+/// Dispositivo del negocio por id (también si está revocado).
+pub async fn find(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    id: DeviceId,
+) -> Result<Option<DeviceRow>, sqlx::Error> {
+    sqlx::query_as!(
+        DeviceRow,
+        r#"SELECT id AS "id: DeviceId", user_id AS "user_id: UserId", name, platform, last_seen_at, revoked_at
+           FROM devices WHERE business_id = $1 AND id = $2"#,
+        scope.business_id() as _,
+        id as _
+    )
+    .fetch_optional(conn)
+    .await
+}

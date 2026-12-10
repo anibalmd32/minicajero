@@ -6,6 +6,7 @@
 //!   Las únicas búsquedas globales son las que descubren el negocio (token de dispositivo, correo al entrar,
 //!   claves y códigos por su hash) y las de `mc-admin`; su nombre y su documentación lo dicen.
 
+pub mod activation_keys;
 pub mod app_meta;
 pub mod businesses;
 pub mod counters;
