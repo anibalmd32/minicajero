@@ -15,3 +15,4 @@ pub mod pagination;
 pub mod products;
 pub mod session_view;
 pub mod settings;
+pub mod stock;

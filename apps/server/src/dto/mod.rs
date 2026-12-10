@@ -7,3 +7,4 @@ pub mod numbers;
 pub mod products;
 pub mod session;
 pub mod settings;
+pub mod stock;

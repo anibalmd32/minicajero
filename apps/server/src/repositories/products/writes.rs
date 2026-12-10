@@ -3,24 +3,22 @@ use sqlx::PgConnection;
 use super::ProductRecord;
 use crate::scope::{BusinessScope, ProductId};
 
-/// Inserta un producto con stock inicial y devuelve su id.
+/// Inserta un producto con stock 0 y devuelve su id (el stock inicial lo aplica el módulo de stock).
 pub async fn insert(
     conn: &mut PgConnection,
     scope: &BusinessScope,
     record: &ProductRecord,
-    stock: i32,
 ) -> Result<ProductId, sqlx::Error> {
     sqlx::query_scalar!(
-        r#"INSERT INTO products (business_id, code, name, name_key, search_text, price_usd_cents, active, stock)
-           VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id AS "id: ProductId""#,
+        r#"INSERT INTO products (business_id, code, name, name_key, search_text, price_usd_cents, active)
+           VALUES ($1, $2, $3, $4, $5, $6, $7) RETURNING id AS "id: ProductId""#,
         scope.business_id() as _,
         record.code,
         record.name,
         record.name_key,
         record.search_text,
         record.price_usd_cents,
-        record.active,
-        stock
+        record.active
     )
     .fetch_one(conn)
     .await

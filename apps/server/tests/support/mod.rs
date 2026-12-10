@@ -7,6 +7,7 @@ pub mod rate_api;
 pub mod rate_sync;
 pub mod rates;
 pub mod settings;
+pub mod stock;
 pub mod ws;
 
 use std::time::Duration;

@@ -118,8 +118,19 @@ async fn products_el_negocio_b_no_ve_cambia_ni_borra_productos_de_a(pool: PgPool
 #[sqlx::test]
 async fn products_eventos_de_alta_cambio_y_baja(pool: PgPool) {
     let (client, token) = setup(&pool).await;
-    let product = created(&client, &token, harina()).await;
-    support::products::update(&client, &token, &product, harina()).await;
+    let product = created(
+        &client,
+        &token,
+        json!({ "code": "har-001", "name": "Harina", "price_usd": 1.25 }),
+    )
+    .await;
+    support::products::update(
+        &client,
+        &token,
+        &product,
+        json!({ "code": "har-001", "name": "Harina", "price_usd": 1.25 }),
+    )
+    .await;
     support::products::update(&client, &token, &product, json!({ "name": "Otra", "price_usd": 2 })).await;
     send(&client, Method::Delete, &path_of(&product), &token).await;
     let payloads: Vec<Value> =

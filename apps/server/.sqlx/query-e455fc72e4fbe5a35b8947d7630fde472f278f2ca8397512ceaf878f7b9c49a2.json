@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE products SET stock = stock + $3::INTEGER, updated_at = now()\n           WHERE business_id = $1 AND id = $2 AND stock::BIGINT + $3::INTEGER BETWEEN 0 AND 1000000000\n           RETURNING stock, name,\n                     (SELECT low_stock_threshold FROM businesses WHERE id = $1) AS \"low_stock_threshold!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "stock",
+        "type_info": "Int4",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "stock"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "products",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "low_stock_threshold!",
+        "type_info": "Int4",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "e455fc72e4fbe5a35b8947d7630fde472f278f2ca8397512ceaf878f7b9c49a2"
+}

@@ -71,3 +71,8 @@ text_enum!(
     /// Qué le pasó a un registro en un evento `*.changed`.
     ChangeAction { Created => "created", Updated => "updated", Deleted => "deleted" }
 );
+
+text_enum!(
+    /// Motivo de un movimiento de stock.
+    StockReason { Sale => "sale", Void => "void", Adjustment => "adjustment", Initial => "initial", Import => "import" }
+);

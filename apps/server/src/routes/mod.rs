@@ -9,6 +9,7 @@ pub mod products;
 pub mod realtime;
 pub mod session_cookie;
 pub mod settings;
+pub mod stock;
 
 use rocket::Route;
 
@@ -51,7 +52,10 @@ fn business_routes() -> Vec<Route> {
         products::create,
         products::get,
         products::update,
-        products::remove
+        products::remove,
+        stock::patch_stock,
+        stock::product_history,
+        stock::business_history
     ]
 }
 

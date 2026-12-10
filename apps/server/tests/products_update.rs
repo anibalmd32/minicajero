@@ -71,7 +71,7 @@ async fn products_put_no_cambia_el_stock(pool: PgPool) {
 #[sqlx::test]
 async fn products_elimina_si_no_tiene_ventas_y_si_no_409(pool: PgPool) {
     let (client, token) = setup(&pool).await;
-    let free = created(&client, &token, harina()).await;
+    let free = created(&client, &token, json!({ "name": "Libre", "price_usd": 1 })).await;
     assert_eq!(
         send(&client, Method::Delete, &path_of(&free), &token).await.0,
         Status::NoContent

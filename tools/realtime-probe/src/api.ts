@@ -42,3 +42,9 @@ export function textAt(value: unknown, ...path: string[]): string {
   if (typeof current !== "string") throw new Error(`Falta ${path.join(".")} en ${JSON.stringify(value)}`);
   return current;
 }
+
+/** Imprime el estado de un paso y falla si no es el esperado. */
+export function expectStatus(step: string, result: ApiResult, status: number): void {
+  console.log(`${step}: ${result.status}`);
+  if (result.status !== status) throw new Error(`${step} respondió ${result.status}: ${JSON.stringify(result.body)}`);
+}
