@@ -1,0 +1,27 @@
+<div
+  id="sin-conexion"
+  class="fixed inset-0 z-[60] hidden items-center justify-center bg-base-200 p-4"
+  role="alertdialog"
+  aria-modal="true"
+  aria-labelledby="sin-conexion-titulo"
+  aria-describedby="sin-conexion-texto"
+>
+  <div class="w-full max-w-sm rounded-box border border-base-300 bg-base-100 p-6 text-center">
+    <img src="/minicajero.svg" alt="" width="48" height="48" class="mx-auto" />
+    <h2 id="sin-conexion-titulo" class="mt-4 text-xl font-bold">Sin conexión con MiniCajero</h2>
+    <p id="sin-conexion-texto" class="mt-2 text-ink-soft">
+      Revisa el internet de este equipo. Lo intentamos de nuevo cada pocos segundos.
+    </p>
+    <p class="mt-4 flex items-center justify-center gap-2 text-sm font-semibold" aria-live="polite">
+      <span class="loading loading-spinner loading-xs" aria-hidden="true"></span>
+      <span data-intento>Intentando de nuevo</span>
+    </p>
+    <button type="button" class="btn btn-primary mt-4 w-full" data-reintentar>Intentar ahora</button>
+  </div>
+</div>
+
+<script>
+  import { bindOfflineScreen } from "../ui/offline-screen";
+
+  bindOfflineScreen();
+</script>
