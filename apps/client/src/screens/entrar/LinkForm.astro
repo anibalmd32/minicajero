@@ -1,0 +1,38 @@
+---
+import Field from "../../components/Field.astro";
+import FormError from "./FormError.astro";
+import SubmitButton from "./SubmitButton.astro";
+
+interface Props {
+  idPrefix: string;
+}
+
+const { idPrefix } = Astro.props;
+---
+
+<form class="grid gap-1" data-acceso="codigo">
+  <FormError />
+  <p class="text-ink-soft text-sm">Pide el código en un dispositivo que ya usa MiniCajero: Configuración, Dispositivos, Vincular.</p>
+  <Field
+    label="Código de 8 caracteres"
+    name="code"
+    id={`${idPrefix}-codigo`}
+    class="text-lg font-bold tracking-widest uppercase"
+    autocomplete="one-time-code"
+    autocapitalize="characters"
+    spellcheck="false"
+    maxlength="9"
+    placeholder="XXXX-XXXX"
+    required
+  />
+  <button type="button" class="btn btn-outline hidden" data-escanear>Escanear código QR</button>
+  <Field
+    label="Nombre de este dispositivo"
+    name="device_name"
+    id={`${idPrefix}-dispositivo`}
+    maxlength="60"
+    hint="Así lo verás en la lista de dispositivos."
+    required
+  />
+  <SubmitButton label="Vincular este dispositivo" accent />
+</form>

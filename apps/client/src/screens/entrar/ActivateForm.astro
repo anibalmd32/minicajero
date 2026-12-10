@@ -1,0 +1,35 @@
+---
+import Field from "../../components/Field.astro";
+import FormError from "./FormError.astro";
+import SubmitButton from "./SubmitButton.astro";
+---
+
+<form class="grid gap-1" data-acceso="activar">
+  <FormError />
+  <Field
+    label="Clave de activación"
+    name="key"
+    id="activar-clave-mc"
+    class="font-bold tracking-wide uppercase"
+    autocomplete="off"
+    autocapitalize="characters"
+    spellcheck="false"
+    maxlength="26"
+    placeholder="MC-XXXXX-XXXXX-XXXXX-XXXXX"
+    hint="Te la dimos al contratar MiniCajero. Solo sirve una vez."
+    required
+  />
+  <Field label="Nombre del negocio" name="business_name" id="activar-negocio" autocomplete="organization" maxlength="120" required />
+  <Field label="Correo" name="email" id="activar-correo" type="email" autocomplete="email" inputmode="email" required />
+  <Field
+    label="Contraseña"
+    name="password"
+    id="activar-contrasena"
+    type="password"
+    autocomplete="new-password"
+    hint="Mínimo 8 caracteres. Con ella entras desde cualquier dispositivo."
+    required
+  />
+  <Field label="Nombre de este dispositivo" name="device_name" id="activar-dispositivo" maxlength="60" required />
+  <SubmitButton label="Activar y entrar" accent />
+</form>

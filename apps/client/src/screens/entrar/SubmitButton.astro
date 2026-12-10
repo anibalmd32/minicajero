@@ -1,0 +1,13 @@
+---
+interface Props {
+  label: string;
+  accent?: boolean;
+}
+
+const { label, accent = false } = Astro.props;
+---
+
+<button type="submit" class:list={["btn btn-block mt-2", accent ? "btn-accent font-bold" : "btn-primary"]}>
+  <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+  {label}
+</button>

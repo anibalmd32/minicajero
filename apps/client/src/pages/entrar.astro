@@ -1,0 +1,36 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AccessShell from "../screens/entrar/AccessShell.astro";
+import ActivateForm from "../screens/entrar/ActivateForm.astro";
+import LinkForm from "../screens/entrar/LinkForm.astro";
+import LoginForm from "../screens/entrar/LoginForm.astro";
+
+const tabs = [
+  { mode: "entrar", label: "Entrar" },
+  { mode: "codigo", label: "Tengo un código" },
+  { mode: "activar", label: "Activar cuenta" },
+];
+---
+
+<BaseLayout title="Entrar" description="Entra a MiniCajero, vincula este dispositivo con un código o activa tu cuenta.">
+  <AccessShell title="Entrar a MiniCajero">
+    <div class="tabs tabs-box tabs-sm sm:tabs-md bg-base-300/60 p-1" role="tablist" aria-label="Cómo quieres entrar">
+      {
+        tabs.map((tab) => (
+          <>
+            <input type="radio" name="modo" class="tab grow font-semibold" aria-label={tab.label} value={tab.mode} checked={tab.mode === "entrar"} />
+            <div class="tab-content mt-3 rounded-box border border-base-300 bg-base-100 p-4 sm:p-6">
+              {tab.mode === "entrar" && <LoginForm />}
+              {tab.mode === "codigo" && <LinkForm idPrefix="entrar" />}
+              {tab.mode === "activar" && <ActivateForm />}
+            </div>
+          </>
+        ))
+      }
+    </div>
+  </AccessShell>
+</BaseLayout>
+
+<script>
+  import "../screens/entrar/index.ts";
+</script>
