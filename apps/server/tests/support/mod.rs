@@ -1,6 +1,7 @@
 pub mod auth;
 pub mod business;
 pub mod customers;
+pub mod keyed;
 pub mod live;
 pub mod products;
 pub mod rate_api;
