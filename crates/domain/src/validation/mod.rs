@@ -9,7 +9,9 @@ use std::collections::BTreeMap;
 
 use serde_json::{Map, Value};
 
-pub use checks::{count_decimals, is_blank, is_missing, json_decimal};
+pub use checks::{
+    FORBIDDEN_CHARACTER_MESSAGE, count_decimals, has_forbidden_character, is_blank, is_missing, json_decimal,
+};
 pub use options::{DecimalOptions, IntegerOptions, Pattern, StringOptions};
 
 /// Mensaje de un campo obligatorio ausente.

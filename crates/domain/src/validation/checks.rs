@@ -8,6 +8,14 @@ use crate::text::{js_length, js_trim};
 
 const SIGNIFICANT_DIGITS: usize = 15;
 
+/// Mensaje de un texto con un carácter que la base de datos no admite.
+pub const FORBIDDEN_CHARACTER_MESSAGE: &str = "Contiene caracteres no permitidos";
+
+/// ¿El texto lleva el carácter nulo? PostgreSQL lo rechaza en cualquier texto.
+pub fn has_forbidden_character(text: &str) -> bool {
+    text.contains('\0')
+}
+
 /// ¿El campo falta? `null`, ausente y `""` cuentan como ausente.
 pub fn is_missing(value: Option<&Value>) -> bool {
     matches!(value, None | Some(Value::Null)) || matches!(value, Some(Value::String(text)) if text.is_empty())
@@ -37,6 +45,9 @@ pub fn check_string(value: &Value, options: &StringOptions) -> Result<String, St
         return Err("Debe ser un texto".to_owned());
     };
     let trimmed = js_trim(text);
+    if has_forbidden_character(trimmed) {
+        return Err(FORBIDDEN_CHARACTER_MESSAGE.to_owned());
+    }
     let length = js_length(trimmed);
     if let Some(min) = options.min.filter(|min| length < *min) {
         return Err(format!("Debe tener al menos {min} caracteres"));

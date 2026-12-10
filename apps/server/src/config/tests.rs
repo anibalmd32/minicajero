@@ -58,3 +58,16 @@ fn lee_los_proxies_de_confianza() {
         Err(ConfigError::InvalidProxy(_))
     ));
 }
+
+#[test]
+fn el_salto_maximo_de_la_tasa_es_50_por_defecto_y_admite_cero() {
+    assert_eq!(config_from(&[]).unwrap().rate_max_jump_percent, 50);
+    let disabled = config_from(&[("MC_RATE_MAX_JUMP_PERCENT", " 0 ")]).unwrap();
+    assert_eq!(disabled.rate_max_jump_percent, 0);
+    for invalid in ["-1", "1001", "x"] {
+        assert!(matches!(
+            config_from(&[("MC_RATE_MAX_JUMP_PERCENT", invalid)]),
+            Err(ConfigError::InvalidRateJump(_))
+        ));
+    }
+}

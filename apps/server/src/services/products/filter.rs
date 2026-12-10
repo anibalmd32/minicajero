@@ -1,9 +1,10 @@
 //! Criterios del listado de productos, igual a `parseProductFilter` de 1.x.
 
-use minicajero_domain::text::{collapse_spaces, escape_like, js_length, js_trim, search_key};
+use minicajero_domain::text::{collapse_spaces, escape_like, js_trim, search_key};
 
-use crate::errors::{ApiError, ErrorDetails};
+use crate::errors::ApiError;
 use crate::repositories::products::ProductFilter;
+use crate::services::pagination::check_search_text;
 
 const SEARCH_MAX_LENGTH: usize = 100;
 const SEARCH_MAX_TERMS: usize = 6;
@@ -20,13 +21,7 @@ pub struct ProductFlags {
 /// con el código exacto va primero. `out_of_stock` tiene prioridad sobre `low_stock`.
 pub fn parse_product_filter(q: Option<&str>, flags: ProductFlags, threshold: i32) -> Result<ProductFilter, ApiError> {
     let q = collapse_spaces(js_trim(q.unwrap_or_default()));
-    if js_length(&q) > SEARCH_MAX_LENGTH {
-        let message = format!("Debe tener como máximo {SEARCH_MAX_LENGTH} caracteres");
-        return Err(ApiError::BadRequest {
-            message: "Parámetros de búsqueda inválidos".into(),
-            details: Some(ErrorDetails::from([("q".to_owned(), message)])),
-        });
-    }
+    check_search_text(&q, SEARCH_MAX_LENGTH)?;
     let key = search_key(&q);
     let patterns = key
         .split(' ')

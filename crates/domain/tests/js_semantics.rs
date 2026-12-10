@@ -51,3 +51,29 @@ fn espacios_compactados_y_codigos_con_bom() {
     );
     assert_eq!(normalize_product_code("\u{85}abc-1"), None);
 }
+
+fn rif(raw: &str) -> Result<String, String> {
+    let data = object(json!({ "doc_type": "J", "doc_number": raw }));
+    let mut validator = Validator::new(&data);
+    let number = read_normalized_doc_number(&mut validator, data.get("doc_type"), data.get("doc_number"));
+    validator
+        .finish()
+        .map(|_| number)
+        .map_err(|errors| errors.details["doc_number"].clone())
+}
+
+#[test]
+fn un_rif_con_bom_entre_los_digitos_se_separa_como_en_javascript() {
+    assert_eq!(rif("J-1234\u{FEFF}567-8").unwrap(), "012345678");
+    assert_eq!(rif("12345\u{FEFF}6").unwrap(), "000123456");
+    assert!(rif("123456\u{FEFF}-").is_err());
+}
+
+#[test]
+fn un_texto_con_el_caracter_nulo_se_rechaza() {
+    let data = object(json!({ "name": "Ana\u{0}" }));
+    let mut validator = Validator::new(&data);
+    validator.required_string("name", &StringOptions::default());
+    let errors = validator.finish().unwrap_err();
+    assert_eq!(errors.details["name"], "Contiene caracteres no permitidos");
+}

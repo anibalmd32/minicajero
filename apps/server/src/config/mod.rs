@@ -5,6 +5,10 @@ use thiserror::Error;
 const DEFAULT_PORT: u16 = 4100;
 const DEFAULT_PUBLIC_URL: &str = "http://localhost:4321";
 const DEFAULT_RATE_API_URL: &str = "https://ve.dolarapi.com/v1/dolares";
+const MAX_RATE_JUMP_PERCENT: u32 = 1000;
+
+/// Cambio máximo admitido por defecto entre dos tasas oficiales seguidas, en porcentaje.
+pub const DEFAULT_RATE_MAX_JUMP_PERCENT: u32 = 50;
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum AppEnv {
@@ -25,6 +29,9 @@ pub struct AppConfig {
     pub trusted_proxies: Vec<IpAddr>,
     /// URL de la API de tasas (DolarAPI por defecto).
     pub rate_api_url: String,
+    /// Cambio máximo admitido entre dos tasas oficiales seguidas, en porcentaje. 0 desactiva la comprobación
+    /// (para aceptar un salto real, como una reconversión monetaria).
+    pub rate_max_jump_percent: u32,
 }
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -35,6 +42,8 @@ pub enum ConfigError {
     InvalidEnv(String),
     #[error("MC_TRUSTED_PROXIES debe ser una lista de IP separadas por comas: {0}")]
     InvalidProxy(String),
+    #[error("MC_RATE_MAX_JUMP_PERCENT debe ser un número entero entre 0 y 1000: {0}")]
+    InvalidRateJump(String),
 }
 
 impl AppConfig {
@@ -51,6 +60,7 @@ impl AppConfig {
             public_url: parse_public_url(lookup("MC_PUBLIC_URL")),
             trusted_proxies: parse_proxies(lookup("MC_TRUSTED_PROXIES"))?,
             rate_api_url: parse_rate_api_url(lookup("MC_RATE_API_URL")),
+            rate_max_jump_percent: parse_rate_jump(lookup("MC_RATE_MAX_JUMP_PERCENT"))?,
         })
     }
 
@@ -92,6 +102,17 @@ fn parse_public_url(value: Option<String>) -> String {
 fn parse_rate_api_url(value: Option<String>) -> String {
     let url = value.map(|url| url.trim().to_owned()).filter(|url| !url.is_empty());
     url.unwrap_or_else(|| DEFAULT_RATE_API_URL.to_owned())
+}
+
+fn parse_rate_jump(value: Option<String>) -> Result<u32, ConfigError> {
+    match value.map(|text| text.trim().to_owned()).filter(|text| !text.is_empty()) {
+        None => Ok(DEFAULT_RATE_MAX_JUMP_PERCENT),
+        Some(text) => text
+            .parse::<u32>()
+            .ok()
+            .filter(|percent| *percent <= MAX_RATE_JUMP_PERCENT)
+            .ok_or(ConfigError::InvalidRateJump(text)),
+    }
 }
 
 fn parse_proxies(value: Option<String>) -> Result<Vec<IpAddr>, ConfigError> {
