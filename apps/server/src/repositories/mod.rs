@@ -19,6 +19,8 @@ pub mod export;
 pub mod health;
 pub mod idempotency_keys;
 pub mod invoices;
+pub mod legacy_import;
+pub mod legacy_import_checks;
 pub mod link_codes;
 pub mod manual_rates;
 pub mod payments;

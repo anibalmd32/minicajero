@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT count(*) AS \"matching!\" FROM products p\n           JOIN jsonb_to_recordset($2) AS e(id UUID, stock INTEGER) ON e.id = p.id\n           WHERE p.business_id = $1 AND p.stock = e.stock",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "matching!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "600b1c29047e3c4888d3127f2e0eefae03224dddcf5858c9df2397ef8d8c34cd"
+}

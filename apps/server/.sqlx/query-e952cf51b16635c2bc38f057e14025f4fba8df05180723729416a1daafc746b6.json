@@ -1,0 +1,72 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT (SELECT count(*) FROM customers WHERE business_id = $1) AS \"customers!\",\n                  (SELECT count(*) FROM products WHERE business_id = $1) AS \"products!\",\n                  (SELECT count(*) FROM invoices WHERE business_id = $1) AS \"invoices!\",\n                  (SELECT count(*) FROM invoice_items WHERE business_id = $1) AS \"items!\",\n                  (SELECT count(*) FROM payments WHERE business_id = $1) AS \"payments!\",\n                  (SELECT count(*) FROM stock_movements WHERE business_id = $1) AS \"movements!\",\n                  (SELECT COALESCE(sum(total_usd_cents), 0) FROM invoices WHERE business_id = $1)::BIGINT AS \"total_usd_cents!\",\n                  (SELECT COALESCE(sum(total_bs_cents), 0) FROM invoices WHERE business_id = $1)::BIGINT AS \"total_bs_cents!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "customers!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 1,
+        "name": "products!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "invoices!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "items!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "payments!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "movements!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "total_usd_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 7,
+        "name": "total_bs_cents!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "e952cf51b16635c2bc38f057e14025f4fba8df05180723729416a1daafc746b6"
+}

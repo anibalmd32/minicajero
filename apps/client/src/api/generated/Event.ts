@@ -2,6 +2,7 @@
 import type { DeviceLinkedPayload } from "./DeviceLinkedPayload";
 import type { DeviceRevokedPayload } from "./DeviceRevokedPayload";
 import type { EntityChangedPayload } from "./EntityChangedPayload";
+import type { ImportSummary } from "./ImportSummary";
 import type { InvoiceChangedPayload } from "./InvoiceChangedPayload";
 import type { PaymentChangedPayload } from "./PaymentChangedPayload";
 import type { RateBody } from "./RateBody";
@@ -11,4 +12,4 @@ import type { StockMovedPayload } from "./StockMovedPayload";
 /**
  * Evento del libro de un negocio. Se escribe en la transacción del cambio y se difunde tras el `COMMIT`.
  */
-export type Event = { "type": "device.linked", "payload": DeviceLinkedPayload } | { "type": "device.revoked", "payload": DeviceRevokedPayload } | { "type": "settings.changed", "payload": SettingsChangedPayload } | { "type": "rate.changed", "payload": RateBody } | { "type": "customer.changed", "payload": EntityChangedPayload } | { "type": "product.changed", "payload": EntityChangedPayload } | { "type": "stock.moved", "payload": StockMovedPayload } | { "type": "invoice.created", "payload": InvoiceChangedPayload } | { "type": "invoice.voided", "payload": InvoiceChangedPayload } | { "type": "payment.created", "payload": PaymentChangedPayload } | { "type": "payment.deleted", "payload": PaymentChangedPayload };
+export type Event = { "type": "device.linked", "payload": DeviceLinkedPayload } | { "type": "device.revoked", "payload": DeviceRevokedPayload } | { "type": "settings.changed", "payload": SettingsChangedPayload } | { "type": "rate.changed", "payload": RateBody } | { "type": "customer.changed", "payload": EntityChangedPayload } | { "type": "product.changed", "payload": EntityChangedPayload } | { "type": "stock.moved", "payload": StockMovedPayload } | { "type": "invoice.created", "payload": InvoiceChangedPayload } | { "type": "invoice.voided", "payload": InvoiceChangedPayload } | { "type": "payment.created", "payload": PaymentChangedPayload } | { "type": "payment.deleted", "payload": PaymentChangedPayload } | { "type": "data.imported", "payload": ImportSummary };

@@ -4,6 +4,7 @@ pub mod customers;
 pub mod dashboard;
 pub mod devices;
 pub mod exchange_rates;
+pub mod imports;
 pub mod invoices;
 pub mod numbers;
 pub mod payments;

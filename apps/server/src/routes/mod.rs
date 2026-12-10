@@ -6,6 +6,7 @@ pub mod devices;
 pub mod exchange_rates;
 pub mod export;
 pub mod health;
+pub mod imports;
 pub mod invoices;
 pub mod json_only;
 pub mod payments;
@@ -74,7 +75,8 @@ fn sales_routes() -> Vec<Route> {
         payments::remove,
         payments::statement,
         dashboard::get,
-        export::get
+        export::get,
+        imports::legacy
     ]
 }
 

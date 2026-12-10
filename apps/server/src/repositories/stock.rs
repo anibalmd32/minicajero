@@ -81,3 +81,22 @@ pub async fn insert_movement(
     .fetch_one(conn)
     .await
 }
+
+/// Fija el stock importado de un respaldo de 1.x (`[{ id, stock }]`). Solo la importación lo usa, sobre productos
+/// recién creados en 0; el historial se importa aparte.
+pub async fn set_imported(
+    conn: &mut PgConnection,
+    scope: &BusinessScope,
+    rows: &serde_json::Value,
+) -> Result<u64, sqlx::Error> {
+    let result = sqlx::query!(
+        "UPDATE products p SET stock = r.stock
+         FROM jsonb_to_recordset($2) AS r(id UUID, stock INTEGER)
+         WHERE p.business_id = $1 AND p.id = r.id",
+        scope.business_id() as _,
+        rows
+    )
+    .execute(conn)
+    .await?;
+    Ok(result.rows_affected())
+}

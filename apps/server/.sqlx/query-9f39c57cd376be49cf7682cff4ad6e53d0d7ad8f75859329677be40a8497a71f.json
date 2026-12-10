@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO customers (id, business_id, first_name, last_name, first_name_key, last_name_key, search_text,\n                                doc_type, doc_number, phone, created_at, updated_at)\n         SELECT r.id, $1, r.first_name, r.last_name, r.first_name_key, r.last_name_key, r.search_text, r.doc_type,\n                r.doc_number, r.phone, r.created_at, r.updated_at\n         FROM jsonb_to_recordset($2) AS r(id UUID, first_name TEXT, last_name TEXT, first_name_key TEXT,\n              last_name_key TEXT, search_text TEXT, doc_type TEXT, doc_number TEXT, phone TEXT, created_at TIMESTAMPTZ,\n              updated_at TIMESTAMPTZ)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Jsonb"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9f39c57cd376be49cf7682cff4ad6e53d0d7ad8f75859329677be40a8497a71f"
+}
