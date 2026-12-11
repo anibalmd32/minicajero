@@ -1,5 +1,6 @@
 ---
 import Field from "../../components/Field.astro";
+import Icon from "../../components/Icon.astro";
 import Modal from "../../components/Modal.astro";
 ---
 
@@ -17,6 +18,9 @@ import Modal from "../../components/Modal.astro";
       hint="Escríbelo o léelo con el lector de códigos."
       class="uppercase row-flash"
     />
+    <button type="button" class="btn btn-outline btn-primary btn-sm hidden min-h-11 w-fit" id="producto-codigo-escanear">
+      <Icon name="escanear" class="size-4" />Escanear código
+    </button>
     <div class="grid gap-x-3 sm:grid-cols-2">
       <fieldset class="fieldset min-w-0">
         <label class="fieldset-legend pb-1 text-sm font-semibold" for="producto-precio">Precio en dólares</label>

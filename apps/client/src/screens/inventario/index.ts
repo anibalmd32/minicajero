@@ -1,3 +1,4 @@
+import { bindScanButton } from "../../ui/scan/scan-sheet";
 import { consumeFlag } from "../../ui/url-state";
 import { inventoryElements } from "./elements";
 import { bindFiltersBar } from "./product-filters-bar";
@@ -27,8 +28,9 @@ bindRowActions({ elements, list, form, stock, history, filters });
 filters.onEnter((q) => searchExactCode(scan, q));
 bindInventoryRealtime({ list, form, stock, history });
 
-/** Punto de extensión del escáner de Android (T-061): recibe cada código leído en esta pantalla. */
-export const handleScannedCode = (code: string) => onScannedCode(scan, code);
+const handleScannedCode = (code: string) => onScannedCode(scan, code);
+bindScanButton(elements.scanButton, handleScannedCode);
+bindScanButton(elements.codeScanButton, handleScannedCode);
 
 void list.goTo(0);
 if (consumeFlag("nuevo")) form.open();

@@ -1,5 +1,6 @@
 ---
 import Icon from "../components/Icon.astro";
+import ScanSheet from "../components/ScanSheet.astro";
 import AppLayout from "../layouts/AppLayout.astro";
 import HistoryModal from "../screens/inventario/HistoryModal.astro";
 import ProductList from "../screens/inventario/ProductList.astro";
@@ -17,9 +18,14 @@ const FILTERS = [
 <AppLayout title="Inventario">
   <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
     <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Inventario</h1>
-    <button type="button" class="btn btn-primary" id="producto-nuevo">
-      <Icon name="agregar" class="size-4" />Nuevo producto
-    </button>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="btn btn-outline btn-primary hidden min-h-11" id="productos-escanear">
+        <Icon name="escanear" class="size-4" />Escanear
+      </button>
+      <button type="button" class="btn btn-primary min-h-11" id="producto-nuevo">
+        <Icon name="agregar" class="size-4" />Nuevo producto
+      </button>
+    </div>
   </div>
   <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-label="Listado de productos">
     <search>
@@ -51,6 +57,7 @@ const FILTERS = [
   </section>
   <ProductModal />
   <StockModal />
+  <ScanSheet title="Escanear en inventario" hint="Apunta al código de barras" />
   <HistoryModal />
 </AppLayout>
 

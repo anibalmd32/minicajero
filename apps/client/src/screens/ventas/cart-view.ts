@@ -95,6 +95,7 @@ function renderChargeState(screen: SaleScreen): void {
   elements.pendingActions.classList.toggle("hidden", pending !== "expired");
 
   elements.searchInput.disabled = frozen;
+  elements.scanButton.disabled = frozen;
   elements.clearButton.disabled = frozen || (state.sale.cart.lines.length === 0 && state.sale.cart.customer === null);
   for (const input of elements.paymentInputs) input.disabled = frozen;
   elements.customerInput.disabled = frozen;

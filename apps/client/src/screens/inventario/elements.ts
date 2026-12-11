@@ -18,6 +18,8 @@ export function inventoryElements(root: ParentNode = document) {
   return {
     ...listElements(root),
     newButton: requiredElement(root, "#producto-nuevo", HTMLButtonElement),
+    scanButton: requiredElement(root, "#productos-escanear", HTMLButtonElement),
+    codeScanButton: requiredElement(root, "#producto-codigo-escanear", HTMLButtonElement),
     filtersForm: requiredElement(root, "#productos-filtros", HTMLFormElement),
     searchInput: requiredElement(root, "#productos-busqueda", HTMLInputElement),
     productDialog: requiredElement(root, "#producto-modal", HTMLDialogElement),

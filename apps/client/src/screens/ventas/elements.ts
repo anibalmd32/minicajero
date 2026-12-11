@@ -5,6 +5,7 @@ function searchElements(root: ParentNode) {
   return {
     searchForm: requiredElement(root, "#venta-buscar", HTMLFormElement),
     searchInput: requiredElement(root, "#venta-busqueda", HTMLInputElement),
+    scanButton: requiredElement(root, "#venta-escanear", HTMLButtonElement),
     status: requiredElement(root, "#venta-estado", HTMLElement),
     resultsZone: zone,
     results: requiredElement(zone, "#venta-resultados", HTMLElement),

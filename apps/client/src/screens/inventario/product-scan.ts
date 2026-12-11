@@ -2,6 +2,7 @@ import { ApiError } from "../../api/api-error";
 import { getProductByCode, type ProductBody } from "../../api/products";
 import { formatInteger } from "../../ui/number-input";
 import { productLabel } from "../../ui/product-label";
+import type { ScanOutcome } from "../../ui/scan/scan-queue";
 import { showToast } from "../../ui/toast";
 import type { InventoryElements } from "./elements";
 import type { FiltersBar } from "./product-filters-bar";
@@ -48,20 +49,38 @@ export async function searchExactCode(targets: ScanTargets, q: string): Promise<
   else await targets.filters.set({ q, filter: targets.filters.current().filter });
 }
 
+function fillOutcome(targets: ScanTargets, code: string): ScanOutcome {
+  return {
+    status: "filled",
+    message: `Código ${code} puesto en el producto`,
+    close: true,
+    after: () => void targets.form.fillCode(code),
+  };
+}
+
+function createOutcome(targets: ScanTargets, code: string): ScanOutcome {
+  return {
+    status: "created",
+    message: `Nuevo producto con el código ${code}`,
+    close: true,
+    after: () => targets.form.open(undefined, code),
+  };
+}
+
 /**
- * Punto de entrada del escáner de Android (T-061). Con el modal de producto abierto rellena el código; con el de
- * ajuste abierto pide terminarlo; si no, busca el producto y lo resalta o abre «Nuevo producto» con el código.
+ * Punto de entrada del escáner de Android. Con el modal de producto abierto rellena el código; con el de ajuste
+ * abierto pide terminarlo; si no, busca el producto y lo resalta o abre «Nuevo producto» con el código. Los
+ * formularios se abren con la cámara ya cerrada.
  */
-export async function onScannedCode(targets: ScanTargets, code: string): Promise<void> {
+export async function onScannedCode(targets: ScanTargets, code: string): Promise<ScanOutcome> {
   const normalized = code.trim().toUpperCase();
-  if (normalized === "") return;
-  if (targets.elements.productDialog.open) return targets.form.fillCode(normalized);
-  if (targets.elements.stockDialog.open) {
-    showToast("Termina el ajuste de stock antes de escanear", "warning");
-    return;
-  }
+  if (normalized === "") return { status: "not-found", message: "El código está vacío" };
+  if (targets.elements.productDialog.open) return fillOutcome(targets, normalized);
+  if (targets.elements.stockDialog.open)
+    return { status: "no-target", message: "Termina el ajuste de stock antes de escanear" };
   const product = await findByCode(normalized).catch(() => undefined);
-  if (product === undefined) showToast("No se pudo buscar el producto. Inténtalo de nuevo", "error");
-  else if (product) await showProduct(targets, product);
-  else targets.form.open(undefined, normalized);
+  if (product === undefined) return { status: "error", message: "No se pudo buscar el producto. Inténtalo de nuevo" };
+  if (!product) return createOutcome(targets, normalized);
+  await showProduct(targets, product);
+  return { status: "found", message: `${productLabel(product)} · stock ${formatInteger(product.stock)}` };
 }

@@ -1,0 +1,61 @@
+---
+import Icon from "./Icon.astro";
+
+interface Props {
+  title: string;
+  hint: string;
+}
+
+const { title, hint } = Astro.props;
+---
+
+<dialog id="escaner" class="modal" aria-labelledby="escaner-titulo">
+  <div class="modal-box flex h-dvh max-h-none w-full max-w-none flex-col overflow-hidden rounded-none p-0 sm:max-w-lg">
+    <div class="relative min-h-0 flex-[3] overflow-hidden bg-neutral text-neutral-content">
+      <video class="absolute inset-0 size-full object-cover" muted playsinline aria-hidden="true" data-escaner-video></video>
+      <div class="absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-2 bg-neutral/70 px-3 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))]">
+        <h2 id="escaner-titulo" class="text-lg font-bold">{title}</h2>
+        <div class="flex gap-1">
+          <button type="button" class="btn btn-circle btn-ghost size-11 hidden text-neutral-content hover:bg-white/10 aria-pressed:bg-accent aria-pressed:text-accent-content" aria-label="Linterna" aria-pressed="false" data-escaner-linterna>
+            <Icon name="linterna" />
+          </button>
+          <button type="button" class="btn btn-circle btn-ghost size-11 text-neutral-content hover:bg-white/10" aria-label="Cerrar la cámara" data-escaner-cerrar>
+            <Icon name="cerrar" />
+          </button>
+        </div>
+      </div>
+      <div class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-3 px-6" data-escaner-guia>
+        <div class="aspect-[2/1] w-full max-w-80 rounded-box border-2 border-white/85"></div>
+        <p class="rounded-field bg-neutral/70 px-3 py-1 text-center font-semibold">{hint}</p>
+      </div>
+      <div class="absolute inset-0 hidden flex-col items-center justify-center gap-4 bg-neutral px-6 text-center" data-escaner-aviso>
+        <span class="loading loading-spinner loading-lg hidden" data-escaner-cargando></span>
+        <p class="max-w-sm text-lg font-semibold" data-escaner-mensaje role="status" aria-live="polite"></p>
+        <button type="button" class="btn btn-primary hidden min-h-11" data-escaner-reintentar>Reintentar</button>
+      </div>
+    </div>
+    <div class="flex min-h-0 flex-[2] flex-col bg-base-100">
+      <h3 class="border-b border-base-300 px-4 py-2 text-sm font-semibold text-ink-soft">Últimos escaneos</h3>
+      <p class="px-4 py-4 text-ink-soft" data-escaner-vacio>Aún no hay escaneos.</p>
+      <ul class="min-h-0 flex-1 divide-y divide-base-300 overflow-y-auto px-4" aria-live="polite" data-escaner-lista></ul>
+      <div class="border-t border-base-300 p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+        <button type="button" class="btn btn-outline btn-block min-h-12" autofocus data-escaner-listo>Listo</button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<template id="escaner-fila">
+  <li class="group flex items-start gap-3 py-2.5" data-tone="pending">
+    <span class="mt-0.5 shrink-0">
+      <span class="loading loading-spinner loading-sm text-ink-soft hidden group-data-[tone=pending]:inline-block"></span>
+      <span class="hidden text-success group-data-[tone=success]:inline"><Icon name="listo" /></span>
+      <span class="hidden text-amber-text group-data-[tone=warning]:inline"><Icon name="aviso" /></span>
+      <span class="hidden text-error group-data-[tone=danger]:inline"><Icon name="aviso" /></span>
+    </span>
+    <div class="min-w-0">
+      <p class="font-semibold break-words group-data-[tone=danger]:text-error" data-mensaje></p>
+      <p class="text-[0.8125rem] text-ink-soft tabular-nums break-all" data-codigo></p>
+    </div>
+  </li>
+</template>

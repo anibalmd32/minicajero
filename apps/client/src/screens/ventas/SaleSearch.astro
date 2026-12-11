@@ -7,22 +7,27 @@ import Money from "../../components/Money.astro";
   <search class="block border-b border-base-300 p-3 sm:p-4">
     <form id="venta-buscar" autocomplete="off">
       <label id="venta-buscar-titulo" for="venta-busqueda" class="mb-1.5 block font-semibold">Buscar producto</label>
-      <div class="input input-lg w-full">
-        <Icon name="buscar" class="size-5 text-ink-soft" />
-        <input
-          type="search"
-          id="venta-busqueda"
-          name="q"
-          maxlength="100"
-          placeholder="Código o nombre"
-          role="combobox"
-          aria-controls="venta-resultados"
-          aria-expanded="true"
-          aria-autocomplete="list"
-          aria-describedby="venta-busqueda-ayuda"
-          enterkeyhint="enter"
-          spellcheck="false"
-        />
+      <div class="flex gap-2">
+        <div class="input input-lg min-w-0 flex-1">
+          <Icon name="buscar" class="size-5 text-ink-soft" />
+          <input
+            type="search"
+            id="venta-busqueda"
+            name="q"
+            maxlength="100"
+            placeholder="Código o nombre"
+            role="combobox"
+            aria-controls="venta-resultados"
+            aria-expanded="true"
+            aria-autocomplete="list"
+            aria-describedby="venta-busqueda-ayuda"
+            enterkeyhint="enter"
+            spellcheck="false"
+          />
+        </div>
+        <button type="button" id="venta-escanear" class="btn btn-primary btn-lg hidden" aria-label="Escanear con la cámara">
+          <Icon name="escanear" class="size-5" /><span class="hidden min-[400px]:inline">Escanear</span>
+        </button>
       </div>
       <p id="venta-busqueda-ayuda" class="mt-1.5 text-sm text-ink-soft">
         <span class="hidden pointer-fine:inline">Enter agrega el primero; las flechas eligen otro. «3*» delante agrega 3. F2 vuelve aquí, F4 cobra.</span>

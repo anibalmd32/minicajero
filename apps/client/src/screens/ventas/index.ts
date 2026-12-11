@@ -1,5 +1,6 @@
 import { onServerStatus } from "../../api/server-status";
 import { currentSession } from "../../ui/current-session";
+import { bindScanButton } from "../../ui/scan/scan-sheet";
 import { bindCartActions } from "./cart-actions";
 import { bindCharge } from "./charge";
 import { bindCustomerPicker } from "./customer-picker";
@@ -15,11 +16,6 @@ import { onScannedCode } from "./scan";
 import { bindSearch } from "./search-bind";
 import { createSearchRequests } from "./search-request";
 import { bindShortcuts } from "./shortcuts";
-
-let scanHandler: ((code: string) => Promise<void>) | null = null;
-
-/** Punto de extensión del escáner de Android (T-061): agrega el producto del código a la venta. */
-export const handleScannedCode = (code: string): Promise<void> => scanHandler?.(code) ?? Promise.resolve();
 
 function followOutsideChanges(screen: SaleScreen, persistence: SalePersistence): void {
   persistence.onExternalChange((sale) => {
@@ -48,7 +44,7 @@ async function start(): Promise<void> {
   bindShortcuts(screen, charge);
   bindSaleRealtime(screen, search, () => syncReview(screen));
   followOutsideChanges(screen, persistence);
-  scanHandler = (code) => onScannedCode(screen, code);
+  bindScanButton(elements.scanButton, (code) => onScannedCode(screen, code));
   screen.render();
   if (window.matchMedia("(pointer: fine)").matches) elements.searchInput.focus();
   void search.run("");
