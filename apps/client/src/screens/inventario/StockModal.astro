@@ -1,0 +1,38 @@
+---
+import Field from "../../components/Field.astro";
+import Modal from "../../components/Modal.astro";
+---
+
+<Modal id="stock-modal" title="Ajustar stock">
+  <form id="stock-formulario" method="post" class="mt-2 grid gap-1" autocomplete="off">
+    <p class="font-semibold break-words" data-producto></p>
+    <p class="text-ink-soft">Stock actual: <strong class="text-base-content tabular-nums" data-stock-actual></strong></p>
+    <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" role="status" data-aviso-cambio></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <fieldset class="fieldset">
+      <legend class="fieldset-legend pb-1 text-sm font-semibold">Operación</legend>
+      <div class="join">
+        <input class="join-item btn btn-sm" type="radio" name="mode" value="add" aria-label="Sumar" checked />
+        <input class="join-item btn btn-sm" type="radio" name="mode" value="remove" aria-label="Restar" />
+        <input class="join-item btn btn-sm" type="radio" name="mode" value="set" aria-label="Fijar" />
+      </div>
+    </fieldset>
+    <fieldset class="fieldset min-w-0">
+      <label class="fieldset-legend pb-1 text-sm font-semibold" for="stock-cantidad" data-etiqueta-cantidad>Cantidad a sumar</label>
+      <label class="input w-full">
+        <input id="stock-cantidad" name="quantity" class="text-right" inputmode="numeric" maxlength="13" aria-describedby="stock-resultado stock-cantidad-error" />
+        <span class="text-ink-soft">unid.</span>
+      </label>
+      <p id="stock-resultado" class="text-sm text-ink-soft" aria-live="polite" data-resultado></p>
+      <p id="stock-cantidad-error" class="hidden text-sm font-semibold text-error" data-error-for="quantity"></p>
+    </fieldset>
+    <Field label="Motivo (opcional)" name="reason" id="stock-motivo" maxlength="200" placeholder="Ej.: compra a proveedor, merma, conteo físico" />
+    <div class="modal-action">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar ajuste
+      </button>
+    </div>
+  </form>
+</Modal>

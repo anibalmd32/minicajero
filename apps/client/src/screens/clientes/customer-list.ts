@@ -1,5 +1,5 @@
 import { type CustomerBody, listCustomers } from "../../api/customers";
-import { setText } from "../../ui/dom";
+import { replaceKeyed, setText } from "../../ui/dom";
 import { createList, type ListController } from "../../ui/list";
 import { type CustomerFilters, customerEmptyState } from "./customer-filters";
 import type { VisibleCustomers } from "./customer-live";
@@ -21,15 +21,6 @@ function renderEmpty(elements: CustomerElements, filters: CustomerFilters): void
   setText(elements.list, "[data-empty-text]", empty.text);
   elements.emptyAction.textContent = empty.action;
   elements.emptyAction.dataset.quitaFiltros = String(empty.clears);
-}
-
-function swap(container: HTMLElement, id: string, next: HTMLElement): void {
-  const current = container.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
-  if (!current) return;
-  const focused = document.activeElement instanceof HTMLElement && current.contains(document.activeElement);
-  const action = focused ? (document.activeElement as HTMLElement).dataset.accion : undefined;
-  current.replaceWith(next);
-  if (action) next.querySelector<HTMLElement>(`[data-accion="${action}"]`)?.focus();
 }
 
 /** Monta el listado. `filters` da los filtros vigentes en cada carga. */
@@ -55,8 +46,8 @@ export function createCustomerList(elements: CustomerElements, filters: () => Cu
   const replace = (customer: CustomerBody) => {
     if (!items.has(customer.id)) return;
     items.set(customer.id, customer);
-    swap(elements.rows, customer.id, customerRow(elements.rowTemplate, customer));
-    swap(elements.cards, customer.id, customerCard(elements.cardTemplate, customer));
+    replaceKeyed(elements.rows, customer.id, customerRow(elements.rowTemplate, customer));
+    replaceKeyed(elements.cards, customer.id, customerCard(elements.cardTemplate, customer));
   };
   const visible = () => ({ ids: new Set(items.keys()), debtorsOnly: filters().debtorsOnly });
   return { ...list, find: (id) => items.get(id), visible, replace };

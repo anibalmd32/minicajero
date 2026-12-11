@@ -17,3 +17,18 @@ export function cloneTemplate<T extends Element>(template: HTMLTemplateElement, 
   if (!(element instanceof type)) throw new Error(`La plantilla #${template.id} no tiene el elemento esperado`);
   return element;
 }
+
+/** Elemento `[data-id]` de un contenedor. */
+export function keyedElement(container: ParentNode, id: string): HTMLElement | null {
+  return container.querySelector<HTMLElement>(`[data-id="${CSS.escape(id)}"]`);
+}
+
+/** Cambia el elemento `[data-id]` por otro sin perder el foco de su acción `[data-accion]`. */
+export function replaceKeyed(container: HTMLElement, id: string, next: HTMLElement): void {
+  const current = keyedElement(container, id);
+  if (!current) return;
+  const active = document.activeElement;
+  const action = active instanceof HTMLElement && current.contains(active) ? active.dataset.accion : undefined;
+  current.replaceWith(next);
+  if (action) next.querySelector<HTMLElement>(`[data-accion="${action}"]`)?.focus();
+}

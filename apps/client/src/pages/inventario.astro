@@ -1,0 +1,59 @@
+---
+import Icon from "../components/Icon.astro";
+import AppLayout from "../layouts/AppLayout.astro";
+import HistoryModal from "../screens/inventario/HistoryModal.astro";
+import ProductList from "../screens/inventario/ProductList.astro";
+import ProductModal from "../screens/inventario/ProductModal.astro";
+import StockModal from "../screens/inventario/StockModal.astro";
+
+const FILTERS = [
+  { value: "all", label: "Todos" },
+  { value: "low", label: "Stock bajo" },
+  { value: "out", label: "Sin stock" },
+  { value: "inactive", label: "Inactivos" },
+];
+---
+
+<AppLayout title="Inventario">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Inventario</h1>
+    <button type="button" class="btn btn-primary" id="producto-nuevo">
+      <Icon name="agregar" class="size-4" />Nuevo producto
+    </button>
+  </div>
+  <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-label="Listado de productos">
+    <search>
+      <form id="productos-filtros" class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 p-3 sm:p-4" autocomplete="off">
+        <label class="input w-full min-w-0 sm:max-w-sm">
+          <Icon name="buscar" class="size-4 text-ink-soft" />
+          <span class="sr-only">Buscar productos</span>
+          <input type="search" id="productos-busqueda" name="q" maxlength="100" placeholder="Código o nombre" enterkeyhint="search" />
+        </label>
+        <fieldset class="join max-w-full" aria-label="Filtrar productos">
+          {
+            FILTERS.map((filter) => (
+              <input
+                class="join-item btn btn-sm px-2.5 sm:px-3"
+                type="radio"
+                name="filtro"
+                value={filter.value}
+                aria-label={filter.label}
+                checked={filter.value === "all"}
+              />
+            ))
+          }
+        </fieldset>
+      </form>
+    </search>
+    <div class="p-2 sm:p-4">
+      <ProductList />
+    </div>
+  </section>
+  <ProductModal />
+  <StockModal />
+  <HistoryModal />
+</AppLayout>
+
+<script>
+  import "../screens/inventario/index.ts";
+</script>

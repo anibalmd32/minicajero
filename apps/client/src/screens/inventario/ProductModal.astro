@@ -1,0 +1,58 @@
+---
+import Field from "../../components/Field.astro";
+import Modal from "../../components/Modal.astro";
+---
+
+<Modal id="producto-modal" title="Nuevo producto">
+  <form id="producto-formulario" method="post" class="mt-4 grid gap-1" autocomplete="off">
+    <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" role="status" data-aviso-cambio></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <Field label="Nombre" name="name" id="producto-nombre" maxlength="120" placeholder="Ej.: Harina de maíz 1 kg" required />
+    <Field
+      label="Código (opcional)"
+      name="code"
+      id="producto-codigo"
+      maxlength="64"
+      placeholder="Ej.: 7591234567890"
+      hint="Escríbelo o léelo con el lector de códigos."
+      class="uppercase"
+    />
+    <div class="grid gap-x-3 sm:grid-cols-2">
+      <fieldset class="fieldset min-w-0">
+        <label class="fieldset-legend pb-1 text-sm font-semibold" for="producto-precio">Precio en dólares</label>
+        <label class="input w-full">
+          <span class="text-ink-soft">$</span>
+          <input id="producto-precio" name="price_usd" class="text-right" inputmode="decimal" maxlength="12" placeholder="0,00" required aria-describedby="producto-precio-vista producto-precio-error" />
+        </label>
+        <p id="producto-precio-vista" class="text-sm text-ink-soft" aria-live="polite" data-precio-vista></p>
+        <p id="producto-precio-error" class="hidden text-sm font-semibold text-error" data-error-for="price_usd"></p>
+      </fieldset>
+      <fieldset class="fieldset min-w-0" data-solo-alta>
+        <label class="fieldset-legend pb-1 text-sm font-semibold" for="producto-stock">Stock inicial</label>
+        <label class="input w-full">
+          <input id="producto-stock" name="stock" class="text-right" inputmode="numeric" maxlength="13" placeholder="0" aria-describedby="producto-stock-ayuda producto-stock-error" />
+          <span class="text-ink-soft">unid.</span>
+        </label>
+        <p id="producto-stock-ayuda" class="text-sm text-ink-soft">Luego se cambia con «Ajustar stock».</p>
+        <p id="producto-stock-error" class="hidden text-sm font-semibold text-error" data-error-for="stock"></p>
+      </fieldset>
+      <div class="fieldset min-w-0 hidden" data-solo-edicion>
+        <p class="fieldset-legend pb-1 text-sm font-semibold">Stock actual</p>
+        <p class="py-2 text-lg font-bold tabular-nums" data-stock-actual></p>
+        <p class="text-sm text-ink-soft">Para cambiarlo usa «Ajustar stock»: queda en el historial.</p>
+      </div>
+    </div>
+    <label class="mt-2 flex cursor-pointer items-center gap-3">
+      <input type="checkbox" class="toggle toggle-success" name="active" id="producto-activo" value="1" checked />
+      <span><span class="font-semibold">Activo</span> <span class="text-sm text-ink-soft">Los inactivos no aparecen en nuevas ventas.</span></span>
+    </label>
+    <p class="hidden text-sm font-semibold text-error" data-error-for="active"></p>
+    <div class="modal-action">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary" data-guardar>
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar producto
+      </button>
+    </div>
+  </form>
+</Modal>
