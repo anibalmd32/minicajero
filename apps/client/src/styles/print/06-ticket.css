@@ -1,0 +1,95 @@
+.print-format-ticket :is(.sheet-header, .sheet-parties, .sheet-summary) {
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.print-format-ticket .sheet-header {
+  align-items: stretch;
+  padding-bottom: 0.375rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+  border-bottom: 1px dashed #1f2a37;
+}
+
+.print-format-ticket :is(.sheet-business, .sheet-meta, .sheet-customer, .sheet-rate, .sheet-totals) {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.print-format-ticket .sheet-business {
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.print-format-ticket .sheet-business-name {
+  font-size: 1.3em;
+}
+
+.print-format-ticket .sheet-doc-title {
+  margin-top: 0.25rem;
+  font-size: 1.1em;
+}
+
+.print-format-ticket .sheet-meta-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 0.75rem;
+}
+
+.print-format-ticket .sheet-meta-list dt {
+  min-width: 0;
+}
+
+.print-format-ticket .sheet-void {
+  padding: 0.25rem;
+  margin-bottom: 0.5rem;
+  text-align: center;
+}
+
+.print-format-ticket .sheet-parties {
+  margin-bottom: 0.5rem;
+}
+
+.print-format-ticket .sheet-items {
+  margin-bottom: 0.5rem;
+}
+
+.print-format-ticket .sheet-items :is(th, td) {
+  padding: 0.25rem;
+}
+
+.print-format-ticket .sheet-items :is(.col-qty, .col-unit, .col-date, .col-money) {
+  display: none;
+}
+
+.print-format-ticket .sheet-items :is(.col-amount, .col-balance) {
+  width: auto;
+  padding-right: 0;
+  white-space: nowrap;
+}
+
+.print-format-ticket .sheet-items .col-desc {
+  padding-left: 0;
+}
+
+.print-format-ticket .sheet-item-unit {
+  display: block;
+}
+
+.print-format-ticket .sheet-totals {
+  width: 100%;
+}
+
+.print-format-ticket .sheet-totals th {
+  padding-right: 0.5rem;
+}
+
+.print-format-ticket .sheet-total-row > * {
+  font-size: 1.1em;
+}
+
+.print-format-ticket .sheet-balance-note {
+  text-align: start;
+}

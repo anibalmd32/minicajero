@@ -1,0 +1,22 @@
+.print-main {
+  padding: 1.5rem 0.75rem 2.5rem;
+}
+
+.print-state {
+  max-width: 32rem;
+  margin: 3rem auto;
+  text-align: center;
+}
+
+.print-hint {
+  max-width: 216mm;
+  margin: 0 auto 1rem;
+}
+
+.print-format-a4 .print-hint {
+  max-width: 210mm;
+}
+
+.print-format-ticket .print-hint {
+  max-width: 80mm;
+}

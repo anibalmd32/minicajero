@@ -1,0 +1,75 @@
+.sheet-items {
+  width: 100%;
+  margin-bottom: 1rem;
+  border-collapse: collapse;
+}
+
+.sheet-items thead {
+  display: table-header-group;
+}
+
+.sheet-items tr {
+  break-inside: avoid;
+}
+
+.sheet-items th {
+  padding: 0.375rem 0.5rem;
+  font-size: 0.85em;
+  font-weight: 600;
+  text-align: start;
+  border-bottom: 1.5px solid #1f2a37;
+}
+
+.sheet-items td {
+  padding: 0.375rem 0.5rem;
+  vertical-align: top;
+  border-bottom: 1px solid #e1e6ed;
+}
+
+.sheet-items :is(th, td):first-child {
+  padding-left: 0;
+}
+
+.sheet-items :is(th, td):last-child {
+  padding-right: 0;
+}
+
+.sheet-items .col-qty {
+  width: 3.5rem;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.sheet-items .col-desc {
+  overflow-wrap: anywhere;
+}
+
+.sheet-items :is(.col-unit, .col-amount, .col-money, .col-balance) {
+  width: 9rem;
+  text-align: end;
+}
+
+.sheet-items .col-date {
+  width: 6.5rem;
+}
+
+.sheet-item-name,
+.sheet-item-code,
+.sheet-item-unit {
+  display: block;
+}
+
+.sheet-item-code,
+.sheet-item-unit {
+  font-size: 0.85em;
+  color: #5b6573;
+}
+
+.sheet-item-unit {
+  display: none;
+}
+
+.sheet-row-void {
+  color: #5b6573;
+  text-decoration: line-through;
+}

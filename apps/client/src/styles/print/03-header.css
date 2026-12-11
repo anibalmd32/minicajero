@@ -1,0 +1,86 @@
+.sheet-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 2px solid #1f2a37;
+  break-inside: avoid;
+}
+
+.sheet-business {
+  display: flex;
+  flex: 1 1 18rem;
+  align-items: flex-start;
+  gap: 0.75rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sheet-business img {
+  width: 14mm;
+  height: 14mm;
+  flex: 0 0 auto;
+}
+
+.sheet-business-name {
+  margin-bottom: 0.25rem;
+  font-size: 1.5em;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.sheet-meta {
+  flex: 0 0 auto;
+  min-width: 11rem;
+}
+
+.sheet-doc-title {
+  margin-bottom: 0.25rem;
+  font-size: 1.35em;
+  font-weight: 700;
+}
+
+.sheet-meta-list {
+  display: grid;
+  gap: 0.125rem;
+}
+
+.sheet-meta-list > div {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.sheet-meta-list dt {
+  min-width: 3.25rem;
+  color: #5b6573;
+}
+
+.sheet-meta-list dd {
+  font-weight: 600;
+}
+
+.sheet-parties {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-bottom: 1rem;
+  break-inside: avoid;
+}
+
+.sheet-customer {
+  flex: 1 1 16rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.sheet-label {
+  font-size: 0.8em;
+  font-weight: 600;
+  color: #5b6573;
+}
+
+.sheet-strong {
+  font-weight: 600;
+}

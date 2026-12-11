@@ -1,0 +1,28 @@
+---
+import PageState from "../components/PageState.astro";
+import AppLayout from "../layouts/AppLayout.astro";
+import StatementEntries from "../screens/cliente/StatementEntries.astro";
+import StatementHeader from "../screens/cliente/StatementHeader.astro";
+import StatementPaymentModal from "../screens/cliente/StatementPaymentModal.astro";
+import StatementPending from "../screens/cliente/StatementPending.astro";
+import StatementSummary from "../screens/cliente/StatementSummary.astro";
+---
+
+<AppLayout title="Estado de cuenta">
+  <nav class="breadcrumbs mb-1 py-0 text-sm" aria-label="Ruta">
+    <ul><li><a href="/clientes" class="link link-hover">Clientes</a></li><li aria-current="page">Estado de cuenta</li></ul>
+  </nav>
+  <PageState id="estado-cuenta" backHref="/clientes" backLabel="Ir a Clientes" loadingLabel="Cargando estado de cuenta">
+    <StatementHeader />
+    <div class="grid gap-4">
+      <StatementSummary />
+      <StatementPending />
+      <StatementEntries />
+    </div>
+  </PageState>
+  <StatementPaymentModal />
+</AppLayout>
+
+<script>
+  import "../screens/cliente/index.ts";
+</script>
