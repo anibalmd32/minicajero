@@ -1,0 +1,50 @@
+---
+import Icon from "../../components/Icon.astro";
+import Money from "../../components/Money.astro";
+---
+
+<div class="grid gap-1" id="venta-cliente">
+  <div class="flex items-center justify-between gap-2">
+    <label for="venta-cliente-busqueda" class="font-semibold" id="venta-cliente-etiqueta">Cliente <span class="font-normal text-ink-soft" data-cliente-opcional>(opcional)</span></label>
+    <a href="/clientes?nuevo=1" class="link link-primary text-sm">Nuevo cliente</a>
+  </div>
+  <div class="relative" data-cliente-buscador>
+    <div class="input w-full">
+      <Icon name="buscar" class="size-4 text-ink-soft" />
+      <input
+        type="search"
+        id="venta-cliente-busqueda"
+        maxlength="100"
+        autocomplete="off"
+        spellcheck="false"
+        placeholder="Nombre o documento"
+        role="combobox"
+        aria-autocomplete="list"
+        aria-expanded="false"
+        aria-controls="venta-cliente-opciones"
+        aria-describedby="venta-cliente-aviso"
+      />
+    </div>
+    <div
+      id="venta-cliente-opciones"
+      role="listbox"
+      aria-label="Clientes"
+      class="absolute inset-x-0 top-full z-30 mt-1 hidden max-h-64 overflow-y-auto rounded-box border border-base-300 bg-base-100 shadow-lg"
+    ></div>
+  </div>
+  <div class="hidden items-center gap-2 rounded-field border border-base-300 bg-base-200 px-3 py-2" data-cliente-elegido>
+    <div class="min-w-0 grow">
+      <p class="font-semibold break-words" data-cliente-nombre></p>
+      <p class="text-[0.8125rem] text-ink-soft tabular-nums"><span data-cliente-documento></span><span data-cliente-deuda> · debe <Money usdCents={0} /></span></p>
+    </div>
+    <button type="button" class="btn btn-sm btn-ghost shrink-0" data-cliente-cambiar>Cambiar</button>
+  </div>
+  <p id="venta-cliente-aviso" class="min-h-0 text-sm text-ink-soft empty:hidden" aria-live="polite"></p>
+</div>
+
+<template id="opcion-cliente">
+  <div role="option" tabindex="-1" aria-selected="false" class="cursor-pointer px-3 py-2 hover:bg-primary/5 aria-selected:bg-primary/10">
+    <p class="font-semibold break-words" data-nombre></p>
+    <p class="text-[0.8125rem] text-ink-soft tabular-nums" data-meta></p>
+  </div>
+</template>

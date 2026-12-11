@@ -1,0 +1,22 @@
+---
+import AppLayout from "../layouts/AppLayout.astro";
+import SaleCart from "../screens/ventas/SaleCart.astro";
+import SaleReviewModal from "../screens/ventas/SaleReviewModal.astro";
+import SaleSearch from "../screens/ventas/SaleSearch.astro";
+import SaleSummaryBar from "../screens/ventas/SaleSummaryBar.astro";
+---
+
+<AppLayout title="Ventas">
+  <h1 class="sr-only">Nueva venta</h1>
+  <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_25rem] xl:grid-cols-[minmax(0,1fr)_28rem]">
+    <SaleSearch />
+    <SaleCart />
+  </div>
+  <div class="h-20 lg:hidden" aria-hidden="true"></div>
+  <SaleSummaryBar />
+  <SaleReviewModal />
+</AppLayout>
+
+<script>
+  import "../screens/ventas/index.ts";
+</script>

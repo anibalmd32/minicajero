@@ -32,6 +32,11 @@ export const ICONS = {
   siguiente: [{ d: "m9 18 6-6-6-6" }],
   vacio: [{ d: "M4 13h4l2 3h4l2-3h4M5.5 6h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z" }],
   agregar: [{ d: "M12 5v14M5 12h14" }],
+  menos: [{ d: "M5 12h14" }],
+  imprimir: [
+    { d: "M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" },
+  ],
+  quitar: [{ d: "M4 7h16M10 11v6M14 11v6M5 7l1 13a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-13M9 7V4h6v3" }],
   buscar: [{ cx: 11, cy: 11, r: 7 }, { d: "m20 20-3.5-3.5" }],
   movimientos: [{ d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }],
   historial: [{ cx: 12, cy: 12, r: 9 }, { d: "M12 7v5l3 2" }],

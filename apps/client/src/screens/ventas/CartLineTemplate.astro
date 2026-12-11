@@ -1,0 +1,23 @@
+---
+import Icon from "../../components/Icon.astro";
+import Money from "../../components/Money.astro";
+---
+
+<template id="linea-venta">
+  <li class="row-flash grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-3 py-2.5 sm:px-4">
+    <div class="min-w-0">
+      <p class="font-semibold break-words" data-nombre></p>
+      <p class="text-[0.8125rem] text-ink-soft tabular-nums"><span data-codigo></span><span data-unitario><Money usdCents={0} /></span> c/u</p>
+    </div>
+    <span data-importe><Money usdCents={0} stacked class="text-right font-semibold tabular-nums" /></span>
+    <div class="col-span-2 flex items-center justify-between gap-2">
+      <div class="join">
+        <button type="button" class="join-item btn btn-sm btn-square btn-outline" data-accion="menos"><Icon name="menos" class="size-4" /></button>
+        <input class="join-item input input-sm w-16 text-center tabular-nums" inputmode="numeric" maxlength="7" autocomplete="off" data-cantidad />
+        <button type="button" class="join-item btn btn-sm btn-square btn-outline" data-accion="mas"><Icon name="agregar" class="size-4" /></button>
+      </div>
+      <button type="button" class="btn btn-sm btn-ghost text-error" data-accion="quitar"><Icon name="quitar" class="size-4" />Quitar</button>
+    </div>
+    <p class="col-span-2 hidden text-sm font-semibold" data-mensaje></p>
+  </li>
+</template>

@@ -1,0 +1,69 @@
+---
+import Icon from "../../components/Icon.astro";
+import Money from "../../components/Money.astro";
+---
+
+<section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="venta-buscar-titulo">
+  <search class="block border-b border-base-300 p-3 sm:p-4">
+    <form id="venta-buscar" autocomplete="off">
+      <label id="venta-buscar-titulo" for="venta-busqueda" class="mb-1.5 block font-semibold">Buscar producto</label>
+      <div class="input input-lg w-full">
+        <Icon name="buscar" class="size-5 text-ink-soft" />
+        <input
+          type="search"
+          id="venta-busqueda"
+          name="q"
+          maxlength="100"
+          placeholder="Código o nombre"
+          role="combobox"
+          aria-controls="venta-resultados"
+          aria-expanded="true"
+          aria-autocomplete="list"
+          aria-describedby="venta-busqueda-ayuda"
+          enterkeyhint="enter"
+          spellcheck="false"
+        />
+      </div>
+      <p id="venta-busqueda-ayuda" class="mt-1.5 text-sm text-ink-soft">
+        <span class="hidden pointer-fine:inline">Enter agrega el primero; las flechas eligen otro. «3*» delante agrega 3. F2 vuelve aquí, F4 cobra.</span>
+        <span class="pointer-fine:hidden">Toca un producto para agregarlo.</span>
+      </p>
+      <p id="venta-estado" class="mt-1 min-h-5 text-sm font-semibold break-words" role="status" aria-live="polite"></p>
+    </form>
+  </search>
+  <div id="venta-resultados-zona" data-state="loading">
+    <div data-zona="loading" class="grid gap-2 p-3" aria-hidden="true">
+      <div class="skeleton h-12 w-full"></div>
+      <div class="skeleton h-12 w-full"></div>
+      <div class="skeleton h-12 w-2/3"></div>
+    </div>
+    <div data-zona="error" class="hidden p-3" role="alert">
+      <div class="alert alert-soft alert-error flex flex-wrap justify-between">
+        <span data-resultados-error>No se pudieron cargar los productos.</span>
+        <button type="button" class="btn btn-sm btn-outline" data-resultados-reintentar>Reintentar</button>
+      </div>
+    </div>
+    <div data-zona="empty" class="hidden px-4 py-10 text-center">
+      <p class="font-semibold" data-vacio-titulo>Sin resultados</p>
+      <p class="mx-auto mt-1 max-w-sm text-ink-soft" data-vacio-texto></p>
+      <a href="/inventario?nuevo=1" class="btn btn-sm btn-outline btn-primary mt-4 hidden" data-vacio-enlace>Ir a Inventario</a>
+    </div>
+    <div id="venta-resultados" data-zona="ready" class="hidden divide-y divide-base-300" role="listbox" aria-label="Productos encontrados"></div>
+    <p class="hidden border-t border-base-300 px-4 py-2 text-sm text-ink-soft" data-resultados-mas></p>
+  </div>
+</section>
+
+<template id="resultado-producto">
+  <div role="option" tabindex="-1" aria-selected="false" class="grid cursor-pointer grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-3 px-3 py-2.5 hover:bg-primary/5 aria-selected:bg-primary/10 aria-disabled:cursor-not-allowed aria-disabled:opacity-60 sm:px-4">
+    <div class="min-w-0">
+      <p class="font-semibold break-words" data-nombre></p>
+      <p class="text-[0.8125rem] text-ink-soft tabular-nums">
+        <span data-codigo></span><span data-stock></span>
+      </p>
+    </div>
+    <Money usdCents={0} stacked class="text-right font-semibold tabular-nums" />
+    <span class="btn btn-square btn-sm btn-outline btn-primary pointer-events-none" aria-hidden="true" data-mas>
+      <Icon name="agregar" class="size-4" />
+    </span>
+  </div>
+</template>

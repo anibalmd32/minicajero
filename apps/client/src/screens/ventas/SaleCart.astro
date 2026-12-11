@@ -1,0 +1,59 @@
+---
+import Icon from "../../components/Icon.astro";
+import Money from "../../components/Money.astro";
+import CartLineTemplate from "./CartLineTemplate.astro";
+import CustomerPicker from "./CustomerPicker.astro";
+---
+
+<section
+  id="venta"
+  class="min-w-0 scroll-mt-20 rounded-box border border-base-300 bg-base-100 lg:sticky lg:top-18 lg:flex lg:max-h-[calc(100dvh-5.5rem)] lg:flex-col"
+  aria-labelledby="venta-titulo"
+>
+  <div class="flex items-center gap-2 border-b border-base-300 px-3 py-2.5 sm:px-4">
+    <h2 id="venta-titulo" class="me-auto text-lg font-bold">Venta <span class="badge badge-neutral badge-sm ms-1 tabular-nums" data-venta-cuenta></span></h2>
+    <button type="button" class="btn btn-sm btn-ghost text-error" id="venta-vaciar">Vaciar</button>
+  </div>
+  <div class="grid gap-3 border-b border-base-300 p-3 sm:px-4">
+    <fieldset class="flex items-center gap-3">
+      <legend class="sr-only">Forma de pago</legend>
+      <span class="font-semibold" aria-hidden="true">Pago</span>
+      <div class="join grow">
+        <input class="join-item btn btn-sm grow" type="radio" name="venta-pago" value="cash" aria-label="Contado" checked />
+        <input class="join-item btn btn-sm grow" type="radio" name="venta-pago" value="credit" aria-label="Fiado" />
+      </div>
+    </fieldset>
+    <CustomerPicker />
+  </div>
+  <div class="alert alert-soft alert-warning m-3 hidden whitespace-normal text-amber-text" role="status" id="venta-sin-tasa">
+    <span>No hay tasa de cambio: no se puede vender. <a class="link font-semibold" href="/configuracion#tasa">Fija una tasa manual</a>.</span>
+  </div>
+  <div class="alert alert-soft alert-warning m-3 hidden whitespace-normal text-amber-text" role="status" id="venta-pendiente">
+    <span>No sabemos si el último cobro se registró. Pulsa «Cobrar» para comprobarlo: no se cobra dos veces.</span>
+  </div>
+  <div class="min-h-0 lg:flex-1 lg:overflow-y-auto">
+    <div class="px-4 py-8 text-center" id="venta-vacia">
+      <Icon name="ventas" class="mx-auto size-9 text-ink-soft" />
+      <p class="mt-2 font-semibold">La venta está vacía</p>
+      <p class="mx-auto mt-1 max-w-xs text-sm text-ink-soft">Escanea un código o búscalo y pulsa Enter para agregarlo.</p>
+    </div>
+    <ul class="divide-y divide-base-300" id="venta-lineas" aria-label="Productos de la venta"></ul>
+  </div>
+  <div class="grid gap-2 border-t border-base-300 p-3 sm:px-4">
+    <dl class="grid gap-1 text-sm">
+      <div class="flex justify-between gap-3"><dt class="text-ink-soft">Subtotal</dt><dd><span data-total="subtotal"><Money usdCents={0} class="tabular-nums" /></span></dd></div>
+      <div class="flex justify-between gap-3" id="venta-iva-fila"><dt class="text-ink-soft" id="venta-iva-texto">IVA</dt><dd><span data-total="iva"><Money usdCents={0} class="tabular-nums" /></span></dd></div>
+      <div class="mt-1 flex items-end justify-between gap-3 border-t border-base-300 pt-2">
+        <dt class="text-base font-bold">Total</dt>
+        <dd class="text-right"><span data-total="total"><Money usdCents={0} stacked class="text-[1.75rem] leading-tight font-extrabold tabular-nums" /></span></dd>
+      </div>
+    </dl>
+    <p class="text-right text-[0.8125rem] text-ink-soft tabular-nums" id="venta-tasa"></p>
+    <div class="alert alert-soft alert-error hidden whitespace-normal py-2 text-sm" role="alert" id="venta-alerta"></div>
+    <button type="button" class="btn btn-accent btn-lg w-full" id="venta-cobrar" aria-describedby="venta-motivo">
+      Cobrar <kbd class="kbd kbd-sm hidden pointer-fine:inline-flex">F4</kbd>
+    </button>
+    <p class="min-h-5 text-center text-sm text-ink-soft" id="venta-motivo" aria-live="polite"></p>
+  </div>
+</section>
+<CartLineTemplate />
