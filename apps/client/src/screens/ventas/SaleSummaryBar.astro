@@ -1,0 +1,17 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<section
+  class="fixed inset-x-0 bottom-[calc(4rem+env(safe-area-inset-bottom))] z-30 border-t border-base-300 bg-base-100 lg:hidden"
+  id="venta-resumen"
+  aria-label="Resumen de la venta"
+>
+  <div class="mx-auto flex max-w-7xl items-center gap-2 px-3 py-2 sm:px-4">
+    <a href="#venta" class="min-w-0 grow">
+      <span class="block text-[0.8125rem] text-ink-soft" data-resumen-cuenta>Sin productos</span>
+      <span data-resumen-total><Money usdCents={0} class="text-lg font-extrabold tabular-nums" /></span>
+    </a>
+    <button type="button" class="btn btn-accent shrink-0 px-6" id="venta-resumen-cobrar">Cobrar</button>
+  </div>
+</section>

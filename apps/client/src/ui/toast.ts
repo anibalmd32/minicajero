@@ -30,20 +30,36 @@ function toastContainer(): HTMLElement {
   return container;
 }
 
-function buildToast(message: string, kind: ToastKind): HTMLElement {
+/** Enlace opcional de un aviso: «Imprimir» tras cobrar. */
+export type ToastAction = { label: string; href: string };
+
+const ACTION_DURATION_MS = 9000;
+
+function actionLink(action: ToastAction): HTMLAnchorElement {
+  const link = document.createElement("a");
+  link.className = "btn btn-sm btn-outline border-current";
+  link.href = action.href;
+  link.textContent = action.label;
+  return link;
+}
+
+function buildToast(message: string, kind: ToastKind, action?: ToastAction): HTMLElement {
   const toast = document.createElement("div");
   toast.className = toastClasses(kind);
   toast.dataset.kind = kind;
   toast.setAttribute("role", kind === "error" || kind === "warning" ? "alert" : "status");
-  toast.textContent = message;
+  const text = document.createElement("span");
+  text.textContent = message;
+  toast.append(text);
+  if (action) toast.append(actionLink(action));
   return toast;
 }
 
-/** Muestra un aviso breve que se cierra solo. Un aviso nuevo reemplaza al anterior del mismo tipo. */
-export function showToast(message: string, kind: ToastKind = "success"): void {
+/** Muestra un aviso breve que se cierra solo. Un aviso nuevo reemplaza al anterior del mismo tipo. Con enlace dura más. */
+export function showToast(message: string, kind: ToastKind = "success", action?: ToastAction): void {
   const container = toastContainer();
   for (const previous of container.querySelectorAll<HTMLElement>(`[data-kind="${kind}"]`)) previous.remove();
-  const toast = buildToast(message, kind);
+  const toast = buildToast(message, kind, action);
   container.append(toast);
-  window.setTimeout(() => toast.remove(), toastDuration(kind));
+  window.setTimeout(() => toast.remove(), action ? ACTION_DURATION_MS : toastDuration(kind));
 }
