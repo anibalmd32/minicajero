@@ -19,10 +19,15 @@ export function resultingStock(mode: StockMode, current: number, quantity: numbe
   return quantity;
 }
 
-/** Error de la cantidad, igual que 1.x, o `null` si es válida. */
+/** Cantidad máxima de un ajuste. Un número mayor suele ser un código de barras leído en el campo equivocado. */
+export const MAX_ADJUSTMENT = 999_999;
+
+/** Error de la cantidad, igual que 1.x más el tope por ajuste, o `null` si es válida. */
 export function quantityError(mode: StockMode, current: number, quantity: number | null): string | null {
   if (quantity === null) return "Escribe la cantidad";
   if (Number.isNaN(quantity)) return "Debe ser un número entero, sin decimales";
+  if (quantity > MAX_ADJUSTMENT)
+    return `Como máximo ${unitsLabel(MAX_ADJUSTMENT)}. Revisa que no sea un código de barras`;
   if (mode === "set") {
     if (quantity < 0) return "Debe ser 0 o más";
     return quantity === current ? `El stock ya es ${unitsLabel(current)}` : null;

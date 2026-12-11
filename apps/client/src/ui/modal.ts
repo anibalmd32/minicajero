@@ -22,9 +22,15 @@ export function openModal(dialog: HTMLDialogElement, opener: Element | null = do
   );
 }
 
-/** Cierra el diálogo que contiene al elemento. */
+/** Indica si un formulario del modal está guardando: mientras tanto no se cierra. */
+export function isModalBusy(dialog: HTMLDialogElement): boolean {
+  return dialog.dataset.ocupado === "true";
+}
+
+/** Cierra el diálogo que contiene al elemento, salvo que esté guardando. */
 export function closeModalOf(element: Element): void {
-  element.closest("dialog")?.close();
+  const dialog = element.closest("dialog");
+  if (dialog && !isModalBusy(dialog)) dialog.close();
 }
 
 /** Conecta los botones `data-abre-modal="<id>"` y `data-cierra-modal` de la página. */

@@ -7,6 +7,7 @@ import {
   setRateMode,
 } from "../../api/exchange-rate";
 import { onEvent, onResync } from "../../realtime/bus";
+import { confirmAction } from "../../ui/confirm";
 import { requiredElement, setText } from "../../ui/dom";
 import { bindForm } from "../../ui/form/bind-form";
 import { withBusyButton } from "../../ui/form/busy-button";
@@ -15,7 +16,7 @@ import { numberForRequest, parseDecimalInput } from "../../ui/number-input";
 import { describeRateStatus } from "../../ui/rate-status";
 import { showToast } from "../../ui/toast";
 import { mountRateHistory } from "./rate-history";
-import { manualRateProblem, overviewMeta, rateText } from "./rate-view";
+import { isLargeRateChange, largeChangeQuestion, manualRateProblem, overviewMeta, rateText } from "./rate-view";
 
 function render(panel: HTMLElement, overview: ExchangeRateOverview): void {
   setText(panel, "[data-tasa-valor]", rateText(overview.rate));
@@ -45,12 +46,26 @@ async function runRateAction(button: HTMLButtonElement, action: () => Promise<Ex
   }
 }
 
-function bindManualForm(form: HTMLFormElement, show: (overview: ExchangeRateOverview) => void): void {
+async function confirmsLargeChange(rate: number | null, current: number | null): Promise<boolean> {
+  if (rate === null || current === null || !isLargeRateChange(rate, current)) return true;
+  return confirmAction({
+    title: "Confirmar tasa manual",
+    message: largeChangeQuestion(rate, current),
+    confirmText: "Fijar tasa",
+    danger: true,
+  });
+}
+
+type ManualForm = { show: (overview: ExchangeRateOverview) => void; currentRate: () => number | null };
+
+function bindManualForm(form: HTMLFormElement, { show, currentRate }: ManualForm): void {
   bindForm(form, async (values) => {
     const text = values.rate ?? "";
     const problem = manualRateProblem(text);
     if (problem !== null) throw new ApiError(400, "Revisa la tasa", { rate: problem });
-    const overview = await setManualRate(numberForRequest(parseDecimalInput(text), text) ?? text);
+    const rate = parseDecimalInput(text);
+    if (!(await confirmsLargeChange(rate, currentRate()))) return;
+    const overview = await setManualRate(numberForRequest(rate, text) ?? text);
     form.reset();
     show(overview);
     showToast(`Tasa fijada: ${rateText(overview.rate)}`);
@@ -63,7 +78,9 @@ export function mountRatePanel(panel: HTMLElement): void {
     requiredElement(panel, "#lista-tasas", HTMLElement),
     requiredElement(document, "#fila-tasa", HTMLTemplateElement),
   );
+  let last: ExchangeRateOverview | null = null;
   const show = (overview: ExchangeRateOverview) => {
+    last = overview;
     render(panel, overview);
     void history.reload();
   };
@@ -78,10 +95,11 @@ export function mountRatePanel(panel: HTMLElement): void {
     "click",
     () => void runRateAction(auto, () => setRateMode("auto"), "Tasa automática:").then((o) => o && show(o)),
   );
-  bindManualForm(requiredElement(panel, "#tasa-formulario", HTMLFormElement), show);
+  const manualForm = requiredElement(panel, "#tasa-formulario", HTMLFormElement);
+  bindManualForm(manualForm, { show, currentRate: () => last?.rate ?? null });
   onEvent("rate.changed", () => void load());
   onResync(() => void load());
   window.addEventListener("online", () => void load());
-  window.addEventListener("offline", () => void load());
+  window.addEventListener("offline", () => last && render(panel, last));
   void load();
 }

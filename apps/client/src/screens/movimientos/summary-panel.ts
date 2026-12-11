@@ -9,6 +9,8 @@ import { daySummary } from "./movement-summary";
 
 const PAGE_SIZE = 200;
 const MAX_PAGES = 25;
+const RETRY_MS = 15_000;
+const DAY_CHECK_MS = 60_000;
 
 async function todayMovements(today: string): Promise<StockMovementBody[]> {
   const all: StockMovementBody[] = [];
@@ -26,33 +28,59 @@ function productsLabel(count: number): string {
   return `${formatInteger(count)} ${count === 1 ? "producto" : "productos"}`;
 }
 
-/** Resumen de hoy: entradas, salidas y productos en stock bajo, al día con cada movimiento. */
+type Summary = {
+  day: string | null;
+  movements: StockMovementBody[];
+  arrivedWhileLoading: StockMovementBody[] | null;
+  threshold: number;
+};
+
+function render(panel: HTMLElement, state: Summary): void {
+  if (state.day === null) return;
+  const summary = daySummary(state.movements, state.day, state.threshold);
+  setText(panel, "[data-entraron]", unitsLabel(summary.unitsIn));
+  setText(panel, "[data-salieron]", unitsLabel(summary.unitsOut));
+  setText(panel, "[data-bajos]", productsLabel(summary.lowStockProducts));
+}
+
+/**
+ * Carga el día de hoy. Mientras no termine bien, el resumen no muestra cifras parciales: los movimientos que
+ * llegan en vivo se guardan y se suman a la respuesta. Si falla, lo intenta de nuevo a los 15 segundos.
+ */
+async function load(panel: HTMLElement, state: Summary): Promise<void> {
+  const day = businessDate(new Date());
+  state.arrivedWhileLoading = [];
+  try {
+    const [items, settings] = await Promise.all([todayMovements(day), getSettings()]);
+    state.movements = [...items, ...(state.arrivedWhileLoading ?? [])];
+    state.arrivedWhileLoading = null;
+    state.threshold = settings.low_stock_threshold;
+    state.day = day;
+    render(panel, state);
+  } catch {
+    state.arrivedWhileLoading = null;
+    window.setTimeout(() => void load(panel, state), RETRY_MS);
+  }
+}
+
+/** Resumen de hoy: entradas, salidas y productos en stock bajo, al día con cada movimiento y al cambiar de día. */
 export function mountDaySummary(panel: HTMLElement): void {
-  let today = businessDate(new Date());
-  let movements: StockMovementBody[] = [];
-  let threshold = 0;
-  const render = () => {
-    const summary = daySummary(movements, today, threshold);
-    setText(panel, "[data-entraron]", unitsLabel(summary.unitsIn));
-    setText(panel, "[data-salieron]", unitsLabel(summary.unitsOut));
-    setText(panel, "[data-bajos]", productsLabel(summary.lowStockProducts));
-  };
-  const load = async () => {
-    today = businessDate(new Date());
-    const [items, settings] = await Promise.all([todayMovements(today), getSettings()]);
-    movements = items;
-    threshold = settings.low_stock_threshold;
-    render();
-  };
+  const state: Summary = { day: null, movements: [], arrivedWhileLoading: null, threshold: 0 };
+  const reload = () => void load(panel, state);
   onEvent("stock.moved", (moved, meta) => {
-    if (businessDate(new Date()) !== today) return void load().catch(() => undefined);
-    movements = [...movements, movementFromEvent(moved, meta.createdAt)];
-    render();
+    const movement = movementFromEvent(moved, meta.createdAt);
+    state.arrivedWhileLoading?.push(movement);
+    state.movements.push(movement);
+    render(panel, state);
   });
   onEvent("settings.changed", (change) => {
-    threshold = change.settings.low_stock_threshold;
-    render();
+    state.threshold = change.settings.low_stock_threshold;
+    render(panel, state);
   });
-  onResync(() => void load().catch(() => undefined));
-  void load().catch(() => undefined);
+  onEvent("data.imported", reload);
+  onResync(reload);
+  window.setInterval(() => {
+    if (state.day !== null && businessDate(new Date()) !== state.day) reload();
+  }, DAY_CHECK_MS);
+  reload();
 }

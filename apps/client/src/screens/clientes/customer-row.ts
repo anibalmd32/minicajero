@@ -16,7 +16,7 @@ function fillMoney(element: HTMLElement, customer: CustomerBody): void {
 function fillLinks(element: HTMLElement, customer: CustomerBody, name: string): void {
   for (const link of element.querySelectorAll<HTMLAnchorElement>("[data-estado-cuenta]")) {
     link.href = customerStatementUrl(customer.id);
-    link.setAttribute("aria-label", `Estado de cuenta de ${name}`);
+    if (!link.querySelector("[data-money]")) link.setAttribute("aria-label", `Estado de cuenta de ${name}`);
   }
   for (const button of element.querySelectorAll<HTMLButtonElement>("[data-accion]")) {
     button.dataset.id = customer.id;

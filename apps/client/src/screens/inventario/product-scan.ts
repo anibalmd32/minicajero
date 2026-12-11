@@ -25,10 +25,16 @@ async function findByCode(code: string): Promise<ProductBody | null> {
   }
 }
 
-/** Muestra el producto en la lista, lo resalta y deja el foco en «Ajustar stock». */
+/**
+ * Muestra el producto en la lista y lo resalta. El foco se queda en la búsqueda con su texto seleccionado: un
+ * lector USB escribe donde está el foco, así la lectura siguiente busca otro producto en vez de caer en un botón o
+ * en el campo de cantidad del ajuste.
+ */
 async function showProduct(targets: ScanTargets, product: ProductBody): Promise<void> {
   await targets.filters.set({ q: product.code ?? product.name, filter: "all" });
   targets.list.highlight(product.id);
+  targets.elements.searchInput.focus({ preventScroll: true });
+  targets.elements.searchInput.select();
   showToast(`Encontrado: ${productLabel(product)} · stock ${formatInteger(product.stock)}`, "info");
 }
 

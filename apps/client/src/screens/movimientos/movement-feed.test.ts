@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { StockMovedPayload } from "../../api/stock-movements";
-import { mergeMovements, movementFromEvent, newMovementsLabel } from "./movement-feed";
+import { arrivesOnTop, capMovements, mergeMovements, movementFromEvent, newMovementsLabel } from "./movement-feed";
 import { movement } from "./movement-fixtures";
 
 describe("lista de movimientos", () => {
@@ -46,5 +46,31 @@ describe("botón de nuevos", () => {
   test("cuenta en singular y plural", () => {
     expect(newMovementsLabel(1)).toBe("1 movimiento nuevo");
     expect(newMovementsLabel(3)).toBe("3 movimientos nuevos");
+  });
+});
+
+describe("lista larga y entradas en vivo", () => {
+  const at = (second: number) => `2026-12-11T15:00:${String(second).padStart(2, "0")}Z`;
+  const five = [5, 4, 3, 2, 1].map((n) => movement({ id: `m${n}`, created_at: at(n) }));
+
+  test("recorta a los más nuevos y «Cargar más» sigue desde el último que queda", () => {
+    expect(capMovements(five, null, 3)).toEqual({ items: five.slice(0, 3), cursor: "m3" });
+  });
+
+  test("si cabe todo, no toca la lista ni el cursor del servidor", () => {
+    expect(capMovements(five, "m1", 5)).toEqual({ items: five, cursor: "m1" });
+  });
+
+  test("lo que llega más nuevo que el primero va arriba; lo demás obliga a reordenar", () => {
+    expect(arrivesOnTop(five, [movement({ id: "m6", created_at: at(6) })])).toBe(true);
+    expect(arrivesOnTop(five, [movement({ id: "m0", created_at: at(0) })])).toBe(false);
+    expect(arrivesOnTop([], [movement({ id: "m6", created_at: at(6) })])).toBe(true);
+  });
+
+  test("ordena por el instante, no por el texto de la fecha", () => {
+    const shorter = movement({ id: "a", created_at: "2026-12-11T15:00:00.12345Z" });
+    const longer = movement({ id: "b", created_at: "2026-12-11T15:00:00.123456Z" });
+    const later = movement({ id: "c", created_at: "2026-12-11T15:00:00.2Z" });
+    expect(mergeMovements([shorter], [later, longer]).map((m) => m.id)[0]).toBe("c");
   });
 });

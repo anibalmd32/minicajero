@@ -1,4 +1,4 @@
-import { errorMessage } from "../../api/api-error";
+import { ApiError, errorMessage } from "../../api/api-error";
 import { getSettings, type SettingsBody, updateSettings } from "../../api/settings";
 import { onEvent, onResync } from "../../realtime/bus";
 import { bindForm } from "../../ui/form/bind-form";
@@ -14,6 +14,11 @@ import {
 } from "./settings-values";
 
 type SettingsForm = { form: HTMLFormElement; fields: readonly SettingsField[]; tracked: TrackedFields; saved: string };
+
+const NOT_LOADED = "Aún no se pudo leer la configuración. Espera un momento e inténtalo de nuevo";
+const RETRY_LOAD_MS = 10_000;
+
+type LoadState = { loaded: boolean };
 
 const KEPT_NOTICE =
   "Otro dispositivo cambió esta sección. Lo que estás escribiendo se mantiene; al guardar, quedan tus datos.";
@@ -35,12 +40,18 @@ function fill(target: SettingsForm, settings: SettingsBody, fields: readonly Set
     if (target.fields.includes(field)) target.tracked.show(field, settingsFieldText(settings, field));
 }
 
-function bindSave(target: SettingsForm, onSaved: (settings: SettingsBody) => void): void {
+/**
+ * Guarda solo los campos que el usuario cambió: los demás no viajan, así nunca se envía un campo que no llegó a
+ * cargar ni se deshace lo que otro dispositivo cambió. Antes de la primera carga no se puede guardar.
+ */
+function bindSave(target: SettingsForm, state: LoadState, onSaved: (settings: SettingsBody) => void): void {
   bindForm(target.form, async (values) => {
-    const settings = await updateSettings(settingsChange(values, target.fields));
-    target.tracked.markSaved();
+    if (!state.loaded) throw new ApiError(0, NOT_LOADED);
+    const edited = target.fields.filter((field) => target.tracked.edited().has(field));
+    if (edited.length === 0) return showToast("No hay cambios que guardar", "info");
+    const settings = await updateSettings(settingsChange(values, edited));
     showNotice(target.form, null);
-    fill(target, settings, target.fields);
+    fill(target, settings, edited);
     showToast(target.saved);
     onSaved(settings);
   });
@@ -48,7 +59,7 @@ function bindSave(target: SettingsForm, onSaved: (settings: SettingsBody) => voi
 
 function applyRemote(target: SettingsForm, settings: SettingsBody, changed: readonly string[]): void {
   const mine = changed.filter((field) => (target.fields as readonly string[]).includes(field));
-  const refresh = fieldsToRefresh(mine, target.tracked.editing());
+  const refresh = fieldsToRefresh(mine, target.tracked.edited());
   fill(target, settings, refresh);
   if (refresh.length < mine.length) showNotice(target.form, KEPT_NOTICE);
 }
@@ -59,16 +70,24 @@ export function mountSettingsForms(business: HTMLFormElement, sales: HTMLFormEle
     { form: business, fields: BUSINESS_FIELDS, tracked: trackFields(business), saved: "Datos del negocio guardados" },
     { form: sales, fields: SALES_FIELDS, tracked: trackFields(sales), saved: "Ventas guardadas" },
   ];
+  const state: LoadState = { loaded: false };
   const load = async () => {
     const settings = await getSettings();
     for (const target of forms) applyRemote(target, settings, target.fields);
     showBusinessName(settings.business_name);
+    state.loaded = true;
   };
-  for (const target of forms) bindSave(target, (settings) => showBusinessName(settings.business_name));
+  const loadUntilDone = (announce: boolean) => {
+    load().catch((error) => {
+      if (announce) showToast(`No se pudo leer la configuración. ${errorMessage(error)}`, "error");
+      window.setTimeout(() => loadUntilDone(false), RETRY_LOAD_MS);
+    });
+  };
+  for (const target of forms) bindSave(target, state, (settings) => showBusinessName(settings.business_name));
   onEvent("settings.changed", ({ settings, changed }) => {
     for (const target of forms) applyRemote(target, settings, changed);
     showBusinessName(settings.business_name);
   });
   onResync(() => void load().catch(() => undefined));
-  void load().catch((error) => showToast(`No se pudo leer la configuración. ${errorMessage(error)}`, "error"));
+  loadUntilDone(true);
 }

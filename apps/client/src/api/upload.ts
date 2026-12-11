@@ -3,6 +3,9 @@ import { isTauri } from "../platform/runtime";
 import { networkError, toApiError } from "./api-error";
 import { apiUrl } from "./api-url";
 
+/** Archivo que se sube: campo del formulario, archivo y su `Idempotency-Key`. */
+export type Upload = { field: string; file: File; key: string };
+
 /** Avance de la subida, de 0 a 1. */
 export type UploadProgress = (fraction: number) => void;
 
@@ -25,16 +28,10 @@ function settle<T>(xhr: XMLHttpRequest, resolve: (value: T) => void, reject: (er
 }
 
 /**
- * Sube un archivo en `multipart/form-data` (campo `field`) con avance. Un solo intento (`safeToRepeat: false`): el
- * servidor no repite una importación. `XMLHttpRequest` porque `fetch` no informa del avance de la subida.
+ * Sube un archivo en `multipart/form-data` con avance. Un solo intento: quien llama decide si reintenta, con la
+ * misma clave. `XMLHttpRequest` porque `fetch` no informa del avance de la subida.
  */
-export async function uploadFile<T>(
-  path: string,
-  field: string,
-  file: File,
-  onProgress: UploadProgress,
-  timeoutMs: number,
-) {
+export async function uploadFile<T>(path: string, upload: Upload, onProgress: UploadProgress, timeoutMs: number) {
   const token = await deviceSession.read();
   return new Promise<T>((resolve, reject) => {
     const xhr = new XMLHttpRequest();
@@ -42,7 +39,7 @@ export async function uploadFile<T>(
     xhr.timeout = timeoutMs;
     xhr.withCredentials = !isTauri();
     xhr.setRequestHeader("Accept", "application/json");
-    xhr.setRequestHeader("Idempotency-Key", crypto.randomUUID());
+    xhr.setRequestHeader("Idempotency-Key", upload.key);
     if (token !== null) xhr.setRequestHeader("Authorization", `Bearer ${token}`);
     xhr.upload.addEventListener(
       "progress",
@@ -51,7 +48,7 @@ export async function uploadFile<T>(
     xhr.addEventListener("load", () => settle(xhr, resolve, reject));
     for (const failure of ["error", "timeout", "abort"]) xhr.addEventListener(failure, () => reject(networkError()));
     const form = new FormData();
-    form.append(field, file);
+    form.append(upload.field, upload.file);
     xhr.send(form);
   });
 }

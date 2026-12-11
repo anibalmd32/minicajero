@@ -8,7 +8,7 @@ use crate::config::AppConfig;
 
 const ALLOWED_METHODS: &str = "GET, POST, PUT, PATCH, DELETE, OPTIONS";
 const ALLOWED_HEADERS: &str = "Authorization, Content-Type, Idempotency-Key";
-const EXPOSED_HEADERS: &str = "X-Request-Id, Retry-After, Idempotent-Replayed";
+const EXPOSED_HEADERS: &str = "X-Request-Id, Retry-After, Idempotent-Replayed, Content-Disposition";
 const PREFLIGHT_MAX_AGE_SECONDS: &str = "600";
 
 /// Fairing de CORS.

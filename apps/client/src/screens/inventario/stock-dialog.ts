@@ -44,6 +44,10 @@ function renderResult(form: HTMLFormElement, product: ProductBody | null): void 
   else result.textContent = `Queda en ${unitsLabel(resultingStock(mode, product.stock, quantity))}.`;
 }
 
+function changedNotice(stock: number): string {
+  return `Otro dispositivo cambió el stock: ahora hay ${unitsLabel(stock)}. Revisa la cantidad.`;
+}
+
 function showNotice(form: HTMLFormElement, message: string | null): void {
   const notice = form.querySelector<HTMLElement>("[data-aviso-cambio]");
   if (!notice) return;
@@ -75,6 +79,9 @@ function bindSave(dialog: HTMLDialogElement, form: HTMLFormElement, state: State
       dialog.close();
       showToast(`Stock de ${productLabel(saved)}: ${formatInteger(product.stock)} → ${unitsLabel(saved.stock)}`);
       onSaved(saved);
+    } catch (error) {
+      if (state.product && state.product.stock !== product.stock) showNotice(form, changedNotice(state.product.stock));
+      throw error;
     } finally {
       state.saving = false;
     }
@@ -112,10 +119,10 @@ export function bindStockDialog(
 
 function liveUpdates(form: HTMLFormElement, state: State) {
   const notifyStock = (id: string, stock: number) => {
-    if (state.saving || state.product?.id !== id || state.product.stock === stock) return;
+    if (state.product?.id !== id || state.product.stock === stock) return;
     state.product = { ...state.product, stock };
     renderResult(form, state.product);
-    showNotice(form, `Otro dispositivo cambió el stock: ahora hay ${unitsLabel(stock)}. Revisa la cantidad.`);
+    if (!state.saving) showNotice(form, changedNotice(stock));
   };
   const notifyDeleted = (id: string) => {
     if (state.product?.id !== id) return;

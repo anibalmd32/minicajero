@@ -16,23 +16,25 @@ const form = bindCustomerForm(elements, (customer, created) => {
   else list.replace(customer);
 });
 
-function focusAfterRemoval(index: number): void {
-  const buttons = [...elements.list.querySelectorAll<HTMLButtonElement>('[data-accion="eliminar"]')].filter(
+function removeButtons(): HTMLButtonElement[] {
+  return [...elements.list.querySelectorAll<HTMLButtonElement>('[data-accion="eliminar"]')].filter(
     (button) => button.offsetParent !== null,
   );
+}
+
+function focusAfterRemoval(index: number): void {
+  const buttons = removeButtons();
   (buttons[Math.min(index, buttons.length - 1)] ?? elements.newButton).focus();
 }
 
 async function remove(id: string, button: HTMLButtonElement): Promise<void> {
   const customer = list.find(id);
   if (!customer) return;
+  const index = removeButtons().indexOf(button);
   if (!(await removeCustomer(customer, button))) {
     button.focus();
     return;
   }
-  const index = [...(button.closest("[data-id]")?.parentElement?.children ?? [])].findIndex((row) =>
-    row.contains(button),
-  );
   await list.reload();
   focusAfterRemoval(Math.max(index, 0));
 }

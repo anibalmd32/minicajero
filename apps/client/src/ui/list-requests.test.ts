@@ -1,20 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import type { ListPage } from "./list-pages";
+import { deferred, page } from "./list-fakes";
 import { createLatestLoader } from "./list-requests";
-
-type Page = ListPage<string>;
-
-function deferred() {
-  const pending = new Map<number, { resolve: (page: Page) => void; reject: (error: unknown) => void }>();
-  const offsets: number[] = [];
-  const load = (offset: number) => {
-    offsets.push(offset);
-    return new Promise<Page>((resolve, reject) => pending.set(offset, { resolve, reject }));
-  };
-  return { load, pending, offsets };
-}
-
-const page = (offset: number, items: string[], total = items.length): Page => ({ items, total, limit: 20, offset });
 
 describe("createLatestLoader", () => {
   test("una respuesta vieja que llega después de una nueva se descarta", async () => {

@@ -17,6 +17,7 @@ async function refreshRow(list: CustomerList, id: string): Promise<void> {
 }
 
 function apply(list: CustomerList, action: CustomerLiveAction): void {
+  if (action.kind !== "reload" && list.isLoading()) void list.reload();
   if (action.kind === "reload") void list.reload();
   if (action.kind === "refresh-row") void refreshRow(list, action.id);
   if (action.kind === "set-balance") {

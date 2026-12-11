@@ -95,3 +95,17 @@ describe("createConnection: conexión colgada", () => {
     expect(harness.sockets).toHaveLength(2);
   });
 });
+
+describe("createConnection: salir de la página y volver", () => {
+  test("stop cierra la conexión sin reintentar y start reconecta desde el cursor", () => {
+    const { harness, connection } = started();
+    harness.sockets[0]?.receive({ type: "ready", seq: 7 });
+    connection.stop();
+    expect(harness.sockets[0]?.closedWith).toBe(1000);
+    expect(harness.timers.size).toBe(0);
+    connection.retryNow();
+    expect(harness.sockets).toHaveLength(1);
+    connection.start();
+    expect(harness.sockets[1]?.url).toBe("ws://x/rt?since=7");
+  });
+});

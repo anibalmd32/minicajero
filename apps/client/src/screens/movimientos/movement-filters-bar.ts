@@ -2,9 +2,17 @@ import { listDevices } from "../../api/devices";
 import { getProduct, listProducts, type ProductBody } from "../../api/products";
 import { debounce } from "../../ui/debounce";
 import { productLabel } from "../../ui/product-label";
+import { showToast } from "../../ui/toast";
 import { replaceUrlParams } from "../../ui/url-state";
 import type { MovementElements } from "./elements";
-import { FILTER_PARAMS, filtersFromSearch, type MovementFilters, NO_FILTERS, parseReason } from "./movement-filters";
+import {
+  FILTER_PARAMS,
+  filtersFromSearch,
+  type MovementFilters,
+  NO_FILTERS,
+  parseReason,
+  productChoice,
+} from "./movement-filters";
 
 const SUGGESTIONS = 8;
 
@@ -47,17 +55,32 @@ function saveToUrl(filters: MovementFilters): void {
   replaceUrlParams(Object.fromEntries(entries));
 }
 
+/**
+ * Campo de producto: solo filtra por un producto elegido de las sugerencias. Un texto que no es ninguna de ellas
+ * se cambia por el producto aplicado, para que el campo nunca muestre un filtro que no está puesto.
+ */
 function bindProductField(elements: MovementElements, apply: (productId: string) => void, current: () => string) {
   const found = new Map<string, ProductBody>();
+  let applied = "";
   const suggest = debounce(() => void suggestProducts(elements, found), 250);
   elements.product.addEventListener("input", suggest);
   elements.product.addEventListener("change", () => {
     const text = elements.product.value.trim();
-    apply(text === "" ? "" : (found.get(text)?.id ?? current()));
+    const choice = productChoice(text, found.get(text)?.id);
+    if (choice === null) {
+      elements.product.value = current() === "" ? "" : applied;
+      showToast("Elige un producto de la lista", "info");
+      return;
+    }
+    applied = text;
+    apply(choice);
   });
   if (current() === "") return;
   void getProduct(current()).then(
-    (product) => (elements.product.value = productLabel(product)),
+    (product) => {
+      applied = productLabel(product);
+      elements.product.value = applied;
+    },
     () => undefined,
   );
 }
