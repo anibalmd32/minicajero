@@ -56,6 +56,10 @@ function showSummary(panel: HTMLElement, summary: ImportSummary): void {
   panel.querySelector("[data-importar-resumen]")?.classList.remove("hidden");
 }
 
+function warnBeforeLeaving(event: BeforeUnloadEvent): void {
+  event.preventDefault();
+}
+
 async function importFile(panel: HTMLElement, file: File): Promise<void> {
   const confirmed = await confirmAction({
     title: "¿Importar los datos de MiniCajero 1.x?",
@@ -65,10 +69,12 @@ async function importFile(panel: HTMLElement, file: File): Promise<void> {
   if (!confirmed) return;
   panel.querySelector("[data-importar-resumen]")?.classList.add("hidden");
   showProgress(panel, 0);
+  window.addEventListener("beforeunload", warnBeforeLeaving);
   try {
     showSummary(panel, await importLegacyBackup(file, (fraction) => showProgress(panel, fraction)));
     showToast("Importación terminada");
   } finally {
+    window.removeEventListener("beforeunload", warnBeforeLeaving);
     showProgress(panel, null);
   }
 }
@@ -90,7 +96,11 @@ function bindImport(panel: HTMLElement): void {
     await importFile(panel, file);
     recheck();
   });
-  onEvent("data.imported", recheck);
+  onEvent("data.imported", (summary) => {
+    form.reset();
+    showSummary(panel, summary);
+    recheck();
+  });
   onResync(recheck);
   recheck();
 }

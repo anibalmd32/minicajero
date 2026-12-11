@@ -23,6 +23,7 @@ async function refreshRow(list: ProductList, id: string): Promise<void> {
 }
 
 function apply(list: ProductList, action: ProductLiveAction): void {
+  if (action.kind !== "reload" && list.isLoading()) void list.reload();
   if (action.kind === "reload") void list.reload();
   if (action.kind === "refresh-row") void refreshRow(list, action.id);
   if (action.kind === "set-stock") list.setStock(action.id, action.stock, action.lowStock);

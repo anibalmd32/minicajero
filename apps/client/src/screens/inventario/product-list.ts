@@ -36,7 +36,6 @@ function highlightRow(elements: InventoryElements, id: string): void {
   for (const element of rowsOf(elements, id)) flash(element);
   const shown = rowsOf(elements, id).find((element) => element.offsetParent !== null);
   shown?.scrollIntoView({ block: "center" });
-  shown?.querySelector<HTMLElement>('[data-accion="ajustar"]')?.focus({ preventScroll: true });
 }
 
 function productRows(elements: InventoryElements) {

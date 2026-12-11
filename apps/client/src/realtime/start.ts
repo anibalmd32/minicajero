@@ -35,9 +35,17 @@ function bindWakeUps(connection: Connection): void {
   });
   window.addEventListener("online", () => connection.retryNow());
   window.addEventListener("offline", () => connection.disconnect());
+  window.addEventListener("pagehide", () => connection.stop());
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) connection.start();
+  });
 }
 
-/** Abre la conexión en vivo del negocio de la sesión. Reconecta sola y al volver al primer plano. */
+/**
+ * Abre la conexión en vivo del negocio de la sesión. Reconecta sola y al volver al primer plano. Al salir de la
+ * página la cierra: el navegador guarda la página anterior en su caché de «atrás» con todo abierto, y cada una
+ * ocuparía una de las 3 conexiones del dispositivo. Si la página vuelve de esa caché, reconecta desde su cursor.
+ */
 export function startRealtime(session: SessionBody): Connection {
   const backoff = createBackoff();
   const connection = createConnection({

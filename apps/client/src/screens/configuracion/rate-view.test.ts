@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { ExchangeRateOverview } from "../../api/exchange-rate";
-import { manualRateProblem, overviewMeta, rateText } from "./rate-view";
+import { isLargeRateChange, largeChangeQuestion, manualRateProblem, overviewMeta, rateText } from "./rate-view";
 
 const overview = (partial: Partial<ExchangeRateOverview>): ExchangeRateOverview => ({
   status: {
@@ -34,5 +34,28 @@ describe("tasa en Configuración", () => {
     expect(manualRateProblem("0")).toContain("mayor que 0");
     expect(manualRateProblem("36,12345")).toContain("4 decimales");
     expect(manualRateProblem("1.050,25")).toBeNull();
+  });
+});
+
+describe("tasa manual: errores que cambian todos los montos", () => {
+  test("1.050 no se acepta: puede ser mil cincuenta o uno con cinco", () => {
+    expect(manualRateProblem("1.050")).toContain("Usa coma para los decimales");
+    expect(manualRateProblem("12.345.678")).toContain("Usa coma para los decimales");
+    expect(manualRateProblem("1.050,25")).toBeNull();
+    expect(manualRateProblem("1,05")).toBeNull();
+    expect(manualRateProblem("236.45")).toBeNull();
+  });
+
+  test("una tasa que se aleja más del 50 % de la vigente pide confirmación", () => {
+    expect(isLargeRateChange(1.05, 236.4575)).toBe(true);
+    expect(isLargeRateChange(400, 236.4575)).toBe(true);
+    expect(isLargeRateChange(250, 236.4575)).toBe(false);
+    expect(isLargeRateChange(354.68, 236.4575)).toBe(false);
+    expect(isLargeRateChange(100, null)).toBe(false);
+  });
+
+  test("la pregunta muestra la tasa nueva y la vigente", () => {
+    expect(largeChangeQuestion(1.05, 236.4575)).toContain("Bs 1,05");
+    expect(largeChangeQuestion(1.05, 236.4575)).toContain("Bs 236,4575");
   });
 });

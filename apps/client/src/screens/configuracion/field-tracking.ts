@@ -17,9 +17,17 @@ function setFieldText(form: HTMLFormElement, name: string, text: string): void {
   }
 }
 
+/** Campos cuyo texto ya no es el que se mostró: los que el usuario cambió y aún no guardó. */
+export function editedFields(shown: ReadonlyMap<string, string>, current: (name: string) => string): Set<string> {
+  const names = new Set<string>();
+  for (const [name, text] of shown) if (current(name) !== text) names.add(name);
+  return names;
+}
+
 /**
- * Sigue qué campos está editando el usuario: el que tiene el foco y los que cambió y aún no guardó. Así un cambio
- * que llega de otro dispositivo no pisa lo que se escribe.
+ * Sigue qué campos cambió el usuario respecto de lo último que llegó del servidor. Solo esos se guardan, y solo
+ * esos se protegen de un cambio que llega de otro dispositivo. Un campo con el foco pero sin tocar no cuenta: si no,
+ * se quedaría con un valor viejo que el siguiente guardado devolvería al servidor.
  */
 export function trackFields(form: HTMLFormElement) {
   const shown = new Map<string, string>();
@@ -27,17 +35,8 @@ export function trackFields(form: HTMLFormElement) {
     shown.set(name, text);
     setFieldText(form, name, text);
   };
-  const editing = (): Set<string> => {
-    const names = new Set<string>();
-    for (const [name, text] of shown) if (fieldText(form, name) !== text) names.add(name);
-    const active = document.activeElement;
-    if (active instanceof HTMLElement && form.contains(active) && "name" in active) names.add(String(active.name));
-    return names;
-  };
-  const markSaved = () => {
-    for (const name of shown.keys()) shown.set(name, fieldText(form, name));
-  };
-  return { show, editing, markSaved };
+  const edited = () => editedFields(shown, (name) => fieldText(form, name));
+  return { show, edited };
 }
 
 /** Campos de un formulario seguido. */

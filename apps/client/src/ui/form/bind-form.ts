@@ -1,4 +1,5 @@
 import { ApiError, errorMessage } from "../../api/api-error";
+import { isModalBusy } from "../modal";
 import { showToast } from "../toast";
 import { withBusyButton } from "./busy-button";
 import { clearFieldErrors, showFieldErrors } from "./field-errors";
@@ -38,11 +39,41 @@ export function reportFormError(form: HTMLFormElement, error: unknown): void {
 }
 
 /**
+ * Mientras un formulario del modal guarda, el modal no se cierra con Esc ni con el fondo: el resultado (o el error)
+ * tiene que verse en el modal que lo pidió. «Cancelar» lo respeta a través de `closeModalOf`.
+ */
+function keepOpenWhileBusy(dialog: HTMLDialogElement): void {
+  if (dialog.dataset.guardaAbierto === "true") return;
+  dialog.dataset.guardaAbierto = "true";
+  const blockWhileBusy = (event: Event) => {
+    if (isModalBusy(dialog)) event.preventDefault();
+  };
+  dialog.addEventListener("cancel", blockWhileBusy);
+  dialog.addEventListener(
+    "submit",
+    (event) => {
+      if (event.target instanceof HTMLFormElement && event.target.method === "dialog") blockWhileBusy(event);
+    },
+    true,
+  );
+}
+
+function busyMarker(dialog: HTMLDialogElement | null): (busy: boolean) => void {
+  if (!dialog) return () => undefined;
+  keepOpenWhileBusy(dialog);
+  return (busy) => {
+    if (busy) dialog.dataset.ocupado = "true";
+    else delete dialog.dataset.ocupado;
+  };
+}
+
+/**
  * Conecta el envío (Enter o botón): evita envíos dobles, pone el botón con spinner, limpia y muestra los
  * errores del servidor. Al editar un campo con error se quita su marca, y `form.reset()` los quita todos.
  */
 export function bindForm(form: HTMLFormElement, onSubmit: SubmitHandler): void {
   let submitting = false;
+  const setBusy = busyMarker(form.closest("dialog"));
   form.noValidate = true;
   form.addEventListener("input", (event) => {
     if (event.target instanceof Element && isFormField(event.target)) clearFieldErrors(form, event.target.name);
@@ -55,6 +86,7 @@ export function bindForm(form: HTMLFormElement, onSubmit: SubmitHandler): void {
     event.preventDefault();
     if (submitting) return;
     submitting = true;
+    setBusy(true);
     clearFieldErrors(form);
     showFormMessage(form, "");
     const button = submitButton(form, event);
@@ -65,6 +97,7 @@ export function bindForm(form: HTMLFormElement, onSubmit: SubmitHandler): void {
       reportFormError(form, error);
     } finally {
       submitting = false;
+      setBusy(false);
     }
   });
 }

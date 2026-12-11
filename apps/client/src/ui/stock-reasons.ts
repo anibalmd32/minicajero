@@ -30,8 +30,10 @@ export function describeReason(movement: MovementReason): string {
   return note === "" ? label : `${label}: ${note}`;
 }
 
+const quantityFormat = new Intl.NumberFormat("es-VE");
+
 /** Cantidad con signo: `+5` o `−3`. */
 export function signedQuantity(delta: number): string {
-  const amount = new Intl.NumberFormat("es-VE").format(Math.abs(delta));
+  const amount = quantityFormat.format(Math.abs(delta));
   return delta > 0 ? `+${amount}` : `−${amount}`;
 }

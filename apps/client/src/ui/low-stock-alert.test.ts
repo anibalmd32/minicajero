@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { StockMovedPayload } from "../api/generated/StockMovedPayload";
-import { lowStockAlert } from "./low-stock-alert";
+import { lowStockAlert, lowStockDigest } from "./low-stock-alert";
 
 const moved = (delta: number, stockAfter: number, lowStock: boolean): StockMovedPayload => ({
   movement_id: "m",
@@ -33,7 +33,22 @@ describe("aviso de stock bajo", () => {
     expect(lowStockAlert(moved(-2, 0, true), 5, 120_000)).toBeNull();
   });
 
-  test("sin umbral conocido usa la marca del servidor", () => {
-    expect(lowStockAlert(moved(-1, 2, true), null, 0)).toContain("stock bajo");
+  test("sin umbral conocido no avisa de un producto que ya estaba bajo, pero sí de uno agotado", () => {
+    expect(lowStockAlert(moved(-1, 2, true), null, 0)).toBeNull();
+    expect(lowStockAlert(moved(-2, 0, true), null, 0)).toContain("Se agotó");
+  });
+});
+
+describe("lowStockDigest", () => {
+  test("junta en un aviso los productos que bajaron a la vez", () => {
+    expect(lowStockDigest(["Arroz", "Aceite"])).toBe("2 productos quedaron con poco stock: Arroz y Aceite");
+    expect(lowStockDigest(["Arroz", "Aceite", "Azúcar"])).toBe(
+      "3 productos quedaron con poco stock: Arroz, Aceite y Azúcar",
+    );
+  });
+
+  test("con muchos nombra dos y cuenta el resto, sin repetir productos", () => {
+    const names = ["Arroz", "Aceite", "Arroz", "Azúcar", "Harina"];
+    expect(lowStockDigest(names)).toBe("4 productos quedaron con poco stock: Arroz, Aceite y 2 más");
   });
 });

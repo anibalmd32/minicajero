@@ -1,6 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import { ApiError } from "../../api/api-error";
-import { quantityError, resultingStock, stockMode, toAdjustment, withQuantityField } from "./stock-math";
+import {
+  MAX_ADJUSTMENT,
+  quantityError,
+  resultingStock,
+  stockMode,
+  toAdjustment,
+  withQuantityField,
+} from "./stock-math";
 
 describe("ajuste de stock", () => {
   test("calcula el stock resultante", () => {
@@ -38,5 +45,14 @@ describe("cuerpo y errores del ajuste", () => {
   test("lee la operación", () => {
     expect(stockMode("remove")).toBe("remove");
     expect(stockMode("otra")).toBe("add");
+  });
+});
+
+describe("ajuste de stock: código de barras en el campo de cantidad", () => {
+  test("un ajuste mayor que el tope se rechaza en las tres operaciones", () => {
+    for (const mode of ["add", "remove", "set"] as const) {
+      expect(quantityError(mode, 5, 75900011)).toContain("código de barras");
+    }
+    expect(quantityError("add", 5, MAX_ADJUSTMENT)).toBeNull();
   });
 });

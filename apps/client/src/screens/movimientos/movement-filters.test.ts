@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { filtersFromSearch, filtersQuery, hasFilters, matchesFilters, NO_FILTERS } from "./movement-filters";
+import {
+  filtersFromSearch,
+  filtersQuery,
+  hasFilters,
+  matchesFilters,
+  NO_FILTERS,
+  productChoice,
+} from "./movement-filters";
 import { movement } from "./movement-fixtures";
 
 describe("filtros de movimientos", () => {
@@ -33,5 +40,16 @@ describe("filtros en la consulta y en vivo", () => {
     const lateNight = movement({ created_at: "2026-12-12T03:30:00Z" });
     expect(matchesFilters(lateNight, { ...NO_FILTERS, from: "2026-12-11", to: "2026-12-11" })).toBe(true);
     expect(matchesFilters(lateNight, { ...NO_FILTERS, from: "2026-12-12" })).toBe(false);
+  });
+});
+
+describe("campo de producto", () => {
+  test("vacío quita el filtro y una sugerencia elegida lo pone", () => {
+    expect(productChoice("", undefined)).toBe("");
+    expect(productChoice("Harina PAN 1 kg", "p7")).toBe("p7");
+  });
+
+  test("un texto que no es una sugerencia no filtra", () => {
+    expect(productChoice("harina", undefined)).toBeNull();
   });
 });

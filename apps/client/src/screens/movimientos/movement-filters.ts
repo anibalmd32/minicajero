@@ -45,6 +45,15 @@ export function filtersFromSearch(search: string): MovementFilters {
   };
 }
 
+/**
+ * Producto que se aplica al filtro desde el texto del campo: ninguno si está vacío, el de la sugerencia elegida, o
+ * `null` si el texto no es ninguna sugerencia (no se filtra por un texto libre).
+ */
+export function productChoice(text: string, suggestedId: string | undefined): string | null {
+  if (text === "") return "";
+  return suggestedId ?? null;
+}
+
 /** Indica si hay algún filtro activo. */
 export function hasFilters(filters: MovementFilters): boolean {
   return Object.values(filters).some((value) => value !== "");
