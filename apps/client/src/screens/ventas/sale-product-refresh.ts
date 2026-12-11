@@ -22,7 +22,7 @@ async function refreshOne(screen: SaleScreen, id: string, known: KnownProducts):
  * Junta los `product.changed` de un cuadro: cada producto a la vista se lee una sola vez y la búsqueda se repite
  * una sola vez, aunque lleguen cientos de eventos al reconectar.
  */
-export function createProductRefresher(screen: SaleScreen, search: SearchRequests) {
+export function createProductRefresher(screen: SaleScreen, search: SearchRequests, onChange: () => void) {
   const ids = new Set<string>();
   const pending = { research: false, scheduled: false };
   const flush = async () => {
@@ -35,6 +35,7 @@ export function createProductRefresher(screen: SaleScreen, search: SearchRequest
     await Promise.all(batch.map((id) => refreshOne(screen, id, known)));
     screen.saved();
     screen.renderResults();
+    onChange();
   };
   const notify = (change: EntityChangedPayload) => {
     const action = productChangeAction(change, knownProducts(screen));

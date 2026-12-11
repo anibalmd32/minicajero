@@ -1,8 +1,11 @@
 import { confirmAction } from "../../ui/confirm";
-import { emptyCart, removeLine } from "./cart";
+import { removeLine } from "./cart";
 import { applyTypedQuantity, commitQuantity, stepQuantity } from "./cart-quantity";
 import { clearAllMarks, clearProductMarks } from "./line-marks";
 import type { SaleScreen } from "./sale-screen";
+import { discardExpired, newSale } from "./sale-store";
+
+const newId = () => crypto.randomUUID();
 
 function lineOf(target: EventTarget | null): { item: HTMLElement; id: string } | null {
   const item = target instanceof Element ? target.closest<HTMLElement>("li[data-id]") : null;
@@ -40,7 +43,7 @@ async function clearSale(screen: SaleScreen): Promise<void> {
     danger: true,
   });
   if (!ok) return;
-  screen.state.sale = { cart: emptyCart(), pending: null };
+  screen.state.sale = newSale(newId);
   clearAllMarks(screen.state.marks);
   screen.cartChanged();
   focusSearch(screen);
@@ -72,10 +75,15 @@ function bindQuantityInputs(screen: SaleScreen): void {
 
 /** Conecta las líneas (cantidad, una más o menos, quitar), la forma de pago y «Vaciar». */
 export function bindCartActions(screen: SaleScreen): void {
-  const { lines, clearButton, paymentInputs } = screen.elements;
+  const { lines, clearButton, paymentInputs, discardButton } = screen.elements;
   lines.addEventListener("click", (event) => onLineClick(screen, event));
   bindQuantityInputs(screen);
   clearButton.addEventListener("click", () => void clearSale(screen));
+  discardButton.addEventListener("click", () => {
+    screen.state.sale = discardExpired(screen.state.sale, Date.now());
+    screen.saved();
+    screen.elements.searchInput.focus({ preventScroll: true });
+  });
   for (const input of paymentInputs) {
     input.addEventListener("change", () => {
       if (!input.checked) return;

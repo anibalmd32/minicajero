@@ -59,8 +59,13 @@ function bindDates(elements: InvoiceElements, search: Debounced): void {
 
 function bindInputs(elements: InvoiceElements, search: Debounced): void {
   elements.searchInput.addEventListener("input", search);
+  elements.fromInput.addEventListener("input", search);
+  elements.toInput.addEventListener("input", search);
   elements.form.addEventListener("change", (event) => {
-    if (event.target !== elements.searchInput) search.flush();
+    const target = event.target;
+    if (target !== elements.searchInput && target !== elements.fromInput && target !== elements.toInput) {
+      search.flush();
+    }
   });
   elements.form.addEventListener("submit", (event) => {
     event.preventDefault();

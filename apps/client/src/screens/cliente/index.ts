@@ -47,9 +47,11 @@ function bindActions(): void {
     if (invoice) payment.open({ kind: "invoice", id: invoice.id, number: invoice.number });
   });
   elements.entryRows.addEventListener("click", async (event) => {
-    const button =
-      event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-accion="revertir"]') : null;
-    if (button?.dataset.id && (await revertPayment(button.dataset.id, button))) await loader.now();
+    const target = event.target instanceof Element ? event.target : null;
+    if (target?.closest("a")) return;
+    const row = target?.closest<HTMLElement>("tr[data-revertir]");
+    const button = row?.querySelector<HTMLButtonElement>('[data-accion="revertir"]');
+    if (row?.dataset.revertir && button && (await revertPayment(row.dataset.revertir, button))) await loader.now();
   });
   elements.page.querySelector("[data-estado-reintentar]")?.addEventListener("click", () => {
     showPageView(elements.page, "loading");

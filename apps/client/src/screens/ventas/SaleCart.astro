@@ -29,7 +29,13 @@ import CustomerPicker from "./CustomerPicker.astro";
     <span>No hay tasa de cambio: no se puede vender. <a class="link font-semibold" href="/configuracion#tasa">Fija una tasa manual</a>.</span>
   </div>
   <div class="alert alert-soft alert-warning m-3 hidden whitespace-normal text-amber-text" role="status" id="venta-pendiente">
-    <span>No sabemos si el último cobro se registró. Pulsa «Cobrar» para comprobarlo: no se cobra dos veces.</span>
+    <div class="min-w-0">
+      <p data-pendiente-texto>No sabemos si el último cobro se registró. Pulsa «Comprobar el cobro»: no se cobra dos veces.</p>
+      <div class="mt-2 flex flex-wrap gap-2" data-pendiente-acciones hidden>
+        <button type="button" class="btn btn-sm btn-outline" id="venta-descartar">Descartar y seguir</button>
+        <a href="/facturas" class="btn btn-sm btn-ghost">Ver Facturas</a>
+      </div>
+    </div>
   </div>
   <div class="min-h-0 lg:flex-1 lg:overflow-y-auto">
     <div class="px-4 py-8 text-center" id="venta-vacia">
@@ -51,7 +57,7 @@ import CustomerPicker from "./CustomerPicker.astro";
     <p class="text-right text-[0.8125rem] text-ink-soft tabular-nums" id="venta-tasa"></p>
     <div class="alert alert-soft alert-error hidden whitespace-normal py-2 text-sm" role="alert" id="venta-alerta"></div>
     <button type="button" class="btn btn-accent btn-lg w-full" id="venta-cobrar" aria-describedby="venta-motivo">
-      Cobrar <kbd class="kbd kbd-sm hidden pointer-fine:inline-flex">F4</kbd>
+      <span data-cobrar-texto>Cobrar</span> <kbd class="kbd kbd-sm hidden pointer-fine:inline-flex">F4</kbd>
     </button>
     <p class="min-h-5 text-center text-sm text-ink-soft" id="venta-motivo" aria-live="polite"></p>
   </div>

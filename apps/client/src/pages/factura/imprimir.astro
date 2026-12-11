@@ -24,17 +24,19 @@ import PrintLayout from "../../layouts/PrintLayout.astro";
         <p class="sheet-strong" data-hoja="condicion"></p>
       </div>
     </section>
-    <table class="sheet-items">
-      <thead>
-        <tr>
-          <th scope="col" class="col-qty">Cant.</th>
-          <th scope="col" class="col-desc">Descripción</th>
-          <th scope="col" class="col-unit">P. unitario</th>
-          <th scope="col" class="col-amount">Importe</th>
-        </tr>
-      </thead>
-      <tbody data-hoja="lineas"></tbody>
-    </table>
+    <div class="sheet-scroll">
+      <table class="sheet-items">
+        <thead>
+          <tr>
+            <th scope="col" class="col-qty">Cant.</th>
+            <th scope="col" class="col-desc">Descripción</th>
+            <th scope="col" class="col-unit">P. unitario</th>
+            <th scope="col" class="col-amount">Importe</th>
+          </tr>
+        </thead>
+        <tbody data-hoja="lineas"></tbody>
+      </table>
+    </div>
     <section class="sheet-summary">
       <div class="sheet-rate">
         <p><span class="sheet-muted">Tasa usada:</span> <span data-hoja="tasa"></span></p>

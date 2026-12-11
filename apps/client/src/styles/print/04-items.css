@@ -1,3 +1,7 @@
+.sheet-scroll {
+  overflow-x: auto;
+}
+
 .sheet-items {
   width: 100%;
   margin-bottom: 1rem;

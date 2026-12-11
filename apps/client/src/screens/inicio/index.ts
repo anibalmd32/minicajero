@@ -2,6 +2,7 @@ import { errorMessage } from "../../api/api-error";
 import { type Dashboard, getDashboard } from "../../api/dashboard";
 import { listStockMovements } from "../../api/stock-movements";
 import { onEvent, onResync } from "../../realtime/bus";
+import { scheduleAtBusinessMidnight } from "../../ui/business-day";
 import { createCoalescedLoad } from "../../ui/coalesced-load";
 import { currentSession } from "../../ui/current-session";
 import { MONEY_CHANGE_EVENT } from "../../ui/money-preferences";
@@ -51,4 +52,5 @@ elements.retry.addEventListener("click", () => void loader.now());
 void currentSession().then((session) => {
   if (session) elements.business.textContent = session.business.name;
 });
+scheduleAtBusinessMidnight(() => void loader.now());
 void loader.now();

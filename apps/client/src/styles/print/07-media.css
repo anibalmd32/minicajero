@@ -31,6 +31,10 @@
     border-radius: 0;
   }
 
+  .sheet-scroll {
+    overflow: visible;
+  }
+
   .sheet-watermark {
     position: fixed;
     color: rgb(0 0 0 / 0.1);

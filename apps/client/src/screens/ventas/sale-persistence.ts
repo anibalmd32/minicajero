@@ -1,11 +1,20 @@
-import { parseStoredSale, type StoredSale, saleStorageKey, serializeSale } from "./sale-store";
+import {
+  isStaleWrite,
+  parseStoredSale,
+  type StoredSale,
+  saleStorageKey,
+  serializeSale,
+  storedSaleId,
+} from "./sale-store";
 
 /** Carrito guardado del negocio en `localStorage`. */
 export type SalePersistence = {
   read: () => StoredSale;
-  write: (sale: StoredSale) => void;
+  write: (sale: StoredSale) => StoredSale;
   onExternalChange: (listener: (sale: StoredSale) => void) => void;
 };
+
+const newId = () => crypto.randomUUID();
 
 function readKey(key: string): string | null {
   try {
@@ -15,10 +24,9 @@ function readKey(key: string): string | null {
   }
 }
 
-function writeKey(key: string, value: string | null): void {
+function writeKey(key: string, value: string): void {
   try {
-    if (value === null) localStorage.removeItem(key);
-    else localStorage.setItem(key, value);
+    localStorage.setItem(key, value);
   } catch {
     return;
   }
@@ -31,11 +39,16 @@ function writeKey(key: string, value: string | null): void {
 export function createSalePersistence(businessId: string): SalePersistence {
   const key = saleStorageKey(businessId);
   return {
-    read: () => parseStoredSale(readKey(key)),
-    write: (sale) => writeKey(key, serializeSale(sale)),
+    read: () => parseStoredSale(readKey(key), newId),
+    write: (sale) => {
+      const raw = readKey(key);
+      if (isStaleWrite(sale, storedSaleId(raw))) return parseStoredSale(raw, newId);
+      writeKey(key, serializeSale(sale));
+      return sale;
+    },
     onExternalChange: (listener) => {
       window.addEventListener("storage", (event) => {
-        if (event.key === key) listener(parseStoredSale(event.newValue));
+        if (event.key === key) listener(parseStoredSale(event.newValue, newId));
       });
     },
   };

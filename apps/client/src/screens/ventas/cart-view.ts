@@ -7,6 +7,12 @@ import { computeTotals } from "./cart";
 import { createCartLine, updateCartLine } from "./cart-line-row";
 import { blockingReason } from "./sale-blocking";
 import type { SaleScreen } from "./sale-screen";
+import { pendingState } from "./sale-store";
+
+const PENDING_CHECK_TEXT =
+  "No sabemos si el último cobro se registró. Pulsa «Comprobar el cobro»: no se cobra dos veces.";
+const PENDING_EXPIRED_TEXT =
+  "Ese cobro ya no se puede comprobar: pasó el margen del servidor. Revisa Facturas antes de seguir.";
 
 const percentFormat = new Intl.NumberFormat("es-VE", { maximumFractionDigits: 2 });
 
@@ -72,13 +78,32 @@ function renderTotals(screen: SaleScreen): void {
 
 function renderChargeState(screen: SaleScreen): void {
   const { elements, state } = screen;
-  const reason = currentBlockingReason(screen);
+  const pending = pendingState(state.sale, Date.now());
+  const frozen = pending !== "none";
+  const reason = frozen ? null : currentBlockingReason(screen);
+  const label = pending === "check" ? "Comprobar el cobro" : "Cobrar";
+
   elements.reason.textContent = reason ?? "";
-  elements.chargeButton.disabled = reason !== null;
-  elements.summaryCharge.disabled = reason !== null;
+  elements.chargeButton.disabled = !frozen && reason !== null;
+  elements.summaryCharge.disabled = !frozen && reason !== null;
+  elements.chargeLabel.textContent = label;
+  elements.summaryChargeLabel.textContent = label;
   elements.noRate.classList.toggle("hidden", currentRate() !== null);
-  elements.pendingNotice.classList.toggle("hidden", state.sale.pending === null);
-  elements.clearButton.disabled = state.sale.cart.lines.length === 0 && state.sale.cart.customer === null;
+
+  elements.pendingNotice.classList.toggle("hidden", pending === "none");
+  elements.pendingText.textContent = pending === "expired" ? PENDING_EXPIRED_TEXT : PENDING_CHECK_TEXT;
+  elements.pendingActions.classList.toggle("hidden", pending !== "expired");
+
+  elements.searchInput.disabled = frozen;
+  elements.clearButton.disabled = frozen || (state.sale.cart.lines.length === 0 && state.sale.cart.customer === null);
+  for (const input of elements.paymentInputs) input.disabled = frozen;
+  elements.customerInput.disabled = frozen;
+  elements.customerChange.disabled = frozen;
+  if (frozen) {
+    for (const control of elements.lines.querySelectorAll<HTMLButtonElement | HTMLInputElement>("button, input")) {
+      control.disabled = true;
+    }
+  }
 }
 
 /** Pinta el carrito: líneas (en su sitio, sin perder el foco), totales y si se puede cobrar. */
