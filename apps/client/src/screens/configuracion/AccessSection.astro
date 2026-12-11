@@ -1,0 +1,29 @@
+---
+import Field from "../../components/Field.astro";
+import Icon from "../../components/Icon.astro";
+import SectionPanel from "./SectionPanel.astro";
+---
+
+<SectionPanel id="acceso" title="Acceso">
+  <p class="text-ink-soft" data-cuenta></p>
+  <form id="clave-formulario" method="post" class="mt-3 hidden max-w-md gap-1" autocomplete="off" data-solo-dueno>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <h3 class="font-bold">Cambiar contraseña</h3>
+    <p class="text-sm text-ink-soft">Al cambiarla, los demás dispositivos salen y tendrán que entrar o vincularse otra vez.</p>
+    <Field label="Contraseña actual" name="current" id="clave-actual" type="password" autocomplete="current-password" required />
+    <Field label="Contraseña nueva" name="new" id="clave-nueva" type="password" autocomplete="new-password" required />
+    <Field label="Repite la contraseña nueva" name="confirm" id="clave-repetida" type="password" autocomplete="new-password" required />
+    <div class="mt-2">
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar contraseña
+      </button>
+    </div>
+  </form>
+  <div class="mt-4 border-t border-base-300 pt-4">
+    <button type="button" class="btn btn-outline" data-salir>
+      <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+      <Icon name="salir" class="size-4" />Cerrar sesión en este dispositivo
+    </button>
+  </div>
+</SectionPanel>

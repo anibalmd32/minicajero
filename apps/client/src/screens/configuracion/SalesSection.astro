@@ -1,0 +1,60 @@
+---
+import SectionPanel from "./SectionPanel.astro";
+---
+
+<SectionPanel id="ventas" title="Ventas">
+  <form id="ventas-formulario" method="post" class="grid gap-3" autocomplete="off">
+    <p class="alert alert-soft alert-info hidden whitespace-normal" role="status" data-aviso-cambio></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <div class="grid gap-x-3 sm:grid-cols-2">
+      <fieldset class="fieldset min-w-0">
+        <label class="fieldset-legend pb-1 text-sm font-semibold" for="ventas-iva">IVA</label>
+        <label class="input w-full">
+          <input id="ventas-iva" name="iva_percent" class="text-right" inputmode="decimal" maxlength="6" required aria-describedby="ventas-iva-ayuda ventas-iva-error" />
+          <span class="text-ink-soft">%</span>
+        </label>
+        <p id="ventas-iva-ayuda" class="text-sm text-ink-soft">Se suma al subtotal de cada venta. Usa 0 si no cobras IVA.</p>
+        <p id="ventas-iva-error" class="hidden text-sm font-semibold text-error" data-error-for="iva_percent"></p>
+      </fieldset>
+      <fieldset class="fieldset min-w-0">
+        <label class="fieldset-legend pb-1 text-sm font-semibold" for="ventas-umbral">Stock bajo</label>
+        <label class="input w-full">
+          <input id="ventas-umbral" name="low_stock_threshold" class="text-right" inputmode="numeric" maxlength="9" required aria-describedby="ventas-umbral-ayuda ventas-umbral-error" />
+          <span class="text-ink-soft">unid. o menos</span>
+        </label>
+        <p id="ventas-umbral-ayuda" class="text-sm text-ink-soft">Con esta cantidad o menos, el producto sale en ámbar.</p>
+        <p id="ventas-umbral-error" class="hidden text-sm font-semibold text-error" data-error-for="low_stock_threshold"></p>
+      </fieldset>
+    </div>
+    <fieldset class="fieldset min-w-0">
+      <legend class="fieldset-legend pb-1 text-sm font-semibold">Moneda principal</legend>
+      <div class="grid gap-2 sm:grid-cols-2">
+        <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2 has-checked:border-primary">
+          <input type="radio" class="radio radio-primary radio-sm" name="display_currency" value="USD" />
+          <span><span class="font-semibold">Dólares</span> <span class="amount-secondary">$ 10,00 (Bs …)</span></span>
+        </label>
+        <label class="flex cursor-pointer items-center gap-3 rounded-field border border-base-300 px-3 py-2 has-checked:border-primary">
+          <input type="radio" class="radio radio-primary radio-sm" name="display_currency" value="VES" />
+          <span><span class="font-semibold">Bolívares</span> <span class="amount-secondary">Bs … ($ 10,00)</span></span>
+        </label>
+      </div>
+      <p class="text-sm text-ink-soft">Siempre se ven los dos montos; esto elige cuál va primero, en todos los dispositivos.</p>
+      <p class="hidden text-sm font-semibold text-error" data-error-for="display_currency"></p>
+    </fieldset>
+    <div>
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar ventas
+      </button>
+    </div>
+  </form>
+  <div class="mt-4 border-t border-base-300 pt-4">
+    <label class="flex cursor-pointer items-start gap-3">
+      <input type="checkbox" class="toggle toggle-primary mt-0.5" id="avisos-stock" />
+      <span>
+        <span class="font-semibold">Avisos de stock bajo en este dispositivo</span>
+        <span class="block text-sm text-ink-soft">Un aviso cuando un producto se agota o baja del umbral, en cualquier pantalla.</span>
+      </span>
+    </label>
+  </div>
+</SectionPanel>

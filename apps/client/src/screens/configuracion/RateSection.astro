@@ -1,0 +1,66 @@
+---
+import ListView from "../../components/ListView.astro";
+import SectionPanel from "./SectionPanel.astro";
+---
+
+<SectionPanel id="tasa" title="Tasa de cambio">
+  <div class="flex flex-wrap items-start justify-between gap-3">
+    <div class="min-w-0">
+      <p class="text-2xl font-bold tabular-nums" data-tasa-valor>—</p>
+      <p class="text-sm text-ink-soft" data-tasa-meta>Buscando la tasa…</p>
+      <p class="mt-1 text-sm" data-tasa-estado></p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <button type="button" class="btn btn-outline btn-primary" id="tasa-actualizar">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Actualizar ahora
+      </button>
+      <button type="button" class="btn btn-outline hidden" id="tasa-automatica">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Volver a automática
+      </button>
+    </div>
+  </div>
+  <form id="tasa-formulario" method="post" class="mt-4 grid gap-1" autocomplete="off">
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <label class="fieldset-legend pb-1 text-sm font-semibold" for="tasa-manual">Fijar tasa manual</label>
+    <div class="flex flex-wrap gap-2">
+      <label class="input w-full min-w-0 sm:max-w-xs">
+        <span class="text-ink-soft">Bs</span>
+        <input id="tasa-manual" name="rate" class="text-right" inputmode="decimal" maxlength="16" placeholder="1.050,25" required aria-describedby="tasa-manual-ayuda tasa-manual-error" />
+        <span class="text-ink-soft">por $</span>
+      </label>
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Fijar tasa
+      </button>
+    </div>
+    <p id="tasa-manual-ayuda" class="text-sm text-ink-soft">Con coma decimal, hasta 4 decimales. Se usa en ventas y abonos hasta que vuelvas a la automática.</p>
+    <p id="tasa-manual-error" class="hidden text-sm font-semibold text-error" data-error-for="rate"></p>
+  </form>
+  <h3 class="mt-6 mb-2 font-bold">Historial</h3>
+  <ListView id="lista-tasas" label="Historial de tasas" emptyTitle="Sin tasas todavía" emptyText="Cada tasa oficial o manual queda anotada aquí.">
+    <div class="overflow-x-auto">
+      <table class="table table-sm">
+        <thead>
+          <tr class="text-ink-soft">
+            <th>Registrada</th>
+            <th class="text-right">Tasa</th>
+            <th>Origen</th>
+            <th class="hidden md:table-cell">Fecha oficial</th>
+          </tr>
+        </thead>
+        <tbody data-filas></tbody>
+      </table>
+    </div>
+  </ListView>
+</SectionPanel>
+
+<template id="fila-tasa">
+  <tr>
+    <td class="whitespace-nowrap tabular-nums" data-registrada></td>
+    <td class="text-right font-semibold whitespace-nowrap tabular-nums" data-tasa></td>
+    <td><span class="badge badge-sm" data-origen></span></td>
+    <td class="hidden whitespace-nowrap tabular-nums md:table-cell" data-oficial></td>
+  </tr>
+</template>
