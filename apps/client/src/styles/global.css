@@ -116,3 +116,18 @@
 .btn-accent:focus-visible {
   outline-color: var(--color-neutral);
 }
+
+.row-flash {
+  transition: background-color 1.2s ease-out;
+}
+
+.row-flash.is-flashing {
+  background-color: #fff6c7;
+  transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row-flash {
+    transition: none;
+  }
+}
