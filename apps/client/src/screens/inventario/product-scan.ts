@@ -1,12 +1,12 @@
 import { ApiError } from "../../api/api-error";
 import { getProductByCode, type ProductBody } from "../../api/products";
 import { formatInteger } from "../../ui/number-input";
+import { productLabel } from "../../ui/product-label";
 import { showToast } from "../../ui/toast";
 import type { InventoryElements } from "./elements";
 import type { FiltersBar } from "./product-filters-bar";
 import type { ProductForm } from "./product-form";
 import type { ProductList } from "./product-list";
-import { productLabel } from "./product-row";
 
 /** Lo que necesita el escáner de la pantalla. */
 export type ScanTargets = {

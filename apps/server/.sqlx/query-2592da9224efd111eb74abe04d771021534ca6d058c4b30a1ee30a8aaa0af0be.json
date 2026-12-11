@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "WITH inserted AS (\n             INSERT INTO stock_movements (business_id, product_id, delta, stock_after, reason, note, invoice_id, device_id)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, created_at, device_id)\n           SELECT i.id, i.created_at, d.name AS \"device_name?\"\n           FROM inserted i LEFT JOIN devices d ON d.business_id = $1 AND d.id = i.device_id",
+  "query": "WITH inserted AS (\n             INSERT INTO stock_movements (business_id, product_id, delta, stock_after, reason, note, invoice_id, device_id)\n             VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, created_at, device_id)\n           SELECT i.id, i.created_at, d.name AS \"device_name?\",\n                  (SELECT v.number FROM invoices v WHERE v.business_id = $1 AND v.id = $7) AS \"invoice_number?\"\n           FROM inserted i LEFT JOIN devices d ON d.business_id = $1 AND d.id = i.device_id",
   "describe": {
     "columns": [
       {
@@ -35,6 +35,12 @@
             "name": "name"
           }
         }
+      },
+      {
+        "ordinal": 3,
+        "name": "invoice_number?",
+        "type_info": "Int8",
+        "origin": "Expression"
       }
     ],
     "parameters": {
@@ -52,8 +58,9 @@
     "nullable": [
       false,
       false,
-      true
+      true,
+      null
     ]
   },
-  "hash": "ad06f7f0d28fafcbee6cd6693ef89a468abb2481ffb7400ead84b1a0f73e2f19"
+  "hash": "2592da9224efd111eb74abe04d771021534ca6d058c4b30a1ee30a8aaa0af0be"
 }

@@ -6,4 +6,4 @@ import type { StockReason } from "./StockReason";
 /**
  * Evento `stock.moved`: el movimiento y el stock resultante del producto.
  */
-export type StockMovedPayload = { movement_id: string, product_id: ProductId, product_name: string, delta: number, stock_after: number, reason: StockReason, note: string | null, invoice_id: string | null, device_id: DeviceId | null, device_name: string | null, low_stock: boolean, };
+export type StockMovedPayload = { movement_id: string, product_id: ProductId, product_name: string, delta: number, stock_after: number, reason: StockReason, note: string | null, invoice_id: string | null, invoice_number: number | null, device_id: DeviceId | null, device_name: string | null, low_stock: boolean, };

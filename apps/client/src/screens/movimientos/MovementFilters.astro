@@ -1,0 +1,37 @@
+---
+import { reasonLabel, STOCK_REASONS } from "../../ui/stock-reasons";
+---
+
+<search>
+  <form id="movimientos-filtros" class="grid grid-cols-2 gap-x-3 gap-y-2 border-b border-base-300 p-3 sm:p-4 lg:grid-cols-[minmax(0,2fr)_repeat(4,minmax(0,1fr))_auto]" autocomplete="off">
+    <label class="col-span-2 grid gap-1 text-sm font-semibold lg:col-span-1">
+      Producto
+      <input class="input w-full" id="filtro-producto" name="producto" list="filtro-producto-opciones" maxlength="100" placeholder="Todos los productos" />
+      <datalist id="filtro-producto-opciones"></datalist>
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">
+      Motivo
+      <select class="select w-full min-w-0" id="filtro-motivo" name="motivo">
+        <option value="">Todos</option>
+        {STOCK_REASONS.map((reason) => <option value={reason}>{reasonLabel(reason)}</option>)}
+      </select>
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">
+      Dispositivo
+      <select class="select w-full min-w-0" id="filtro-dispositivo" name="dispositivo">
+        <option value="">Todos</option>
+      </select>
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">
+      Desde
+      <input class="input w-full min-w-0 px-2" type="date" id="filtro-desde" name="desde" />
+    </label>
+    <label class="grid gap-1 text-sm font-semibold">
+      Hasta
+      <input class="input w-full min-w-0 px-2" type="date" id="filtro-hasta" name="hasta" />
+    </label>
+    <div class="col-span-2 flex items-end lg:col-span-1">
+      <button type="button" class="btn btn-outline w-full lg:w-auto" id="filtros-quitar">Quitar filtros</button>
+    </div>
+  </form>
+</search>

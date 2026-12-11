@@ -4,9 +4,9 @@ import { cloneTemplate, setText } from "../../ui/dom";
 import { createList } from "../../ui/list";
 import { openModal } from "../../ui/modal";
 import { unitsLabel } from "../../ui/number-input";
+import { productLabel } from "../../ui/product-label";
 import { describeReason, signedQuantity } from "../../ui/stock-reasons";
 import type { InventoryElements } from "./elements";
-import { productLabel } from "./product-row";
 
 const PAGE_SIZE = 20;
 

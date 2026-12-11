@@ -17,6 +17,7 @@ pub struct MovementRow {
     pub reason: String,
     pub note: Option<String>,
     pub invoice_id: Option<Uuid>,
+    pub invoice_number: Option<i64>,
     pub device_id: Option<DeviceId>,
     pub device_name: Option<String>,
     pub created_at: OffsetDateTime,
@@ -73,8 +74,8 @@ pub async fn list(
         MovementRow,
         r#"SELECT m.id AS "id!", m.product_id AS "product_id!: ProductId", m.product_name AS "product_name!",
                   m.delta AS "delta!", m.stock_after AS "stock_after!", m.reason AS "reason!", m.note, m.invoice_id,
-                  m.device_id AS "device_id: DeviceId", m.device_name, m.created_at AS "created_at!"
-           FROM stock_movement_details m
+                  v.number AS "invoice_number?", m.device_id AS "device_id: DeviceId", m.device_name, m.created_at AS "created_at!"
+           FROM stock_movement_details m LEFT JOIN invoices v ON v.business_id = m.business_id AND v.id = m.invoice_id
            WHERE m.business_id = $1 AND ($2::UUID IS NULL OR m.product_id = $2) AND ($3::TEXT IS NULL OR m.reason = $3)
              AND ($4::UUID IS NULL OR m.device_id = $4) AND ($5::TIMESTAMPTZ IS NULL OR m.created_at >= $5)
              AND ($6::TIMESTAMPTZ IS NULL OR m.created_at < $6) AND ($7::UUID IS NULL OR (m.created_at, m.id) <

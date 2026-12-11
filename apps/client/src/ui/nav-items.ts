@@ -2,7 +2,15 @@
 export type NavItem = { href: string; label: string; icon: NavIcon };
 
 /** Iconos disponibles para la navegación. */
-export type NavIcon = "inicio" | "ventas" | "inventario" | "clientes" | "facturas" | "configuracion" | "mas";
+export type NavIcon =
+  | "inicio"
+  | "ventas"
+  | "inventario"
+  | "clientes"
+  | "facturas"
+  | "movimientos"
+  | "configuracion"
+  | "mas";
 
 /** Secciones fijas en el `dock` del móvil y en la barra de escritorio. */
 export const MAIN_NAV: readonly NavItem[] = [
@@ -15,6 +23,7 @@ export const MAIN_NAV: readonly NavItem[] = [
 /** Secciones del menú «Más». En escritorio van también en la barra. */
 export const MORE_NAV: readonly NavItem[] = [
   { href: "/facturas", label: "Facturas", icon: "facturas" },
+  { href: "/movimientos", label: "Movimientos", icon: "movimientos" },
   { href: "/configuracion", label: "Configuración", icon: "configuracion" },
 ];
 

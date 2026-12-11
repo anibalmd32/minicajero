@@ -3,11 +3,6 @@ import { cloneTemplate, setText } from "../../ui/dom";
 import { renderMoney } from "../../ui/money-render";
 import { formatInteger } from "../../ui/number-input";
 
-/** Nombre con código: `Arroz 1 kg (ARZ-1)`. */
-export function productLabel(product: Pick<ProductBody, "code" | "name">): string {
-  return product.code ? `${product.name} (${product.code})` : product.name;
-}
-
 const BADGES = {
   out: { className: "badge badge-error font-bold", status: "Sin stock" },
   low: { className: "badge badge-soft badge-warning font-bold text-amber-text", status: "Stock bajo" },
@@ -64,10 +59,4 @@ export function productRow(template: HTMLTemplateElement, product: ProductBody):
 /** Tarjeta del móvil y la tableta. */
 export function productCard(template: HTMLTemplateElement, product: ProductBody): HTMLLIElement {
   return fill(cloneTemplate(template, HTMLLIElement), product);
-}
-
-/** Resalte breve de una fila que cambió. Sin animación si el sistema pide menos movimiento (lo resuelve el CSS). */
-export function flash(element: Element): void {
-  element.classList.add("is-flashing");
-  window.setTimeout(() => element.classList.remove("is-flashing"), 900);
 }

@@ -34,6 +34,7 @@ fn to_body(row: MovementRow) -> StockMovementBody {
         stock_after: row.stock_after,
         note: row.note,
         invoice_id: row.invoice_id,
+        invoice_number: row.invoice_number,
         device_id: row.device_id,
         device_name: row.device_name,
         created_at: row.created_at,

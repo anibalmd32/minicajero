@@ -1,0 +1,29 @@
+---
+import AppLayout from "../layouts/AppLayout.astro";
+import DaySummary from "../screens/movimientos/DaySummary.astro";
+import MovementFilters from "../screens/movimientos/MovementFilters.astro";
+import MovementList from "../screens/movimientos/MovementList.astro";
+---
+
+<AppLayout title="Movimientos">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Movimientos</h1>
+    <p class="flex items-center gap-2 text-sm font-semibold" role="status" id="movimientos-vivo">
+      <span class="status bg-base-300" data-punto aria-hidden="true"></span>
+      <span data-texto>Conectando</span>
+    </p>
+  </div>
+  <div class="grid gap-4 sm:gap-6">
+    <DaySummary />
+    <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-label="Entradas y salidas de stock">
+      <MovementFilters />
+      <div class="p-2 sm:p-4">
+        <MovementList />
+      </div>
+    </section>
+  </div>
+</AppLayout>
+
+<script>
+  import "../screens/movimientos/index.ts";
+</script>

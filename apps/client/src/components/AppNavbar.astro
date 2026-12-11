@@ -14,7 +14,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
       <img src="/minicajero.svg" alt="" width="28" height="28" />
       <span class="hidden min-[400px]:inline lg:hidden xl:inline">MiniCajero</span>
     </a>
-    <nav class="ml-4 hidden flex-1 lg:block" aria-label="Principal">
+    <nav class="ml-2 hidden min-w-0 flex-1 lg:block xl:ml-4" aria-label="Principal">
       <ul class="flex gap-1">
         {
           links.map((link) => {
@@ -25,7 +25,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   class:list={[
-                    "block border-b-[3px] px-2 py-2 font-semibold",
+                    "block border-b-[3px] px-1.5 py-2 font-semibold whitespace-nowrap xl:px-2",
                     active ? "border-accent text-neutral-content" : "border-transparent text-neutral-content/75 hover:text-neutral-content",
                   ]}
                 >
@@ -47,7 +47,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
         title="Vincular dispositivo"
         data-abre-vinculo
       >
-        <Icon name="telefono" class="size-4" /><span class="hidden xl:inline">Vincular</span>
+        <Icon name="telefono" class="size-4" /><span class="hidden 2xl:inline">Vincular</span>
       </button>
       <button
         type="button"
@@ -57,7 +57,7 @@ const links = [...MAIN_NAV, ...MORE_NAV];
         data-salir
       >
         <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
-        <Icon name="salir" class="size-4" /><span class="hidden xl:inline">Salir</span>
+        <Icon name="salir" class="size-4" /><span class="hidden 2xl:inline">Salir</span>
       </button>
     </div>
   </div>
