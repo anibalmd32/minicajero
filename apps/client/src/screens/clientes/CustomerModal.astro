@@ -1,0 +1,46 @@
+---
+import Field from "../../components/Field.astro";
+import Modal from "../../components/Modal.astro";
+---
+
+<Modal id="cliente-modal" title="Nuevo cliente">
+  <form id="cliente-formulario" method="post" class="mt-4 grid gap-1" autocomplete="off">
+    <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" role="status" data-aviso-cambio></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <div class="grid gap-x-3 sm:grid-cols-2">
+      <Field label="Nombre" name="first_name" id="cliente-nombre" maxlength="60" placeholder="Ej.: María" required />
+      <Field label="Apellidos" name="last_name" id="cliente-apellidos" maxlength="60" placeholder="Ej.: Pérez González" required />
+    </div>
+    <fieldset class="fieldset min-w-0">
+      <label class="fieldset-legend pb-1 text-sm font-semibold" for="cliente-documento">Documento</label>
+      <div class="join w-full">
+        <select id="cliente-tipo" name="doc_type" class="select join-item w-20 shrink-0" aria-label="Tipo de documento">
+          <option value="V">V</option>
+          <option value="E">E</option>
+          <option value="J">J</option>
+        </select>
+        <input
+          id="cliente-documento"
+          name="doc_number"
+          class="input join-item w-full min-w-0"
+          maxlength="30"
+          inputmode="numeric"
+          placeholder="12345678"
+          aria-describedby="cliente-documento-ayuda cliente-documento-error"
+          required
+        />
+      </div>
+      <p id="cliente-documento-ayuda" class="text-sm text-ink-soft">V: venezolano. E: extranjero. J: RIF de empresa, con su último dígito (12345678-9).</p>
+      <p id="cliente-documento-error" class="hidden text-sm font-semibold text-error" data-error-for="doc_number"></p>
+      <p class="hidden text-sm font-semibold text-error" data-error-for="doc_type"></p>
+    </fieldset>
+    <Field label="Teléfono (opcional)" name="phone" id="cliente-telefono" type="tel" maxlength="25" inputmode="tel" placeholder="0412-1234567" />
+    <div class="modal-action">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-primary" data-guardar>
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar cliente
+      </button>
+    </div>
+  </form>
+</Modal>

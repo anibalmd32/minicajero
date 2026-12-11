@@ -20,8 +20,8 @@ const { id, emptyTitle, emptyText, label } = Astro.props;
   </div>
   <div data-list-state="empty" class="hidden px-4 py-10 text-center">
     <Icon name="vacio" class="mx-auto size-10 text-ink-soft" />
-    <p class="mt-3 font-semibold">{emptyTitle}</p>
-    <p class="mx-auto mt-1 max-w-sm text-ink-soft">{emptyText}</p>
+    <p class="mt-3 font-semibold" data-empty-title>{emptyTitle}</p>
+    <p class="mx-auto mt-1 max-w-sm text-ink-soft" data-empty-text>{emptyText}</p>
     <div class="mt-4 empty:hidden"><slot name="empty-action" /></div>
   </div>
   <div data-list-state="error" class="hidden" role="alert">

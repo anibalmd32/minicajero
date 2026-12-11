@@ -1,0 +1,36 @@
+---
+import Icon from "../components/Icon.astro";
+import AppLayout from "../layouts/AppLayout.astro";
+import CustomerList from "../screens/clientes/CustomerList.astro";
+import CustomerModal from "../screens/clientes/CustomerModal.astro";
+---
+
+<AppLayout title="Clientes">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Clientes</h1>
+    <button type="button" class="btn btn-primary" id="cliente-nuevo">
+      <Icon name="agregar" class="size-4" />Nuevo cliente
+    </button>
+  </div>
+  <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-label="Listado de clientes">
+    <search><form id="clientes-filtros" class="flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-base-300 p-3 sm:p-4" autocomplete="off">
+      <label class="input w-full min-w-0 sm:max-w-sm">
+        <Icon name="buscar" class="size-4 text-ink-soft" />
+        <span class="sr-only">Buscar clientes</span>
+        <input type="search" id="clientes-busqueda" name="q" maxlength="100" placeholder="Nombre, documento o teléfono" />
+      </label>
+      <label class="flex cursor-pointer items-center gap-2 font-semibold">
+        <input type="checkbox" class="toggle toggle-primary" id="clientes-deudores" name="deudores" />
+        Solo deudores
+      </label>
+    </form></search>
+    <div class="p-2 sm:p-4">
+      <CustomerList />
+    </div>
+  </section>
+  <CustomerModal />
+</AppLayout>
+
+<script>
+  import "../screens/clientes/index.ts";
+</script>
