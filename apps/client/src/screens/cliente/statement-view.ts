@@ -1,5 +1,4 @@
 import type { CustomerStatement } from "../../api/payments";
-import { platform } from "../../platform/runtime";
 import { formatDate } from "../../ui/date-format";
 import { customerPrintUrl } from "../../ui/links";
 import { setMoney } from "../../ui/money-slot";
@@ -21,7 +20,6 @@ function renderHeader(elements: StatementElements, statement: CustomerStatement)
   document.title = `${name} · Estado de cuenta · MiniCajero`;
   elements.invoicesLink.href = `/facturas?cliente=${encodeURIComponent(customer.id)}`;
   elements.printLink.href = customerPrintUrl(customer.id);
-  elements.printLink.classList.toggle("hidden", platform() === "android");
   elements.payButton.classList.toggle("hidden", summary.balance_usd_cents <= 0);
 }
 

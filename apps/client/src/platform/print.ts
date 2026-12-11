@@ -1,11 +1,8 @@
+import { invoke } from "@tauri-apps/api/core";
 import { platform } from "./runtime";
 
-/** Indica si esta plataforma puede imprimir. En Android llega con T-063: hasta entonces el botón se oculta. */
-export function canPrint(): boolean {
-  return platform() !== "android";
-}
-
-/** Abre el diálogo de impresión del sistema (web y Windows). */
-export function printPage(): void {
-  if (canPrint()) window.print();
+/** Abre el diálogo de impresión del sistema: `window.print()` en web y Windows; en Android, `PrintManager`, que también guarda como PDF. */
+export async function printPage(title: string): Promise<void> {
+  if (platform() === "android") return invoke<void>("print_current_page", { title });
+  window.print();
 }

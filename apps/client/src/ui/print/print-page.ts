@@ -1,6 +1,9 @@
 import { printPage } from "../../platform/print";
+import { platform } from "../../platform/runtime";
+import { showToast } from "../toast";
 import {
   DEFAULT_PRINT_FORMAT,
+  defaultPrintFormat,
   PRINT_FORMATS,
   type PrintFormat,
   pageRule,
@@ -33,7 +36,9 @@ function applyFormat(parts: PrintParts, state: PrintState, next: PrintFormat): v
 function print(parts: PrintParts, state: PrintState): void {
   if (parts.printButton.disabled) return;
   updatePageRule(parts, state);
-  printPage();
+  printPage(document.title).catch(() =>
+    showToast("No se pudo abrir la impresión. Vuelve a la factura o al estado de cuenta y usa «Compartir».", "error"),
+  );
 }
 
 function bindControls(parts: PrintParts, state: PrintState): void {
@@ -61,7 +66,8 @@ export function setupPrintPage(parts: PrintParts): PrintPage {
   const params = new URLSearchParams(window.location.search);
   const rule = new CSSStyleSheet();
   document.adoptedStyleSheets = [...document.adoptedStyleSheets, rule];
-  const format = parsePrintFormat(params.get("formato")) ?? readStoredFormat() ?? DEFAULT_PRINT_FORMAT;
+  const fallback = defaultPrintFormat(platform() === "android");
+  const format = parsePrintFormat(params.get("formato")) ?? readStoredFormat() ?? fallback;
   const state: PrintState = { format, autoPrint: isAutoPrintRequested(params), rule };
   bindControls(parts, state);
   applyFormat(parts, state, state.format);

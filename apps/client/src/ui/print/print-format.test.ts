@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { isPrintFormat, pageRule, parsePrintFormat, ticketPageHeightMm } from "./print-format";
+import { defaultPrintFormat, isPrintFormat, pageRule, parsePrintFormat, ticketPageHeightMm } from "./print-format";
 
 describe("parsePrintFormat", () => {
   test("acepta los valores de la URL y los guardados", () => {
@@ -43,4 +43,9 @@ describe("pageRule", () => {
     expect(pageRule("a4")).toContain("size: A4 portrait");
     expect(pageRule("ticket", 150)).toBe("@page { size: 80mm 150mm; margin: 4mm; }");
   });
+});
+
+test("en Android el formato por defecto es el ticket; en web y Windows, Carta", () => {
+  expect(defaultPrintFormat(true)).toBe("ticket");
+  expect(defaultPrintFormat(false)).toBe("letter");
 });

@@ -8,6 +8,7 @@ export function statementElements(root: ParentNode = document) {
     meta: requiredElement(root, "#cliente-meta", HTMLElement),
     invoicesLink: requiredElement(root, "#cliente-facturas", HTMLAnchorElement),
     printLink: requiredElement(root, "#cliente-imprimir", HTMLAnchorElement),
+    shareButton: requiredElement(root, "#cliente-compartir", HTMLButtonElement),
     payButton: requiredElement(root, "#cliente-abonar", HTMLButtonElement),
     pendingSection: requiredElement(root, "#cliente-pendientes", HTMLElement),
     pendingRows: requiredElement(root, "[data-filas-pendientes]", HTMLElement),

@@ -4,12 +4,14 @@ import { createCoalescedLoad } from "../../ui/coalesced-load";
 import { MONEY_CHANGE_EVENT } from "../../ui/money-preferences";
 import { invalidIdProblem, loadProblem } from "../../ui/page-problem";
 import { showPageProblem, showPageView } from "../../ui/page-state";
+import { bindShareButton } from "../../ui/share/share-button";
 import { readIdParam } from "../../ui/url-id";
 import { revertPayment } from "../cliente/payment-reversal";
 import { bindDetailPayment } from "./detail-payment";
 import { renderInvoice } from "./detail-view";
 import { bindVoid } from "./detail-void";
 import { detailElements } from "./elements";
+import { invoiceShareMessage } from "./invoice-share";
 
 const LIVE_WAIT_MS = 300;
 const SUBJECT = {
@@ -43,6 +45,7 @@ const voiding = bindVoid(elements, () => invoice, loader.now);
 function bindActions(): void {
   elements.payButton.addEventListener("click", payment.open);
   elements.voidButton.addEventListener("click", voiding.open);
+  bindShareButton(elements.shareButton, async () => (invoice ? invoiceShareMessage(invoice) : null));
   elements.payments.addEventListener("click", async (event) => {
     const button =
       event.target instanceof Element ? event.target.closest<HTMLButtonElement>('[data-accion="revertir"]') : null;

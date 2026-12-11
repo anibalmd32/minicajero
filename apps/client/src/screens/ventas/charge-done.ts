@@ -1,5 +1,4 @@
 import type { InvoiceDetailBody } from "../../api/invoices";
-import { platform } from "../../platform/runtime";
 import { invoicePrintUrl } from "../../ui/links";
 import { moneyText } from "../../ui/money";
 import { displayCurrency } from "../../ui/money-preferences";
@@ -25,7 +24,7 @@ export function completeSale(screen: SaleScreen, request: PendingSale, invoice: 
   clearAllMarks(screen.state.marks);
   screen.saved();
   screen.elements.dialog.close();
-  const print = platform() === "android" ? undefined : { label: "Imprimir", href: invoicePrintUrl(invoice.id, true) };
+  const print = { label: "Imprimir", href: invoicePrintUrl(invoice.id, true) };
   showToast(message, "success", print);
   screen.elements.searchInput.focus({ preventScroll: true });
 }

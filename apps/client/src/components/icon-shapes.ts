@@ -44,6 +44,13 @@ export const ICONS = {
   ajustar: [{ d: "M4 20v-6M4 10V4M12 20v-8M12 8V4M20 20v-4M20 12V4M1 14h6M9 8h6M17 16h6" }],
   descargar: [{ d: "M12 3v12M7 10l5 5 5-5M4 19h16" }],
   subir: [{ d: "M12 21V9M7 14l5-5 5 5M4 5h16" }],
+  compartir: [
+    { cx: 18, cy: 5, r: 3 },
+    { cx: 6, cy: 12, r: 3 },
+    { cx: 18, cy: 19, r: 3 },
+    { d: "m8.6 13.5 6.8 4" },
+    { d: "m15.4 6.5-6.8 4" },
+  ],
   aviso: [{ d: "M12 3 2 20h20z" }, { d: "M12 10v4" }, { d: "M12 17h.01" }],
   linterna: [{ d: "M7 3h10v4l-2 3v10a1 1 0 0 1-1 1h-4a1 1 0 0 1-1-1V10L7 7z" }, { d: "M7 7h10" }, { d: "M12 13v2" }],
   escanear: [

@@ -4,11 +4,13 @@ import { createCoalescedLoad } from "../../ui/coalesced-load";
 import { MONEY_CHANGE_EVENT } from "../../ui/money-preferences";
 import { invalidIdProblem, loadProblem } from "../../ui/page-problem";
 import { showPageProblem, showPageView } from "../../ui/page-state";
+import { bindShareButton } from "../../ui/share/share-button";
 import { readIdParam } from "../../ui/url-id";
 import { statementElements } from "./elements";
 import { revertPayment } from "./payment-reversal";
 import { STATEMENT_EVENTS, touchesCustomer } from "./statement-live";
 import { bindStatementPayment } from "./statement-payment";
+import { statementShareMessage } from "./statement-share";
 import { renderStatement } from "./statement-view";
 
 const LIVE_WAIT_MS = 300;
@@ -41,6 +43,7 @@ const payment = bindStatementPayment(elements, () => statement, loader.now);
 
 function bindActions(): void {
   elements.payButton.addEventListener("click", () => payment.open({ kind: "customer" }));
+  bindShareButton(elements.shareButton, async () => (statement ? statementShareMessage(statement) : null));
   elements.pendingRows.addEventListener("click", (event) => {
     const row = event.target instanceof Element ? event.target.closest<HTMLElement>("tr[data-id]") : null;
     const invoice = statement?.pending_invoices.find((item) => item.id === row?.dataset.id);

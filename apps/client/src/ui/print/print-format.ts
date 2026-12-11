@@ -11,6 +11,11 @@ export const PRINT_FORMATS: readonly { value: PrintFormat; label: string; param:
 /** Formato usado si no hay preferencia guardada. */
 export const DEFAULT_PRINT_FORMAT: PrintFormat = "letter";
 
+/** Formato por defecto de cada plataforma: en el teléfono se imprime sobre todo en ticket. */
+export function defaultPrintFormat(onAndroid: boolean): PrintFormat {
+  return onAndroid ? "ticket" : DEFAULT_PRINT_FORMAT;
+}
+
 /** Ancho del papel de ticket en milímetros. */
 export const TICKET_WIDTH_MM = 80;
 

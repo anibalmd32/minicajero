@@ -1,5 +1,4 @@
 import type { InvoiceDetailBody } from "../../api/invoices";
-import { canPrint } from "../../platform/print";
 import { formatDateTime } from "../../ui/date-format";
 import { fillStatusBadge, PAYMENT_TYPE_LABELS } from "../../ui/invoice-labels";
 import { customerStatementUrl, invoicePrintUrl } from "../../ui/links";
@@ -18,7 +17,6 @@ function renderHeader(elements: DetailElements, invoice: InvoiceDetailBody): voi
   if (badge) fillStatusBadge(badge, invoice.status);
   elements.date.textContent = formatDateTime(new Date(invoice.created_at));
   elements.printLink.href = invoicePrintUrl(invoice.id);
-  elements.printLink.classList.toggle("hidden", !canPrint());
   elements.payButton.classList.toggle("hidden", !canPay(invoice));
   elements.voidButton.classList.toggle("hidden", invoice.status === "void");
   elements.voidNotice.classList.toggle("hidden", invoice.status !== "void");

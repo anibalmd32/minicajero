@@ -1,4 +1,5 @@
 mod session_token;
+mod sharing;
 
 use std::process;
 
@@ -7,6 +8,7 @@ fn builder() -> tauri::Builder<tauri::Wry> {
     #[cfg(target_os = "android")]
     let builder = builder
         .plugin(session_token::plugin())
+        .plugin(sharing::plugin())
         .plugin(tauri_plugin_deep_link::init());
     builder
 }
@@ -17,6 +19,8 @@ fn launch() -> tauri::Result<()> {
             session_token::session_token_read,
             session_token::session_token_save,
             session_token::session_token_clear,
+            sharing::print_current_page,
+            sharing::share_text,
         ])
         .run(tauri::generate_context!())
 }

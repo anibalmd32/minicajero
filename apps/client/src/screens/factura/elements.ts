@@ -18,6 +18,7 @@ export function detailElements(root: ParentNode = document) {
     title: requiredElement(root, "#factura-titulo", HTMLElement),
     date: requiredElement(root, "#factura-fecha", HTMLElement),
     printLink: requiredElement(root, "#factura-imprimir", HTMLAnchorElement),
+    shareButton: requiredElement(root, "#factura-compartir", HTMLButtonElement),
     payButton: requiredElement(root, "#factura-abonar", HTMLButtonElement),
     voidButton: requiredElement(root, "#factura-anular", HTMLButtonElement),
     voidNotice: requiredElement(root, "#factura-anulada", HTMLElement),
