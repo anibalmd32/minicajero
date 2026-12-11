@@ -1,0 +1,34 @@
+---
+import Money from "../../components/Money.astro";
+
+const cell = "block min-w-0 bg-base-100 p-3 sm:p-4 hover:bg-primary/5";
+const amount = "items-start! text-[1.375rem] leading-tight font-extrabold sm:text-[1.75rem]";
+const label = "block text-sm text-ink-soft";
+const meta = "block text-[0.8125rem] text-ink-soft";
+---
+
+<section class="overflow-hidden rounded-box border border-base-300" aria-label="Cifras del día">
+  <div class="grid grid-cols-2 gap-px bg-base-300 lg:grid-cols-4">
+    <a class={cell} href="/facturas" id="kpi-hoy">
+      <span class={label}>Ventas de hoy</span>
+      <span class="block" data-kpi="monto"><Money usdCents={0} stacked class={amount} /></span>
+      <span class={meta} data-kpi="detalle"></span>
+    </a>
+    <a class={cell} href="/facturas" id="kpi-mes">
+      <span class={label}>Este mes</span>
+      <span class="block" data-kpi="monto"><Money usdCents={0} stacked class={amount} /></span>
+      <span class={meta} data-kpi="detalle"></span>
+    </a>
+    <a class={cell} href="/clientes?deudores=1" id="kpi-deuda">
+      <span class={label}>Te deben</span>
+      <span class="block" data-kpi="monto"><Money usdCents={0} stacked class={amount} /></span>
+      <span class={meta} data-kpi="detalle"></span>
+    </a>
+    <a class={cell} href="/inventario?filtro=bajo" id="kpi-stock">
+      <span class={label}>Stock bajo</span>
+      <span class="block text-[1.375rem] leading-tight font-extrabold tabular-nums sm:text-[1.75rem]" data-kpi="valor"></span>
+      <span class="block text-sm" data-kpi="texto"></span>
+      <span class={meta} data-kpi="detalle"></span>
+    </a>
+  </div>
+</section>
