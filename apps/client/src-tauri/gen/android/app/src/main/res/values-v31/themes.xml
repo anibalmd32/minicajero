@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.minicajero_desktop" parent="Theme.Material3.Light.NoActionBar">
+        <item name="android:windowBackground">@color/papel</item>
+        <item name="android:windowSplashScreenBackground">@color/papel</item>
+        <item name="android:windowSplashScreenAnimatedIcon">@mipmap/ic_launcher</item>
+        <item name="android:windowSplashScreenIconBackgroundColor">@color/caja</item>
+    </style>
+</resources>

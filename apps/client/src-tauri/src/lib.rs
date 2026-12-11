@@ -2,8 +2,15 @@ mod session_token;
 
 use std::process;
 
+fn builder() -> tauri::Builder<tauri::Wry> {
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "android")]
+    let builder = builder.plugin(session_token::plugin());
+    builder
+}
+
 fn launch() -> tauri::Result<()> {
-    tauri::Builder::default()
+    builder()
         .invoke_handler(tauri::generate_handler![
             session_token::session_token_read,
             session_token::session_token_save,

@@ -2,6 +2,7 @@ import { requireAccess } from "../api/access";
 import { getSession, type SessionBody } from "../api/auth";
 import { getSettings } from "../api/settings";
 import { onEvent, onResync } from "../realtime/bus";
+import type { Connection } from "../realtime/connection-types";
 import { startRealtime } from "../realtime/start";
 import { publishSession } from "./current-session";
 import { bindLinkModal } from "./link-device/link-modal";
@@ -28,8 +29,9 @@ async function pageSession(): Promise<SessionBody | null> {
 
 /** Arranca lo común de toda página con barra: sesión, tiempo real, modales, montos, tasa y «Salir». */
 export async function startAppShell(): Promise<void> {
+  let live: Connection | null = null;
   bindModalTriggers();
-  bindLogoutButtons();
+  bindLogoutButtons({ pause: () => live?.stop(), resume: () => live?.start() });
   keepMoneyUpdated();
   bindLinkModal();
   const session = await pageSession();
@@ -39,7 +41,7 @@ export async function startAppShell(): Promise<void> {
   if (session) {
     mountLiveIndicator();
     mountLowStockNotifier();
-    startRealtime(session);
+    live = startRealtime(session);
   }
   onEvent("settings.changed", (change) => setDisplayCurrency(change.settings.display_currency));
   onResync(() => void loadBusinessSettings());

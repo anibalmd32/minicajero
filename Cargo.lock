@@ -2805,6 +2805,7 @@ name = "minicajero-desktop"
 version = "0.0.1"
 dependencies = [
  "keyring",
+ "serde",
  "tauri",
  "tauri-build",
 ]

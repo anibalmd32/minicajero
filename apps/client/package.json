@@ -17,7 +17,9 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
-    "check-rules": "bun ../../tools/check-rules/src/index.ts apps/client/src --exclude=apps/client/src/api/generated",
+    "android:dev": "bun scripts/android-dev.ts",
+    "android:build": "bun scripts/android-build.ts",
+    "check-rules": "bun ../../tools/check-rules/src/index.ts apps/client/src apps/client/scripts --exclude=apps/client/src/api/generated",
     "verify": "biome check . && astro check && bun test src && bun run check-rules && astro build"
   },
   "dependencies": {
