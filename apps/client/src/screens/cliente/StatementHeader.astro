@@ -1,0 +1,15 @@
+---
+import Icon from "../../components/Icon.astro";
+---
+
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="text-2xl font-bold tracking-tight break-words sm:text-[1.75rem]" id="cliente-nombre">Estado de cuenta</h1>
+    <p class="text-ink-soft tabular-nums" id="cliente-meta"></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a class="btn btn-outline" id="cliente-facturas" href="/facturas">Ver facturas</a>
+    <a class="btn btn-outline" id="cliente-imprimir" href="/cliente/imprimir"><Icon name="imprimir" class="size-4" />Imprimir</a>
+    <button type="button" class="btn btn-success hidden" id="cliente-abonar">Registrar abono</button>
+  </div>
+</div>

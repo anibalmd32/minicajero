@@ -1,0 +1,18 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<section class="rounded-box border border-base-300 bg-base-100 p-4" aria-labelledby="resumen-titulo">
+  <h2 id="resumen-titulo" class="sr-only">Resumen de la deuda</h2>
+  <dl class="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,1fr))]">
+    <div class="col-span-2 min-w-0 sm:col-span-3 lg:col-span-1">
+      <dt class="text-sm text-ink-soft">Saldo pendiente</dt>
+      <dd data-resumen="saldo"><Money usdCents={0} class="text-[1.75rem] leading-tight font-extrabold" /></dd>
+      <dd class="text-sm font-semibold text-success hidden" data-resumen="al-dia">Al día: no tiene deuda pendiente.</dd>
+    </div>
+    <div><dt class="text-sm text-ink-soft">Facturas pendientes</dt><dd class="font-semibold tabular-nums" data-resumen="pendientes"></dd></div>
+    <div><dt class="text-sm text-ink-soft">Total fiado</dt><dd data-resumen="fiado"><Money usdCents={0} class="font-semibold" /></dd></div>
+    <div><dt class="text-sm text-ink-soft">Abonado</dt><dd data-resumen="abonado"><Money usdCents={0} class="font-semibold" /></dd></div>
+    <div><dt class="text-sm text-ink-soft">Compras de contado</dt><dd data-resumen="contado"><Money usdCents={0} class="font-semibold" /></dd></div>
+  </dl>
+</section>

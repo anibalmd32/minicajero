@@ -1,0 +1,57 @@
+@media (max-width: 640px) {
+  .print-main {
+    padding: 0.75rem 0.5rem 2rem;
+  }
+
+  .invoice-sheet {
+    padding: 5mm;
+  }
+}
+
+@media print {
+  html,
+  body {
+    min-height: 0;
+    background-color: #fff;
+  }
+
+  .print-main {
+    padding: 0;
+  }
+
+  .invoice-sheet,
+  .print-format-a4 .invoice-sheet,
+  .print-format-ticket .invoice-sheet {
+    width: auto;
+    max-width: none;
+    padding: 0;
+    overflow: visible;
+    color: #000;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .sheet-watermark {
+    position: fixed;
+    color: rgb(0 0 0 / 0.1);
+  }
+
+  .sheet-header,
+  .sheet-items th,
+  .sheet-total-row > * {
+    border-color: #000;
+  }
+
+  .sheet-items td {
+    border-bottom-color: #bbb;
+  }
+
+  .sheet-void {
+    color: #000;
+  }
+
+  :is(.sheet-label, .sheet-muted, .sheet-meta-list dt, .sheet-item-code, .sheet-item-unit, .sheet-balance-note),
+  .invoice-sheet .amount-secondary {
+    color: #444;
+  }
+}

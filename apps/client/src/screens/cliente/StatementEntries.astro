@@ -1,0 +1,52 @@
+---
+import Icon from "../../components/Icon.astro";
+import Money from "../../components/Money.astro";
+---
+
+<section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="movimientos-titulo">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-300 px-4 py-3">
+    <h2 id="movimientos-titulo" class="text-lg font-bold">Movimientos</h2>
+    <p class="text-sm text-ink-soft tabular-nums" id="movimientos-cuenta"></p>
+  </div>
+  <div class="hidden px-4 py-10 text-center" id="movimientos-vacio">
+    <Icon name="vacio" class="mx-auto size-10 text-ink-soft" />
+    <p class="mt-3 font-semibold">Sin movimientos</p>
+    <p class="mx-auto mt-1 max-w-sm text-ink-soft">Este cliente aún no tiene facturas. Sus compras y abonos aparecerán aquí.</p>
+    <a href="/ventas" class="btn btn-sm btn-outline btn-primary mt-4">Ir a Ventas</a>
+  </div>
+  <div class="overflow-x-auto" id="movimientos-tabla">
+    <table class="table">
+      <thead>
+        <tr class="text-ink-soft">
+          <th class="hidden md:table-cell">Fecha</th>
+          <th>Concepto</th>
+          <th class="hidden text-right sm:table-cell">Cargo</th>
+          <th class="hidden text-right sm:table-cell">Abono</th>
+          <th class="text-right sm:hidden">Importe</th>
+          <th class="text-right">Saldo</th>
+        </tr>
+      </thead>
+      <tbody data-filas-movimientos></tbody>
+    </table>
+  </div>
+</section>
+
+<template id="fila-movimiento">
+  <tr>
+    <td class="hidden whitespace-nowrap text-sm md:table-cell" data-fecha></td>
+    <td class="min-w-0">
+      <span class="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span class="font-semibold empty:hidden" data-prefijo></span><a class="link link-hover font-semibold" href="/facturas" data-factura>Factura</a>
+        <span class="badge badge-sm badge-ghost hidden" data-anulada>Anulada</span>
+      </span>
+      <span class="block text-[0.8125rem] text-ink-soft md:hidden" data-fecha-corta></span>
+      <span class="block text-[0.8125rem] text-ink-soft" data-detalle></span>
+      <span class="block text-[0.8125rem] break-words text-ink-soft" data-nota></span>
+      <button type="button" class="btn btn-xs btn-ghost mt-1 hidden px-1 text-error" data-accion="revertir">Revertir abono</button>
+    </td>
+    <td class="hidden text-right sm:table-cell" data-cargo><Money usdCents={0} stacked /></td>
+    <td class="hidden text-right text-success sm:table-cell" data-abono><Money usdCents={0} stacked /></td>
+    <td class="text-right sm:hidden" data-importe><Money usdCents={0} stacked /></td>
+    <td class="text-right font-semibold" data-saldo><Money usdCents={0} stacked /></td>
+  </tr>
+</template>

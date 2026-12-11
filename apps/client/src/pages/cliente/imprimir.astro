@@ -1,0 +1,69 @@
+---
+import SheetHeader from "../../components/SheetHeader.astro";
+import PrintLayout from "../../layouts/PrintLayout.astro";
+---
+
+<PrintLayout title="Estado de cuenta" backHref="/clientes" backLabel="Ir a Clientes" loadingLabel="Cargando estado de cuenta…">
+  <article id="hoja" class="invoice-sheet hidden" aria-label="Estado de cuenta">
+    <SheetHeader title="Estado de cuenta">
+      <div><dt>Fecha</dt><dd data-hoja="fecha"></dd></div>
+      <div><dt>Hora</dt><dd data-hoja="hora"></dd></div>
+    </SheetHeader>
+    <section class="sheet-parties">
+      <div class="sheet-customer">
+        <p class="sheet-label">Cliente</p>
+        <p class="sheet-strong" data-hoja="cliente"></p>
+        <p data-hoja="documento"></p>
+        <p class="hidden" data-hoja="telefono"></p>
+      </div>
+      <div>
+        <p class="sheet-label">Saldo pendiente</p>
+        <p class="sheet-strong" data-hoja="saldo-cabecera"></p>
+      </div>
+    </section>
+    <table class="sheet-items">
+      <thead>
+        <tr>
+          <th scope="col" class="col-date">Fecha</th>
+          <th scope="col" class="col-desc">Concepto</th>
+          <th scope="col" class="col-money">Cargo</th>
+          <th scope="col" class="col-money">Abono</th>
+          <th scope="col" class="col-balance">Saldo</th>
+        </tr>
+      </thead>
+      <tbody data-hoja="movimientos"></tbody>
+    </table>
+    <p class="hidden text-center" data-hoja="vacio">Sin movimientos.</p>
+    <section class="sheet-summary">
+      <div class="sheet-rate">
+        <p><span class="sheet-muted">Tasa vigente:</span> <span data-hoja="tasa"></span></p>
+        <p class="sheet-notes">La deuda se lleva en dólares. Cargos y abonos muestran los bolívares de su día; el saldo en bolívares se calcula con la tasa vigente.</p>
+      </div>
+      <table class="sheet-totals">
+        <tbody>
+          <tr><th scope="row">Total fiado</th><td data-hoja="fiado"></td></tr>
+          <tr><th scope="row">Abonado</th><td data-hoja="abonado"></td></tr>
+          <tr class="sheet-total-row"><th scope="row">Saldo pendiente</th><td data-hoja="saldo"></td></tr>
+        </tbody>
+      </table>
+    </section>
+  </article>
+</PrintLayout>
+
+<template id="hoja-movimiento">
+  <tr>
+    <td class="col-date" data-celda="fecha"></td>
+    <td class="col-desc">
+      <span class="sheet-item-name" data-celda="concepto"></span>
+      <span class="sheet-item-code" data-celda="nota"></span>
+      <span class="sheet-item-unit" data-celda="linea"></span>
+    </td>
+    <td class="col-money" data-celda="cargo"></td>
+    <td class="col-money" data-celda="abono"></td>
+    <td class="col-balance" data-celda="saldo"></td>
+  </tr>
+</template>
+
+<script>
+  import "../../screens/cliente-imprimir/index.ts";
+</script>

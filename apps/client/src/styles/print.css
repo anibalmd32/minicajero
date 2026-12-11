@@ -1,0 +1,7 @@
+@import "./print/01-page.css";
+@import "./print/02-sheet.css";
+@import "./print/03-header.css";
+@import "./print/04-items.css";
+@import "./print/05-totals.css";
+@import "./print/06-ticket.css";
+@import "./print/07-media.css";

@@ -1,0 +1,29 @@
+---
+interface Props {
+  id: string;
+  backHref: string;
+  backLabel: string;
+  loadingLabel: string;
+}
+
+const { id, backHref, backLabel, loadingLabel } = Astro.props;
+---
+
+<div id={id} data-vista="loading">
+  <div data-bloque="loading" class="grid gap-3" aria-busy="true">
+    <span class="sr-only">{loadingLabel}</span>
+    <div class="skeleton h-28 w-full"></div>
+    <div class="skeleton h-48 w-full"></div>
+  </div>
+  <div data-bloque="error" class="hidden rounded-box border border-base-300 bg-base-100 px-4 py-10 text-center" role="alert">
+    <p class="text-lg font-semibold" data-estado-titulo>No se pudo cargar</p>
+    <p class="mx-auto mt-1 max-w-md text-ink-soft" data-estado-texto></p>
+    <div class="mt-4 flex flex-wrap justify-center gap-2">
+      <button type="button" class="btn btn-primary" data-estado-reintentar>Reintentar</button>
+      <a href={backHref} class="btn btn-outline">{backLabel}</a>
+    </div>
+  </div>
+  <div data-bloque="content" class="hidden">
+    <slot />
+  </div>
+</div>

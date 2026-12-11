@@ -1,0 +1,37 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<section class="hidden min-w-0 rounded-box border border-base-300 bg-base-100" id="cliente-pendientes" aria-labelledby="pendientes-titulo">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-300 px-4 py-3">
+    <h2 id="pendientes-titulo" class="text-lg font-bold">Facturas pendientes</h2>
+    <p class="text-sm text-ink-soft">Un abono global va primero a la más antigua.</p>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr class="text-ink-soft">
+          <th>Factura</th>
+          <th class="hidden text-right md:table-cell">Total</th>
+          <th class="hidden text-right md:table-cell">Abonado</th>
+          <th class="text-right">Saldo</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody data-filas-pendientes></tbody>
+    </table>
+  </div>
+</section>
+
+<template id="fila-pendiente">
+  <tr>
+    <td class="min-w-0">
+      <a class="link link-hover font-semibold" href="/facturas" data-factura>Factura</a>
+      <span class="block text-[0.8125rem] text-ink-soft" data-fecha></span>
+    </td>
+    <td class="hidden text-right md:table-cell" data-total><Money usdCents={0} stacked /></td>
+    <td class="hidden text-right md:table-cell" data-abonado><Money usdCents={0} stacked /></td>
+    <td class="text-right font-semibold text-error" data-saldo><Money usdCents={0} stacked /></td>
+    <td class="text-right"><button type="button" class="btn btn-sm btn-outline btn-success" data-accion="abonar">Abonar</button></td>
+  </tr>
+</template>

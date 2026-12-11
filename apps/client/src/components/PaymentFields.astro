@@ -1,0 +1,52 @@
+---
+interface Props {
+  prefix: string;
+}
+
+const { prefix } = Astro.props;
+---
+
+<p class="text-sm break-words text-ink-soft empty:hidden" data-pago="contexto"></p>
+<div class="flex items-baseline justify-between gap-3 rounded-field border border-base-300 bg-base-200 px-3 py-2">
+  <span class="text-sm text-ink-soft">Saldo pendiente</span>
+  <span class="amount inline-flex flex-wrap items-baseline justify-end gap-x-1 font-bold text-error" data-pago="saldo" data-money data-usd-cents="0">
+    <span data-primary></span><span class="amount-secondary" data-secondary></span>
+  </span>
+</div>
+<fieldset class="fieldset min-w-0">
+  <legend class="fieldset-legend pb-1 text-sm font-semibold">Moneda del abono</legend>
+  <div class="join w-full">
+    <input class="join-item btn grow" type="radio" name="currency" value="USD" aria-label="Dólares ($)" />
+    <input class="join-item btn grow" type="radio" name="currency" value="VES" aria-label="Bolívares (Bs)" />
+  </div>
+  <p class="hidden text-sm font-semibold text-error" data-error-for="currency"></p>
+</fieldset>
+<fieldset class="fieldset min-w-0">
+  <label class="fieldset-legend pb-1 text-sm font-semibold" for={`${prefix}-monto`}>Monto</label>
+  <div class="join w-full">
+    <span class="join-item btn btn-disabled pointer-events-none w-12 font-bold" aria-hidden="true" data-pago="simbolo">$</span>
+    <input
+      class="join-item input w-full min-w-0 text-right tabular-nums"
+      id={`${prefix}-monto`}
+      name="amount"
+      inputmode="decimal"
+      maxlength="20"
+      placeholder="0,00"
+      autocomplete="off"
+      aria-describedby={`${prefix}-vista ${prefix}-monto-error`}
+      required
+    />
+    <button type="button" class="join-item btn btn-outline btn-primary" data-pago="saldar">Saldar todo</button>
+  </div>
+  <p id={`${prefix}-monto-error`} class="hidden text-sm font-semibold text-error" data-error-for="amount"></p>
+  <div id={`${prefix}-vista`} class="grid gap-0.5 text-sm tabular-nums" data-pago="vista" aria-live="polite"></div>
+</fieldset>
+<div class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" role="alert" data-pago="sin-tasa">
+  <span>No hay tasa de cambio: no se pueden registrar abonos. <a class="link font-semibold" href="/configuracion#tasa">Fija una tasa manual</a>.</span>
+</div>
+<fieldset class="fieldset min-w-0">
+  <label class="fieldset-legend pb-1 text-sm font-semibold" for={`${prefix}-nota`}>Nota <span class="font-normal text-ink-soft">(opcional)</span></label>
+  <input class="input w-full" id={`${prefix}-nota`} name="notes" maxlength="200" placeholder="Ej.: pago móvil, transferencia, efectivo" autocomplete="off" />
+  <p class="hidden text-sm font-semibold text-error" data-error-for="notes"></p>
+</fieldset>
+<p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>

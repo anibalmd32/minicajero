@@ -1,0 +1,44 @@
+---
+import "../styles/print.css";
+import Icon from "../components/Icon.astro";
+import BaseLayout from "./BaseLayout.astro";
+
+interface Props {
+  title: string;
+  backHref: string;
+  backLabel: string;
+  loadingLabel: string;
+}
+
+const { title, backHref, backLabel, loadingLabel } = Astro.props;
+---
+
+<BaseLayout title={title} requireSession bodyClass="print-format-letter">
+  <div class="sticky top-0 z-10 border-b border-base-300 bg-base-100 print:hidden">
+    <div class="mx-auto flex max-w-4xl flex-wrap items-center gap-2 px-3 py-2">
+      <a href={backHref} class="btn btn-outline btn-sm" id="impresion-volver"><Icon name="anterior" class="size-4" />Volver</a>
+      <p class="me-auto min-w-0 truncate font-semibold" id="impresion-titulo">{title}</p>
+      <label class="sr-only" for="impresion-formato">Formato de papel</label>
+      <select class="select select-sm w-36" id="impresion-formato"></select>
+      <button type="button" class="btn btn-primary btn-sm" id="impresion-imprimir" disabled><Icon name="imprimir" class="size-4" />Imprimir</button>
+    </div>
+  </div>
+  <main class="print-main" id="contenido">
+    <div class="print-state print:hidden" data-impresion="loading" role="status">
+      <span class="loading loading-spinner text-primary" aria-hidden="true"></span>
+      <p class="mt-2 text-ink-soft">{loadingLabel}</p>
+    </div>
+    <div class="print-state hidden print:hidden" data-impresion="error" role="alert">
+      <p class="text-lg font-semibold" data-impresion-titulo>No se pudo cargar</p>
+      <p class="mt-1 text-ink-soft" data-impresion-texto></p>
+      <div class="mt-4 flex flex-wrap justify-center gap-2">
+        <button type="button" class="btn btn-primary" data-impresion-reintentar>Reintentar</button>
+        <a href={backHref} class="btn btn-outline">{backLabel}</a>
+      </div>
+    </div>
+    <p class="alert alert-soft alert-info print-hint hidden whitespace-normal print:hidden" data-aviso-negocio>
+      <span>Faltan datos del negocio en el encabezado (nombre, RIF, dirección o teléfono). <a class="link font-semibold" href="/configuracion">Complétalos en Configuración</a>.</span>
+    </p>
+    <slot />
+  </main>
+</BaseLayout>
