@@ -23,6 +23,16 @@ pub fn is_allowed_origin(request: &Request<'_>, config: &AppConfig, origin: &str
     same_host || config.allowed_origins.iter().any(|allowed| allowed == origin)
 }
 
+/// Rutas que reciben un archivo en `multipart/form-data`: solo la importación de 1.x.
+const MULTIPART_PATHS: [&str; 1] = ["/api/v1/import/legacy"];
+
+fn accepts_body(request: &Request<'_>) -> bool {
+    request.content_type().is_some_and(|content| {
+        content.media_type() == ContentType::JSON.media_type()
+            || (content.is_form_data() && MULTIPART_PATHS.contains(&request.uri().path().as_str()))
+    })
+}
+
 fn has_body(request: &Request<'_>) -> bool {
     let length = request
         .headers()
@@ -31,7 +41,8 @@ fn has_body(request: &Request<'_>) -> bool {
     request.content_type().is_some() || length.is_some_and(|length| length > 0)
 }
 
-/// Las mutaciones con cookie exigen un `Origin` permitido (403) y, si traen cuerpo, `application/json` (400).
+/// Las mutaciones con cookie exigen un `Origin` permitido (403) y, si traen cuerpo, `application/json` (400), salvo
+/// el archivo de la importación de 1.x, que llega en `multipart/form-data`.
 pub fn check_cookie_mutation(request: &Request<'_>, config: &AppConfig) -> Result<(), ApiError> {
     if !is_mutation(request.method()) {
         return Ok(());
@@ -40,10 +51,7 @@ pub fn check_cookie_mutation(request: &Request<'_>, config: &AppConfig) -> Resul
     if !origin.is_some_and(|origin| is_allowed_origin(request, config, origin)) {
         return Err(ApiError::Forbidden("Origen no permitido".into()));
     }
-    let is_json = request
-        .content_type()
-        .is_some_and(|content| content.media_type() == ContentType::JSON.media_type());
-    if has_body(request) && !is_json {
+    if has_body(request) && !accepts_body(request) {
         return Err(ApiError::BadRequest {
             message: "El cuerpo debe enviarse como application/json".into(),
             details: None,

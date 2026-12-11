@@ -1,0 +1,45 @@
+---
+import Icon from "../../components/Icon.astro";
+import SectionPanel from "./SectionPanel.astro";
+---
+
+<SectionPanel id="datos" title="Datos">
+  <div class="grid gap-2">
+    <h3 class="font-bold">Descargar mis datos</h3>
+    <p class="text-sm text-ink-soft">Un archivo con todos tus clientes, productos, facturas, abonos y movimientos. Guárdalo como copia.</p>
+    <p class="hidden text-sm alert alert-soft alert-info whitespace-normal" data-descarga-android>En el teléfono la descarga llega pronto. Por ahora, descárgalos desde la computadora o el navegador.</p>
+    <div>
+      <button type="button" class="btn btn-outline btn-primary" id="datos-descargar">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        <Icon name="descargar" class="size-4" />Descargar mis datos
+      </button>
+    </div>
+  </div>
+  <div class="mt-6 hidden gap-2 border-t border-base-300 pt-4" data-solo-dueno id="importar">
+    <h3 class="font-bold">Importar desde MiniCajero 1.x</h3>
+    <p class="text-sm text-ink-soft">Trae los datos de la versión anterior desde su archivo de respaldo (.db o .sqlite). Solo funciona en un negocio vacío: sin clientes, productos ni facturas.</p>
+    <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" data-importar-ocupado>Este negocio ya tiene datos. Para importar, hazlo en un negocio nuevo.</p>
+    <form id="importar-formulario" method="post" class="flex flex-wrap items-end gap-2" enctype="multipart/form-data">
+      <label class="grid min-w-0 flex-1 gap-1 text-sm font-semibold">
+        Archivo de respaldo
+        <input type="file" class="file-input w-full" id="importar-archivo" name="file" accept=".db,.sqlite,.sqlite3,application/vnd.sqlite3,application/x-sqlite3" required />
+      </label>
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        <Icon name="subir" class="size-4" />Importar
+      </button>
+      <p class="hidden w-full text-sm font-semibold text-error" data-error-for="file"></p>
+      <p class="alert alert-soft alert-error hidden w-full whitespace-normal" role="alert" data-form-error></p>
+    </form>
+    <div class="hidden" data-importar-avance>
+      <progress class="progress progress-primary w-full" max="100" data-barra></progress>
+      <p class="text-sm text-ink-soft" aria-live="polite" data-avance-texto></p>
+    </div>
+    <div class="alert alert-soft alert-success hidden whitespace-normal" role="status" data-importar-resumen>
+      <div>
+        <p class="font-semibold">Importación terminada</p>
+        <ul class="mt-1 list-inside list-disc text-sm" data-resumen-lista></ul>
+      </div>
+    </div>
+  </div>
+</SectionPanel>

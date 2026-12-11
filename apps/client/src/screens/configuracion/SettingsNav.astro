@@ -1,0 +1,17 @@
+---
+const SECTIONS = [
+  { id: "negocio", label: "Negocio" },
+  { id: "ventas", label: "Ventas" },
+  { id: "tasa", label: "Tasa de cambio" },
+  { id: "dispositivos", label: "Dispositivos" },
+  { id: "acceso", label: "Acceso" },
+  { id: "datos", label: "Datos" },
+  { id: "acerca", label: "Acerca de" },
+];
+---
+
+<nav class="hidden lg:block" aria-label="Secciones de configuración">
+  <ul class="menu sticky top-20 w-full rounded-box border border-base-300 bg-base-100">
+    {SECTIONS.map((section) => <li><a href={`#${section.id}`}>{section.label}</a></li>)}
+  </ul>
+</nav>

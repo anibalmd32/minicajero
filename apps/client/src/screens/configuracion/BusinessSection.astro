@@ -1,0 +1,27 @@
+---
+import Field from "../../components/Field.astro";
+import SectionPanel from "./SectionPanel.astro";
+---
+
+<SectionPanel id="negocio" title="Negocio" description="Aparecen en el encabezado de las facturas impresas.">
+  <form id="negocio-formulario" method="post" class="grid gap-1" autocomplete="off">
+    <p class="alert alert-soft alert-info hidden whitespace-normal" role="status" data-aviso-cambio></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <Field label="Nombre del negocio" name="business_name" id="negocio-nombre" maxlength="120" placeholder="Ej.: Bodega La Esquina" required />
+    <div class="grid gap-x-3 sm:grid-cols-2">
+      <Field label="RIF (opcional)" name="business_rif" id="negocio-rif" maxlength="20" placeholder="J-12345678-9" class="uppercase" />
+      <Field label="Teléfono (opcional)" name="business_phone" id="negocio-telefono" type="tel" maxlength="20" inputmode="tel" placeholder="0412-1234567" />
+    </div>
+    <fieldset class="fieldset min-w-0">
+      <label class="fieldset-legend pb-1 text-sm font-semibold" for="negocio-direccion">Dirección (opcional)</label>
+      <textarea id="negocio-direccion" name="business_address" class="textarea w-full" rows="2" maxlength="250" placeholder="Calle, sector, ciudad" aria-describedby="negocio-direccion-error"></textarea>
+      <p id="negocio-direccion-error" class="hidden text-sm font-semibold text-error" data-error-for="business_address"></p>
+    </fieldset>
+    <div class="mt-2">
+      <button type="submit" class="btn btn-primary">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Guardar datos del negocio
+      </button>
+    </div>
+  </form>
+</SectionPanel>

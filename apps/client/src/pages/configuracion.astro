@@ -1,13 +1,32 @@
 ---
 import AppLayout from "../layouts/AppLayout.astro";
+import AboutSection from "../screens/configuracion/AboutSection.astro";
+import AccessSection from "../screens/configuracion/AccessSection.astro";
+import BusinessSection from "../screens/configuracion/BusinessSection.astro";
+import DataSection from "../screens/configuracion/DataSection.astro";
 import DevicesSection from "../screens/configuracion/DevicesSection.astro";
+import RateSection from "../screens/configuracion/RateSection.astro";
 import RenameDeviceModal from "../screens/configuracion/RenameDeviceModal.astro";
+import SalesSection from "../screens/configuracion/SalesSection.astro";
+import SettingsNav from "../screens/configuracion/SettingsNav.astro";
 ---
 
 <AppLayout title="Configuración">
-  <h1 class="mb-6 text-2xl font-bold tracking-tight sm:text-[1.75rem]">Configuración</h1>
-  <div class="grid max-w-4xl gap-6">
-    <DevicesSection />
+  <div class="mb-4 sm:mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Configuración</h1>
+    <p class="text-ink-soft break-words" id="negocio-actual">&nbsp;</p>
+  </div>
+  <div class="grid gap-6 lg:grid-cols-[12rem_minmax(0,1fr)]">
+    <SettingsNav />
+    <div class="grid min-w-0 max-w-4xl gap-6">
+      <BusinessSection />
+      <SalesSection />
+      <RateSection />
+      <DevicesSection />
+      <AccessSection />
+      <DataSection />
+      <AboutSection />
+    </div>
   </div>
   <RenameDeviceModal />
 </AppLayout>
