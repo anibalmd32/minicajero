@@ -1,0 +1,22 @@
+---
+import AppLayout from "../layouts/AppLayout.astro";
+import InvoiceFilters from "../screens/facturas/InvoiceFilters.astro";
+import InvoiceList from "../screens/facturas/InvoiceList.astro";
+---
+
+<AppLayout title="Facturas">
+  <div class="mb-4 flex flex-wrap items-center justify-between gap-3 sm:mb-6">
+    <h1 class="text-2xl font-bold tracking-tight sm:text-[1.75rem]">Facturas</h1>
+    <a href="/ventas" class="btn btn-accent">Nueva venta</a>
+  </div>
+  <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-label="Listado de facturas">
+    <InvoiceFilters />
+    <div class="p-2 sm:p-4">
+      <InvoiceList />
+    </div>
+  </section>
+</AppLayout>
+
+<script>
+  import "../screens/facturas/index.ts";
+</script>

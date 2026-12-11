@@ -1,0 +1,37 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="lineas-titulo">
+  <h2 id="lineas-titulo" class="border-b border-base-300 px-4 py-3 text-lg font-bold">Productos <span class="text-sm font-normal text-ink-soft" id="factura-unidades"></span></h2>
+  <div class="overflow-x-auto">
+    <table class="table">
+      <thead>
+        <tr class="text-ink-soft">
+          <th>Producto</th>
+          <th class="text-center">Cant.</th>
+          <th class="hidden text-right sm:table-cell">P. unitario</th>
+          <th class="text-right">Importe</th>
+        </tr>
+      </thead>
+      <tbody data-lineas></tbody>
+    </table>
+  </div>
+  <dl class="grid gap-1 border-t border-base-300 px-4 py-3">
+    <div class="flex justify-between gap-3"><dt class="text-ink-soft">Subtotal</dt><dd data-total="subtotal"><Money usdCents={0} /></dd></div>
+    <div class="flex justify-between gap-3" data-fila-iva><dt class="text-ink-soft" data-iva-texto>IVA</dt><dd data-total="iva"><Money usdCents={0} /></dd></div>
+    <div class="flex items-end justify-between gap-3 border-t border-base-300 pt-2">
+      <dt class="font-bold">Total</dt>
+      <dd class="text-right" data-total="total"><Money usdCents={0} stacked class="text-2xl font-extrabold" /></dd>
+    </div>
+  </dl>
+</section>
+
+<template id="linea-factura">
+  <tr>
+    <td class="min-w-0"><span class="block font-semibold break-words" data-nombre></span><span class="block text-[0.8125rem] text-ink-soft" data-codigo></span><span class="block text-[0.8125rem] text-ink-soft sm:hidden" data-unitario-corto></span></td>
+    <td class="text-center tabular-nums" data-cantidad></td>
+    <td class="hidden text-right sm:table-cell" data-unitario><Money usdCents={0} stacked /></td>
+    <td class="text-right font-semibold" data-importe><Money usdCents={0} stacked /></td>
+  </tr>
+</template>

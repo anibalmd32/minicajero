@@ -1,0 +1,26 @@
+---
+import Modal from "../../components/Modal.astro";
+---
+
+<Modal id="anular-modal" title="Anular factura">
+  <form id="anular-formulario" method="post" class="mt-3 grid gap-3" autocomplete="off">
+    <p data-anular="resumen"></p>
+    <p class="text-sm text-ink-soft" data-anular="stock"></p>
+    <p class="alert alert-soft alert-warning hidden whitespace-normal text-amber-text" data-anular="abonos"></p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-anular="ya-anulada">Otro dispositivo ya anuló esta factura.</p>
+    <fieldset class="fieldset min-w-0">
+      <label class="fieldset-legend pb-1 text-sm font-semibold" for="anular-motivo">Motivo</label>
+      <textarea class="textarea w-full" id="anular-motivo" name="reason" maxlength="200" rows="2" placeholder="Ej.: error de cantidad, el cliente devolvió la compra" aria-describedby="anular-motivo-error" required></textarea>
+      <p id="anular-motivo-error" class="hidden text-sm font-semibold text-error" data-error-for="reason"></p>
+    </fieldset>
+    <p class="text-sm text-ink-soft">No se puede deshacer: la factura queda registrada como anulada.</p>
+    <p class="alert alert-soft alert-error hidden whitespace-normal" role="alert" data-form-error></p>
+    <div class="modal-action mt-0">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-error" data-anular="confirmar">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Anular factura
+      </button>
+    </div>
+  </form>
+</Modal>

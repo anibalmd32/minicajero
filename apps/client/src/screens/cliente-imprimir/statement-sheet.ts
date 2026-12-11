@@ -1,5 +1,5 @@
 import type { CustomerStatement, StatementEntry } from "../../api/payments";
-import { formatDate, formatDateTime, formatTime } from "../../ui/date-format";
+import { formatDate, formatDateTime, formatFullDate, formatTime } from "../../ui/date-format";
 import { cloneTemplate, setText } from "../../ui/dom";
 import { formatRate } from "../../ui/money";
 import { currentRate } from "../../ui/money-preferences";
@@ -53,7 +53,7 @@ export function renderStatementSheet(
 ): void {
   const { customer, summary } = statement;
   const generated = new Date(statement.generated_at);
-  part(sheet, "fecha").textContent = formatDate(generated);
+  part(sheet, "fecha").textContent = formatFullDate(generated);
   part(sheet, "hora").textContent = formatTime(generated);
   part(sheet, "cliente").textContent = customerFullName(customer);
   part(sheet, "documento").textContent = `Documento: ${customer.document}`;

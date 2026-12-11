@@ -30,3 +30,15 @@ export function formatWhen(value: Date, now: Date): string {
 export function formatDateTime(value: Date): string {
   return `${dateFormat.format(value)}, ${timeFormat.format(value)}`;
 }
+
+const fullDateFormat = new Intl.DateTimeFormat("es-VE", {
+  day: "2-digit",
+  month: "2-digit",
+  year: "numeric",
+  timeZone: BUSINESS_TIME_ZONE,
+});
+
+/** Fecha completa para documentos impresos: `11/12/2026`. */
+export function formatFullDate(value: Date): string {
+  return fullDateFormat.format(value);
+}
