@@ -120,8 +120,8 @@ async fn invoices_la_venta_registra_invoice_created_y_un_stock_moved_por_product
     assert_eq!(types[0].1["id"], invoice["id"]);
     assert_eq!(types[0].1["total_usd_cents"], 500);
     assert!(
-        types[1..]
-            .iter()
-            .all(|(_, payload)| payload["invoice_id"] == invoice["id"])
+        types[1..].iter().all(
+            |(_, payload)| payload["invoice_id"] == invoice["id"] && payload["invoice_number"] == invoice["number"]
+        )
     );
 }

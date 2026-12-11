@@ -1,9 +1,11 @@
 import type { EntityChangedPayload, ProductBody } from "../../api/products";
 import { createProduct, getProductByCode, updateProduct } from "../../api/products";
+import { flash } from "../../ui/flash";
 import { bindForm } from "../../ui/form/bind-form";
 import { clearFieldErrors, showFieldErrors } from "../../ui/form/field-errors";
 import { openModal } from "../../ui/modal";
 import { MONEY_CHANGE_EVENT } from "../../ui/money-preferences";
+import { productLabel } from "../../ui/product-label";
 import { showToast } from "../../ui/toast";
 import type { InventoryElements } from "./elements";
 import {
@@ -15,7 +17,6 @@ import {
   toProductInput,
 } from "./product-form-fields";
 import { productEditNotice } from "./product-live";
-import { flash, productLabel } from "./product-row";
 
 /** Modal de alta y edición de productos. */
 export type ProductForm = {

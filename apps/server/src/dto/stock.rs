@@ -20,6 +20,7 @@ pub struct StockMovementBody {
     pub note: Option<String>,
     #[ts(type = "string | null")]
     pub invoice_id: Option<Uuid>,
+    pub invoice_number: Option<i64>,
     pub device_id: Option<DeviceId>,
     pub device_name: Option<String>,
     #[serde(with = "time::serde::rfc3339")]
@@ -61,6 +62,7 @@ pub struct StockMovedPayload {
     pub note: Option<String>,
     #[ts(type = "string | null")]
     pub invoice_id: Option<Uuid>,
+    pub invoice_number: Option<i64>,
     pub device_id: Option<DeviceId>,
     pub device_name: Option<String>,
     pub low_stock: bool,

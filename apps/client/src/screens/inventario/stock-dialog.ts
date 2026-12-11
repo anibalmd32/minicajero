@@ -6,8 +6,8 @@ import { clearFieldErrors } from "../../ui/form/field-errors";
 import type { FormValues } from "../../ui/form/form-values";
 import { openModal } from "../../ui/modal";
 import { formatInteger, parseIntegerInput, unitsLabel } from "../../ui/number-input";
+import { productLabel } from "../../ui/product-label";
 import { showToast } from "../../ui/toast";
-import { productLabel } from "./product-row";
 import {
   QUANTITY_LABELS,
   quantityError,

@@ -66,6 +66,6 @@ async fn invoices_contado_lineas_agrupadas_y_stock_descontado_con_movimiento(poo
     );
     let path = format!("/api/v1/products/{harina}/stock-movements");
     let movement = send(&client, Method::Get, &path, &token).await.1["items"][0].clone();
-    let expected = json!({ "delta": -3, "stock_after": 7, "reason": "sale", "invoice_id": invoice["id"] });
+    let expected = json!({ "delta": -3, "stock_after": 7, "reason": "sale", "invoice_id": invoice["id"], "invoice_number": invoice["number"] });
     assert_fields(&movement, expected);
 }

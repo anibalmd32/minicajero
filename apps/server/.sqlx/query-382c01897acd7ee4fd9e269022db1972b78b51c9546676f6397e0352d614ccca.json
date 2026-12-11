@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT m.id AS \"id!\", m.product_id AS \"product_id!: ProductId\", m.product_name AS \"product_name!\",\n                  m.delta AS \"delta!\", m.stock_after AS \"stock_after!\", m.reason AS \"reason!\", m.note, m.invoice_id,\n                  m.device_id AS \"device_id: DeviceId\", m.device_name, m.created_at AS \"created_at!\"\n           FROM stock_movement_details m\n           WHERE m.business_id = $1 AND ($2::UUID IS NULL OR m.product_id = $2) AND ($3::TEXT IS NULL OR m.reason = $3)\n             AND ($4::UUID IS NULL OR m.device_id = $4) AND ($5::TIMESTAMPTZ IS NULL OR m.created_at >= $5)\n             AND ($6::TIMESTAMPTZ IS NULL OR m.created_at < $6) AND ($7::UUID IS NULL OR (m.created_at, m.id) <\n               (SELECT c.created_at, c.id FROM stock_movements c WHERE c.business_id = $1 AND c.id = $7))\n           ORDER BY m.created_at DESC, m.id DESC LIMIT $8 OFFSET $9",
+  "query": "SELECT m.id AS \"id!\", m.product_id AS \"product_id!: ProductId\", m.product_name AS \"product_name!\",\n                  m.delta AS \"delta!\", m.stock_after AS \"stock_after!\", m.reason AS \"reason!\", m.note, m.invoice_id,\n                  v.number AS \"invoice_number?\", m.device_id AS \"device_id: DeviceId\", m.device_name, m.created_at AS \"created_at!\"\n           FROM stock_movement_details m LEFT JOIN invoices v ON v.business_id = m.business_id AND v.id = m.invoice_id\n           WHERE m.business_id = $1 AND ($2::UUID IS NULL OR m.product_id = $2) AND ($3::TEXT IS NULL OR m.reason = $3)\n             AND ($4::UUID IS NULL OR m.device_id = $4) AND ($5::TIMESTAMPTZ IS NULL OR m.created_at >= $5)\n             AND ($6::TIMESTAMPTZ IS NULL OR m.created_at < $6) AND ($7::UUID IS NULL OR (m.created_at, m.id) <\n               (SELECT c.created_at, c.id FROM stock_movements c WHERE c.business_id = $1 AND c.id = $7))\n           ORDER BY m.created_at DESC, m.id DESC LIMIT $8 OFFSET $9",
   "describe": {
     "columns": [
       {
@@ -93,6 +93,17 @@
       },
       {
         "ordinal": 8,
+        "name": "invoice_number?",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "invoices",
+            "name": "number"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
         "name": "device_id: DeviceId",
         "type_info": "Uuid",
         "origin": {
@@ -103,7 +114,7 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 10,
         "name": "device_name",
         "type_info": "Text",
         "origin": {
@@ -114,7 +125,7 @@
         }
       },
       {
-        "ordinal": 10,
+        "ordinal": 11,
         "name": "created_at!",
         "type_info": "Timestamptz",
         "origin": {
@@ -147,10 +158,11 @@
       true,
       true,
       true,
+      false,
       true,
       true,
       true
     ]
   },
-  "hash": "6b7033a563ac58126cda36976121fa4e585a97339a5084390ad255c81f8a9dfa"
+  "hash": "382c01897acd7ee4fd9e269022db1972b78b51c9546676f6397e0352d614ccca"
 }

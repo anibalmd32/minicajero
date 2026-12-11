@@ -1,10 +1,11 @@
 import { listProducts, type ProductBody } from "../../api/products";
 import { keyedElement, replaceKeyed, setText } from "../../ui/dom";
+import { flash } from "../../ui/flash";
 import { createList, type ListController } from "../../ui/list";
 import type { InventoryElements } from "./elements";
 import { filterFlags, lowStockRule, type ProductFilters, productEmptyState } from "./product-filters";
 import type { VisibleProducts } from "./product-live";
-import { fillStock, flash, productCard, productRow } from "./product-row";
+import { fillStock, productCard, productRow } from "./product-row";
 
 const PAGE_SIZE = 20;
 

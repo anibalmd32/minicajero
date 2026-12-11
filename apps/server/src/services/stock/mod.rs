@@ -79,6 +79,7 @@ fn moved_payload(
         reason: change.reason,
         note: change.note.clone(),
         invoice_id: change.invoice_id,
+        invoice_number: inserted.invoice_number,
         device_id: scope.device_id(),
         device_name: inserted.device_name,
         low_stock: applied.stock <= applied.low_stock_threshold,

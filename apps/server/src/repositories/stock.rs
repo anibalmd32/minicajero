@@ -30,6 +30,7 @@ pub struct NewMovement<'a> {
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct InsertedMovement {
     pub id: Uuid,
+    pub invoice_number: Option<i64>,
     pub device_name: Option<String>,
     pub created_at: OffsetDateTime,
 }
@@ -67,7 +68,8 @@ pub async fn insert_movement(
         r#"WITH inserted AS (
              INSERT INTO stock_movements (business_id, product_id, delta, stock_after, reason, note, invoice_id, device_id)
              VALUES ($1, $2, $3, $4, $5, $6, $7, $8) RETURNING id, created_at, device_id)
-           SELECT i.id, i.created_at, d.name AS "device_name?"
+           SELECT i.id, i.created_at, d.name AS "device_name?",
+                  (SELECT v.number FROM invoices v WHERE v.business_id = $1 AND v.id = $7) AS "invoice_number?"
            FROM inserted i LEFT JOIN devices d ON d.business_id = $1 AND d.id = i.device_id"#,
         scope.business_id() as _,
         movement.product_id as _,

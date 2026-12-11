@@ -19,6 +19,7 @@ const moved = (productId: string, stockAfter: number): StockMovedPayload => ({
   reason: "sale",
   note: null,
   invoice_id: null,
+  invoice_number: null,
   device_id: null,
   device_name: null,
   low_stock: stockAfter <= 5,

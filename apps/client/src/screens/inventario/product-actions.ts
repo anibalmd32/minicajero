@@ -2,8 +2,8 @@ import { ApiError, errorMessage } from "../../api/api-error";
 import { deleteProduct, type ProductBody, updateProduct } from "../../api/products";
 import { confirmAction } from "../../ui/confirm";
 import { withBusyButton } from "../../ui/form/busy-button";
+import { productLabel } from "../../ui/product-label";
 import { showToast } from "../../ui/toast";
-import { productLabel } from "./product-row";
 
 /** Activa o desactiva un producto conservando sus demás datos. Devuelve el producto guardado o `null`. */
 export async function setProductActive(product: ProductBody, active: boolean): Promise<ProductBody | null> {
