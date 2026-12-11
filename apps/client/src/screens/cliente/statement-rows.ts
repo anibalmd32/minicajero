@@ -65,6 +65,8 @@ export function entryRow(template: HTMLTemplateElement, entry: StatementEntry): 
   if (revert && canRevert(entry)) {
     revert.classList.remove("hidden");
     revert.dataset.id = entry.payment_id ?? "";
+    row.dataset.revertir = entry.payment_id ?? "";
+    row.classList.add("cursor-pointer");
   }
   fillAmounts(row, entry);
   return row;

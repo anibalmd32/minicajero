@@ -5,7 +5,6 @@ import { emptyMarks } from "./line-marks";
 import { renderResults } from "./results-view";
 import type { SalePersistence } from "./sale-persistence";
 import type { SaleScreen, SaleState, StatusTone } from "./sale-screen";
-import { afterCartChange } from "./sale-store";
 
 const STATUS_CLEAR_MS = 5000;
 const STATUS_TONES: Record<StatusTone, string> = {
@@ -55,6 +54,7 @@ function initialState(persistence: SalePersistence): SaleState {
     resultsQuery: null,
     resultsTotal: 0,
     activeIndex: -1,
+    reviewBasis: null,
   };
 }
 
@@ -76,11 +76,10 @@ export function createSaleScreen(elements: SaleElements, persistence: SalePersis
     renderCustomer(screen);
   });
   screen.saved = () => {
-    persistence.write(state.sale);
+    state.sale = persistence.write(state.sale);
     screen.render();
   };
   screen.cartChanged = () => {
-    state.sale = afterCartChange(state.sale);
     screen.showAlert(null);
     screen.saved();
     screen.renderResults();

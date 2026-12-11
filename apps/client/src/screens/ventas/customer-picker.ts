@@ -34,7 +34,7 @@ async function search(screen: SaleScreen, picker: PickerState): Promise<void> {
   try {
     const page = await listCustomers({ q, debtorsOnly: false, limit: OPTIONS_LIMIT, offset: 0 });
     if (request !== picker.request) return;
-    Object.assign(picker, { options: page.items, active: page.items.length > 0 ? 0 : -1 });
+    Object.assign(picker, { options: page.items, active: page.items.length > 0 && q !== "" ? 0 : -1 });
     screen.elements.customerFeedback.textContent = page.items.length === 0 ? `Nadie coincide con «${q}».` : "";
     showOptions(screen, picker, document.activeElement === screen.elements.customerInput);
   } catch (error) {

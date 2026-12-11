@@ -1,6 +1,7 @@
 import type { ProductBody } from "../../api/generated/ProductBody";
 import type { SaleElements } from "./elements";
 import type { LineMarks } from "./line-marks";
+import type { SaleBasis } from "./sale-basis";
 import type { StoredSale } from "./sale-store";
 
 /** Tono de la línea de estado del buscador. */
@@ -16,12 +17,14 @@ export type SaleState = {
   resultsQuery: string | null;
   resultsTotal: number;
   activeIndex: number;
+  reviewBasis: SaleBasis | null;
 };
 
 /**
  * Lo que comparten los módulos de la pantalla. `render` y `renderResults` agrupan los redibujados por cuadro;
- * `cartChanged` es el único camino de un cambio hecho por el operador: descarta la clave del cobro, guarda y
- * repinta. `saved` guarda y repinta un cambio que llegó de otro dispositivo, sin tocar la clave.
+ * `cartChanged` es el camino de un cambio hecho por el operador: guarda y repinta sin tocar la clave del cobro.
+ * `saved` guarda y repinta un cambio que llegó de otro dispositivo. Editar el carrito nunca descarta la clave:
+ * solo la suelta una respuesta clara del servidor.
  */
 export type SaleScreen = {
   elements: SaleElements;

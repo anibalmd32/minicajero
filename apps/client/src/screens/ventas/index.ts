@@ -5,7 +5,7 @@ import { bindCharge } from "./charge";
 import { bindCustomerPicker } from "./customer-picker";
 import { holdEarlyInput } from "./early-input";
 import { saleElements } from "./elements";
-import { renderReview } from "./review-view";
+import { syncReview } from "./review-view";
 import { createSalePersistence, type SalePersistence } from "./sale-persistence";
 import { bindSaleRealtime } from "./sale-realtime";
 import { refreshCartProducts, refreshCustomer, refreshSettings } from "./sale-refresh";
@@ -46,9 +46,7 @@ async function start(): Promise<void> {
   elements.chargeButton.addEventListener("click", charge);
   elements.summaryCharge.addEventListener("click", charge);
   bindShortcuts(screen, charge);
-  bindSaleRealtime(screen, search, () => {
-    if (elements.dialog.open) renderReview(screen);
-  });
+  bindSaleRealtime(screen, search, () => syncReview(screen));
   followOutsideChanges(screen, persistence);
   scanHandler = (code) => onScannedCode(screen, code);
   screen.render();

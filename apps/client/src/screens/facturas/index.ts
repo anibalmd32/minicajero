@@ -1,4 +1,5 @@
 import { getCustomer } from "../../api/customers";
+import { scheduleAtBusinessMidnight } from "../../ui/business-day";
 import { customerFullName } from "../clientes/customer-format";
 import { invoiceElements } from "./elements";
 import { bindFiltersBar } from "./invoice-filters-bar";
@@ -30,4 +31,5 @@ elements.emptyAction.addEventListener("click", () => {
 const customerId = filters.current().customerId;
 if (customerId) void showCustomerChip(customerId);
 bindInvoiceRealtime(list);
+scheduleAtBusinessMidnight(() => void list.reload());
 void list.goTo(0);

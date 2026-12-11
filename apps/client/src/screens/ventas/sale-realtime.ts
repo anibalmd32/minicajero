@@ -56,7 +56,7 @@ function reloadAll(screen: SaleScreen, search: SearchRequests): void {
  * saldo del cliente elegido. Una ráfaga se junta por cuadro: ningún evento cuesta un redibujado completo.
  */
 export function bindSaleRealtime(screen: SaleScreen, search: SearchRequests, reviewChanged: () => void): void {
-  const products = createProductRefresher(screen, search);
+  const products = createProductRefresher(screen, search, reviewChanged);
   onEvent("stock.moved", (moved) => {
     search.noteStock(moved.product_id, moved.stock_after);
     const applied = applyStock(screen.state.sale.cart.lines, screen.state.results, moved.product_id, moved.stock_after);
