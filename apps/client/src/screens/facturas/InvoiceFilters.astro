@@ -1,0 +1,36 @@
+---
+import Icon from "../../components/Icon.astro";
+---
+
+<search>
+  <form id="facturas-filtros" class="grid gap-3 border-b border-base-300 p-3 sm:p-4" autocomplete="off">
+    <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <div class="input w-full min-w-0 sm:max-w-sm">
+        <Icon name="buscar" class="size-4 text-ink-soft" />
+        <input type="search" id="facturas-busqueda" name="q" maxlength="100" placeholder="Nº de factura, cliente o documento" aria-label="Buscar facturas" />
+      </div>
+      <fieldset class="join max-w-full overflow-x-auto"><legend class="sr-only">Estado</legend>
+        <input class="join-item btn btn-sm" type="radio" name="estado" value="" aria-label="Todas" checked />
+        <input class="join-item btn btn-sm" type="radio" name="estado" value="paid" aria-label="Pagadas" />
+        <input class="join-item btn btn-sm" type="radio" name="estado" value="pending" aria-label="Pendientes" />
+        <input class="join-item btn btn-sm" type="radio" name="estado" value="void" aria-label="Anuladas" />
+      </fieldset>
+    </div>
+    <div class="flex flex-wrap items-end gap-x-3 gap-y-2">
+      <label class="grid gap-1 text-sm text-ink-soft">Desde<input type="date" class="input input-sm w-36" id="facturas-desde" name="from" /></label>
+      <label class="grid gap-1 text-sm text-ink-soft">Hasta<input type="date" class="input input-sm w-36" id="facturas-hasta" name="to" /></label>
+      <fieldset class="flex flex-wrap gap-1"><legend class="sr-only">Atajos de fecha</legend>
+        <button type="button" class="btn btn-sm btn-ghost" data-rango="today">Hoy</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-rango="week">Esta semana</button>
+        <button type="button" class="btn btn-sm btn-ghost" data-rango="month">Este mes</button>
+        <button type="button" class="btn btn-sm btn-ghost text-primary hidden" id="facturas-sin-fechas">Quitar fechas</button>
+      </fieldset>
+    </div>
+    <div class="hidden" id="facturas-cliente">
+      <span class="badge badge-lg gap-1 border-base-300 bg-base-200 font-normal">
+        Cliente: <span class="max-w-60 truncate font-semibold" id="facturas-cliente-nombre"></span>
+        <button type="button" class="btn btn-ghost btn-xs btn-circle" id="facturas-cliente-quitar" aria-label="Quitar el filtro de cliente"><Icon name="cerrar" class="size-3" /></button>
+      </span>
+    </div>
+  </form>
+</search>

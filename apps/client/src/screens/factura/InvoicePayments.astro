@@ -1,0 +1,25 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<section class="hidden min-w-0 self-start rounded-box border border-base-300 bg-base-100" id="factura-credito" aria-labelledby="abonos-titulo">
+  <h2 id="abonos-titulo" class="border-b border-base-300 px-4 py-3 text-lg font-bold">Fiado</h2>
+  <dl class="grid gap-1 px-4 py-3">
+    <div class="flex justify-between gap-3"><dt class="text-ink-soft">Abonado</dt><dd data-credito="abonado"><Money usdCents={0} /></dd></div>
+    <div class="flex justify-between gap-3 font-bold"><dt>Saldo pendiente</dt><dd data-credito="saldo"><Money usdCents={0} /></dd></div>
+  </dl>
+  <p class="px-4 pb-3 text-sm text-ink-soft" id="factura-sin-abonos">Aún no tiene abonos.</p>
+  <ul class="divide-y divide-base-300 border-t border-base-300" data-abonos></ul>
+</section>
+
+<template id="abono-factura">
+  <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-2.5">
+    <div class="min-w-0">
+      <p class="text-sm font-semibold" data-fecha></p>
+      <p class="text-[0.8125rem] text-ink-soft" data-detalle></p>
+      <p class="text-[0.8125rem] break-words text-ink-soft" data-nota></p>
+    </div>
+    <span class="text-right text-success" data-monto><Money usdCents={0} stacked /></span>
+    <button type="button" class="btn btn-xs btn-ghost col-span-2 justify-self-start px-1 text-error" data-accion="revertir">Revertir abono</button>
+  </li>
+</template>

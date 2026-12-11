@@ -1,0 +1,29 @@
+---
+import Icon from "../../components/Icon.astro";
+---
+
+<div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+  <div class="min-w-0">
+    <h1 class="flex flex-wrap items-center gap-2 text-2xl font-bold tracking-tight sm:text-[1.75rem]"><span id="factura-titulo">Factura</span><span data-estado></span></h1>
+    <p class="text-ink-soft" id="factura-fecha"></p>
+  </div>
+  <div class="flex flex-wrap gap-2">
+    <a class="btn btn-outline" id="factura-imprimir" href="/factura/imprimir"><Icon name="imprimir" class="size-4" />Imprimir</a>
+    <button type="button" class="btn btn-success hidden" id="factura-abonar">Registrar abono</button>
+    <button type="button" class="btn btn-outline btn-error hidden" id="factura-anular">Anular</button>
+  </div>
+</div>
+<div class="alert alert-soft alert-error mb-4 hidden whitespace-normal" role="status" id="factura-anulada"></div>
+<dl class="mb-4 grid grid-cols-2 gap-x-4 gap-y-3 rounded-box border border-base-300 bg-base-100 p-4 sm:grid-cols-4">
+  <div class="col-span-2 min-w-0">
+    <dt class="text-sm text-ink-soft">Cliente</dt>
+    <dd class="font-semibold break-words" id="factura-cliente"></dd>
+    <dd class="flex flex-wrap gap-x-3 text-sm hidden" id="factura-cliente-enlaces">
+      <a class="link link-primary" id="factura-estado-cuenta" href="/clientes">Estado de cuenta</a>
+      <a class="link link-primary" id="factura-sus-facturas" href="/facturas">Sus facturas</a>
+    </dd>
+  </div>
+  <div><dt class="text-sm text-ink-soft">Pago</dt><dd class="font-semibold" id="factura-pago"></dd></div>
+  <div><dt class="text-sm text-ink-soft">Tasa usada</dt><dd class="font-semibold tabular-nums" id="factura-tasa"></dd></div>
+  <div class="col-span-2 hidden min-w-0 sm:col-span-4" id="factura-notas-bloque"><dt class="text-sm text-ink-soft">Nota</dt><dd class="break-words" id="factura-notas"></dd></div>
+</dl>

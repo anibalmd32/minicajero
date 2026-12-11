@@ -1,0 +1,75 @@
+---
+import SheetHeader from "../../components/SheetHeader.astro";
+import PrintLayout from "../../layouts/PrintLayout.astro";
+---
+
+<PrintLayout title="Factura" backHref="/facturas" backLabel="Ir a Facturas" loadingLabel="Cargando factura…">
+  <article id="hoja" class="invoice-sheet hidden" aria-label="Factura">
+    <p class="sheet-watermark hidden" data-hoja="marca" aria-hidden="true">Anulada</p>
+    <SheetHeader title="Factura">
+      <div><dt>Nº</dt><dd data-hoja="numero"></dd></div>
+      <div><dt>Fecha</dt><dd data-hoja="fecha"></dd></div>
+      <div><dt>Hora</dt><dd data-hoja="hora"></dd></div>
+    </SheetHeader>
+    <p class="sheet-void hidden" data-hoja="anulada"></p>
+    <section class="sheet-parties">
+      <div class="sheet-customer">
+        <p class="sheet-label">Cliente</p>
+        <p class="sheet-strong" data-hoja="cliente"></p>
+        <p class="hidden" data-hoja="documento"></p>
+        <p class="hidden" data-hoja="telefono"></p>
+      </div>
+      <div class="sheet-condition">
+        <p class="sheet-label">Condición</p>
+        <p class="sheet-strong" data-hoja="condicion"></p>
+      </div>
+    </section>
+    <table class="sheet-items">
+      <thead>
+        <tr>
+          <th scope="col" class="col-qty">Cant.</th>
+          <th scope="col" class="col-desc">Descripción</th>
+          <th scope="col" class="col-unit">P. unitario</th>
+          <th scope="col" class="col-amount">Importe</th>
+        </tr>
+      </thead>
+      <tbody data-hoja="lineas"></tbody>
+    </table>
+    <section class="sheet-summary">
+      <div class="sheet-rate">
+        <p><span class="sheet-muted">Tasa usada:</span> <span data-hoja="tasa"></span></p>
+        <p class="sheet-notes hidden" data-hoja="notas"></p>
+      </div>
+      <table class="sheet-totals">
+        <tbody>
+          <tr><th scope="row">Subtotal</th><td data-hoja="subtotal"></td></tr>
+          <tr data-hoja="fila-iva"><th scope="row" data-hoja="iva-texto">IVA</th><td data-hoja="iva"></td></tr>
+          <tr class="sheet-total-row"><th scope="row">Total USD</th><td data-hoja="total-usd"></td></tr>
+          <tr><th scope="row" class="font-bold">Total Bs</th><td class="font-bold" data-hoja="total-bs"></td></tr>
+        </tbody>
+        <tbody class="hidden" data-hoja="credito">
+          <tr class="sheet-credit-row"><th scope="row">Abonado</th><td data-hoja="abonado"></td></tr>
+          <tr class="sheet-balance-row"><th scope="row">Saldo pendiente</th><td data-hoja="saldo"></td></tr>
+        </tbody>
+      </table>
+    </section>
+    <p class="sheet-balance-note hidden" data-hoja="nota-saldo">La deuda se lleva en dólares; su equivalente en bolívares se calcula con la tasa del día del pago.</p>
+  </article>
+</PrintLayout>
+
+<template id="hoja-linea">
+  <tr>
+    <td class="col-qty" data-celda="cantidad"></td>
+    <td class="col-desc">
+      <span class="sheet-item-name" data-celda="nombre"></span>
+      <span class="sheet-item-code" data-celda="codigo"></span>
+      <span class="sheet-item-unit" data-celda="linea"></span>
+    </td>
+    <td class="col-unit" data-celda="unitario"></td>
+    <td class="col-amount" data-celda="importe"></td>
+  </tr>
+</template>
+
+<script>
+  import "../../screens/factura-imprimir/index.ts";
+</script>

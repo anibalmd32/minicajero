@@ -1,0 +1,28 @@
+---
+import PageState from "../components/PageState.astro";
+import AppLayout from "../layouts/AppLayout.astro";
+import InvoiceHeader from "../screens/factura/InvoiceHeader.astro";
+import InvoiceItems from "../screens/factura/InvoiceItems.astro";
+import InvoicePaymentModal from "../screens/factura/InvoicePaymentModal.astro";
+import InvoicePayments from "../screens/factura/InvoicePayments.astro";
+import InvoiceVoidModal from "../screens/factura/InvoiceVoidModal.astro";
+---
+
+<AppLayout title="Factura">
+  <nav class="breadcrumbs mb-1 py-0 text-sm" aria-label="Ruta">
+    <ul><li><a href="/facturas" class="link link-hover">Facturas</a></li><li aria-current="page" id="factura-miga">Factura</li></ul>
+  </nav>
+  <PageState id="factura" backHref="/facturas" backLabel="Ir a Facturas" loadingLabel="Cargando factura">
+    <InvoiceHeader />
+    <div class="grid gap-4" id="factura-cuerpo">
+      <InvoiceItems />
+      <InvoicePayments />
+    </div>
+  </PageState>
+  <InvoicePaymentModal />
+  <InvoiceVoidModal />
+</AppLayout>
+
+<script>
+  import "../screens/factura/index.ts";
+</script>

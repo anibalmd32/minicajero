@@ -1,0 +1,17 @@
+---
+import Modal from "../../components/Modal.astro";
+import PaymentFields from "../../components/PaymentFields.astro";
+---
+
+<Modal id="factura-abono-modal" title="Registrar abono">
+  <form id="factura-abono-formulario" method="post" class="mt-3 grid gap-2" autocomplete="off">
+    <PaymentFields prefix="factura-abono" />
+    <div class="modal-action mt-1">
+      <button type="button" class="btn btn-outline" data-cierra-modal>Cancelar</button>
+      <button type="submit" class="btn btn-success">
+        <span class="loading loading-spinner loading-sm hidden" aria-hidden="true"></span>
+        Registrar abono
+      </button>
+    </div>
+  </form>
+</Modal>
