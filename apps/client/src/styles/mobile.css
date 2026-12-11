@@ -1,0 +1,26 @@
+.toast.toast-top {
+  padding-top: env(safe-area-inset-top);
+}
+
+.modal-bottom .modal-box {
+  padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+}
+
+@media (pointer: coarse) {
+  .btn,
+  .input,
+  .select {
+    min-height: 2.75rem;
+  }
+
+  .btn-square,
+  .btn-circle {
+    min-width: 2.75rem;
+  }
+
+  input:not([type="radio"], [type="checkbox"], .btn),
+  select,
+  textarea {
+    font-size: max(1rem, 1em);
+  }
+}

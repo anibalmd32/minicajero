@@ -25,6 +25,7 @@
   "dependencies": {
     "@tailwindcss/vite": "4.3.5",
     "@tauri-apps/api": "2.13.0",
+    "@tauri-apps/plugin-deep-link": "2.6.3",
     "astro": "7.4.14",
     "daisyui": "5.8.3",
     "tailwindcss": "4.3.5"

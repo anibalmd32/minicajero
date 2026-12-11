@@ -20,6 +20,8 @@ keyring = "4.2.0"
 
 [target.'cfg(target_os = "android")'.dependencies]
 serde = { version = "1.0.230", features = ["derive"] }
+serde_json = "1.0.157"
+tauri-plugin-deep-link = "2.6.3"
 
 [lints]
 workspace = true

@@ -1,4 +1,5 @@
 ---
+import ScanSheet from "../components/ScanSheet.astro";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import AccessShell from "../screens/entrar/AccessShell.astro";
 import ActivateForm from "../screens/entrar/ActivateForm.astro";
@@ -29,6 +30,7 @@ const tabs = [
       }
     </div>
   </AccessShell>
+  <ScanSheet title="Escanear el código QR" hint="Apunta al QR de la otra pantalla" />
 </BaseLayout>
 
 <script>

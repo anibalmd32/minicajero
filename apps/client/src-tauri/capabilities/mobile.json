@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/mobile-schema.json",
+  "identifier": "mobile",
+  "description": "Permisos de la app de Android: salir con el botón atrás y abrir enlaces de vínculo",
+  "platforms": ["android"],
+  "windows": ["main"],
+  "permissions": ["core:app:allow-exit", "core:event:default", "deep-link:default"]
+}

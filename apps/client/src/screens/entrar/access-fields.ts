@@ -1,6 +1,6 @@
 import { platform } from "../../platform/runtime";
-import { scanQrCode } from "../../platform/scanner";
-import { showToast } from "../../ui/toast";
+import { isAvailable } from "../../platform/scanner";
+import { scanQrOnce } from "../../ui/scan/scan-sheet";
 import { caretAfterFormat, formatActivationKey, formatLinkCode, linkCodeFromScan } from "./access-codes";
 import { suggestDeviceName } from "./device-name";
 
@@ -21,12 +21,14 @@ function formatWhileTyping(input: HTMLInputElement, format: (raw: string) => str
 
 function bindScanButton(root: ParentNode): void {
   for (const button of root.querySelectorAll<HTMLButtonElement>("[data-escanear]")) {
-    button.classList.toggle("hidden", platform() !== "android");
+    button.classList.toggle("hidden", !isAvailable());
     button.addEventListener("click", async () => {
-      const code = await scanQrCode().catch(() => null);
+      const code = await scanQrOnce(button);
       const input = button.form?.querySelector<HTMLInputElement>("[name=code]");
-      if (code && input) input.value = linkCodeFromScan(code);
-      else showToast("Aún no se puede escanear aquí. Escribe el código.", "info");
+      if (!code || !input) return;
+      input.value = linkCodeFromScan(code);
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      input.focus();
     });
   }
 }

@@ -74,20 +74,26 @@ function fakeDelays(delays: number[]): Pick<ConnectionDeps, "nextDelay" | "reset
   };
 }
 
-/**
- * Dependencias falsas con reloj manual. `nextDelay` devuelve 1, 2, 3… y vuelve a 1 al conectar. `tab` es el cursor
- * que la pestaña ya traía; sin él, la pestaña es nueva.
- */
-export function fakeDeps(token: string | null = null, tab: Record<string, string> = {}) {
+function newHarness() {
   const timers: Timers = new Map();
-  const harness = {
+  return {
     sockets: [] as FakeSocket[],
     states: [] as LiveState[],
     timers,
     revoked: 0,
     doubts: 0,
     delays: [] as number[],
+    visible: true,
   };
+}
+
+/**
+ * Dependencias falsas con reloj manual. `nextDelay` devuelve 1, 2, 3… y vuelve a 1 al conectar. `tab` es el cursor
+ * que la pestaña ya traía; sin él, la pestaña es nueva.
+ */
+export function fakeDeps(token: string | null = null, tab: Record<string, string> = {}) {
+  const harness = newHarness();
+  const { timers } = harness;
   const deps: ConnectionDeps = {
     createSocket: (url) => {
       const socket = new FakeSocket(url);
@@ -104,6 +110,8 @@ export function fakeDeps(token: string | null = null, tab: Record<string, string
     ...fakeDelays(harness.delays),
     ...fakeClock(timers),
     idleTimeoutMs: 60_000,
+    connectTimeoutMs: 8_000,
+    isVisible: () => harness.visible,
   };
   return { deps, harness };
 }

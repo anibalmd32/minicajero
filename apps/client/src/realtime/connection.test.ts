@@ -96,7 +96,7 @@ describe("createConnection: red", () => {
     expect(harness.states.at(-1)).toBe("reconnecting");
     connection.retryNow();
     expect(harness.sockets[1]?.url).toBe("ws://x/rt?since=4");
-    expect(harness.timers.size).toBe(0);
+    expect([...harness.timers.values()].map((timer) => timer.ms)).toEqual([8_000]);
   });
 
   test("si el servidor calla, cierra y reconecta", () => {

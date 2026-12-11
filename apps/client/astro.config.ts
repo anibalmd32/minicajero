@@ -1,6 +1,7 @@
 import tailwindcss from "@tailwindcss/vite";
 import type { AstroIntegration } from "astro";
 import { defineConfig } from "astro/config";
+import { assetLinksIntegration } from "./src/build-config/asset-links-integration";
 import { androidDevApiUrl } from "./src/build-config/dev-api-url";
 import { isAndroidRelease, releaseApiUrlProblem } from "./src/build-config/release-api-url";
 
@@ -33,7 +34,7 @@ const releaseApiGuard: AstroIntegration = {
 export default defineConfig({
   output: "static",
   devToolbar: { enabled: false },
-  integrations: [devSamples, releaseApiGuard],
+  integrations: [devSamples, releaseApiGuard, assetLinksIntegration],
   server: { port: 4321, host: DEV_HOST },
   vite: {
     plugins: [tailwindcss()],

@@ -80,7 +80,7 @@ describe("createConnection: conexión colgada", () => {
     hung?.emit("close", { code: 1006 });
     hung?.receive(event(5, "tarde"));
     expect(harness.sockets).toHaveLength(2);
-    expect(harness.timers.size).toBe(0);
+    expect([...harness.timers.values()].map((timer) => timer.ms)).toEqual([8_000]);
   });
 
   test("si el servidor calla y el cierre no llega, reconecta igual", () => {

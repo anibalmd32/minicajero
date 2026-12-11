@@ -28,7 +28,7 @@ import Money from "../../components/Money.astro";
       <div class="join w-full">
         <input class="join-item btn" type="radio" name="moneda_recibida" value="USD" aria-label="$" title="Recibido en dólares" />
         <input class="join-item btn" type="radio" name="moneda_recibida" value="VES" aria-label="Bs" title="Recibido en bolívares" />
-        <input class="join-item input w-full min-w-0 text-right tabular-nums" id="venta-recibido" name="recibido" inputmode="decimal" maxlength="20" placeholder="0,00" aria-describedby="venta-vuelto" />
+        <input class="join-item input w-full min-w-0 text-right tabular-nums" id="venta-recibido" name="recibido" inputmode="decimal" enterkeyhint="done" maxlength="20" placeholder="0,00" aria-describedby="venta-vuelto" />
       </div>
       <p id="venta-vuelto" class="min-h-5 text-sm font-semibold tabular-nums" aria-live="polite"></p>
     </fieldset>

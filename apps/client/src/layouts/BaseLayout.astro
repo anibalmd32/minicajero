@@ -22,7 +22,7 @@ const pageTitle = `${title} · MiniCajero`;
 <html lang="es-VE" data-theme="minicajero">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="description" content={description} />
     <meta name="theme-color" content="#1F2A37" />
     <meta name="robots" content="noindex" />
@@ -32,5 +32,12 @@ const pageTitle = `${title} · MiniCajero`;
   <body class={bodyClass} data-requiere-sesion={requireSession ? "true" : undefined}>
     <slot />
     <OfflineScreen />
+    <script>
+      import { bindBackButton } from "../ui/back/back-button";
+      import { followAppLinks } from "../ui/deep-link/follow-app-links";
+
+      bindBackButton();
+      followAppLinks();
+    </script>
   </body>
 </html>

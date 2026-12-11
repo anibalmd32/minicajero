@@ -13,7 +13,7 @@ import Money from "../../components/Money.astro";
     <div class="col-span-2 flex items-center justify-between gap-2">
       <div class="join">
         <button type="button" class="join-item btn btn-sm btn-square btn-outline" data-accion="menos"><Icon name="menos" class="size-4" /></button>
-        <input class="join-item input input-sm w-16 text-center tabular-nums" inputmode="numeric" maxlength="7" autocomplete="off" data-cantidad />
+        <input class="join-item input input-sm w-16 text-center tabular-nums" inputmode="numeric" maxlength="7" autocomplete="off" data-cantidad enterkeyhint="done" />
         <button type="button" class="join-item btn btn-sm btn-square btn-outline" data-accion="mas"><Icon name="agregar" class="size-4" /></button>
       </div>
       <button type="button" class="btn btn-sm btn-ghost text-error" data-accion="quitar"><Icon name="quitar" class="size-4" />Quitar</button>

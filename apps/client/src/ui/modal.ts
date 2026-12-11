@@ -8,10 +8,23 @@ function firstFocusTarget(dialog: HTMLDialogElement): HTMLElement | null {
   );
 }
 
+let openSequence = 0;
+
+/** Diálogo abierto que está arriba: el último que se abrió con `openModal` o, si no, el último de la página. */
+export function topOpenDialog(): HTMLDialogElement | null {
+  const open = [...document.querySelectorAll<HTMLDialogElement>("dialog[open]")];
+  const order = (dialog: HTMLDialogElement) => Number(dialog.dataset.orden ?? 0);
+  return open.reduce<HTMLDialogElement | null>(
+    (top, dialog) => (!top || order(dialog) >= order(top) ? dialog : top),
+    null,
+  );
+}
+
 /** Abre un `<dialog>`: el foco va al primer campo y, al cerrar, vuelve al elemento que lo abrió. Esc cierra. */
 export function openModal(dialog: HTMLDialogElement, opener: Element | null = document.activeElement): void {
   if (dialog.open) return;
   dialog.showModal();
+  dialog.dataset.orden = String(++openSequence);
   firstFocusTarget(dialog)?.focus();
   dialog.addEventListener(
     "close",

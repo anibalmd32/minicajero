@@ -1,4 +1,4 @@
-import { isAvailable } from "../../platform/scanner";
+import { isAvailable, type ScanKind } from "../../platform/scanner";
 import type { ScanHandler } from "./scan-queue";
 import { ScanSheetController } from "./scan-sheet-controller";
 import { type ScanSheetElements, scanSheetElements } from "./scan-sheet-elements";
@@ -20,10 +20,10 @@ function bindSheetControls(elements: ScanSheetElements, sheet: ScanSheetControll
 
 let pageSheet: ScanSheetController | null = null;
 
-function sheetOfPage(): ScanSheetController {
+function sheetOfPage(kind: ScanKind): ScanSheetController {
   if (pageSheet) return pageSheet;
   const elements = scanSheetElements();
-  pageSheet = new ScanSheetController(elements);
+  pageSheet = new ScanSheetController(elements, kind);
   bindSheetControls(elements, pageSheet);
   return pageSheet;
 }
@@ -34,7 +34,20 @@ function sheetOfPage(): ScanSheetController {
  */
 export function bindScanButton(button: HTMLButtonElement, handler: ScanHandler): void {
   if (!isAvailable()) return;
-  const sheet = sheetOfPage();
+  const sheet = sheetOfPage("barcode");
   button.classList.remove("hidden");
   button.addEventListener("click", () => sheet.open(handler, button));
+}
+
+/** Lee un solo código QR con la cámara. Resuelve `null` si se cierra la vista sin leer nada. */
+export function scanQrOnce(opener: HTMLElement): Promise<string | null> {
+  const sheet = sheetOfPage("qr");
+  return new Promise((resolve) => {
+    let read: string | null = null;
+    scanSheetElements().dialog.addEventListener("close", () => resolve(read), { once: true });
+    sheet.open(async (code) => {
+      read = code;
+      return { status: "found", message: "Código leído", close: true };
+    }, opener);
+  });
 }

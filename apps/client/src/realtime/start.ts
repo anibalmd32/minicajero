@@ -2,7 +2,7 @@ import { ApiError, endLocalSession } from "../api/api";
 import { apiBaseUrl } from "../api/api-url";
 import { getSession, type SessionBody } from "../api/auth";
 import { deviceSession } from "../platform/device-session";
-import { isTauri } from "../platform/runtime";
+import { isTauri, platform } from "../platform/runtime";
 import { appEventBus } from "./bus";
 import { createConnection } from "./connection";
 import type { Connection } from "./connection-types";
@@ -12,6 +12,7 @@ import { createBackoff } from "./reconnect-policy";
 import { realtimeUrl } from "./socket-url";
 
 const IDLE_TIMEOUT_MS = 60_000;
+const CONNECT_TIMEOUT_MS = 8_000;
 
 /** Motivo en `/entrar` cuando el servidor cierra por sesión revocada. */
 export const REVOKED_REASON = "desvinculado";
@@ -31,7 +32,7 @@ async function leaveIfSessionEnded(): Promise<void> {
 
 function bindWakeUps(connection: Connection): void {
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") connection.retryNow();
+    if (document.visibilityState === "visible") connection.wake();
   });
   window.addEventListener("online", () => connection.retryNow());
   window.addEventListener("offline", () => connection.disconnect());
@@ -62,6 +63,8 @@ export function startRealtime(session: SessionBody): Connection {
     setTimer: (run, ms) => window.setTimeout(run, ms),
     clearTimer: (id) => window.clearTimeout(id),
     idleTimeoutMs: IDLE_TIMEOUT_MS,
+    connectTimeoutMs: CONNECT_TIMEOUT_MS,
+    isVisible: () => platform() !== "android" || document.visibilityState === "visible",
   });
   bindWakeUps(connection);
   connection.start();

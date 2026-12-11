@@ -20,7 +20,7 @@ import Modal from "../../components/Modal.astro";
     <fieldset class="fieldset min-w-0">
       <label class="fieldset-legend pb-1 text-sm font-semibold" for="stock-cantidad" data-etiqueta-cantidad>Cantidad a sumar</label>
       <label class="input w-full">
-        <input id="stock-cantidad" name="quantity" class="text-right" inputmode="numeric" maxlength="13" aria-describedby="stock-resultado stock-cantidad-error" />
+        <input id="stock-cantidad" name="quantity" class="text-right" inputmode="numeric" enterkeyhint="done" maxlength="13" aria-describedby="stock-resultado stock-cantidad-error" />
         <span class="text-ink-soft">unid.</span>
       </label>
       <p id="stock-resultado" class="text-sm text-ink-soft" aria-live="polite" data-resultado></p>

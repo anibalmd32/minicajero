@@ -1,5 +1,5 @@
+import { androidBuildConfig } from "../src/build-config/android-config";
 import { releaseApiUrlProblem } from "../src/build-config/release-api-url";
-import { tauriCspOverride } from "../src/build-config/tauri-csp";
 
 const args = process.argv.slice(2);
 const apiUrl = process.env.PUBLIC_API_URL;
@@ -10,7 +10,7 @@ if (problem) {
   process.exit(1);
 }
 
-const config = JSON.stringify(tauriCspOverride(apiUrl));
+const config = JSON.stringify(androidBuildConfig(process.env));
 const build = Bun.spawn(["bun", "run", "tauri", "android", "build", "--config", config, ...args], {
   stdio: ["inherit", "inherit", "inherit"],
   env: { ...process.env, CARGO_INCREMENTAL: "0" },

@@ -38,8 +38,3 @@ export function createScanner(video: HTMLVideoElement, kind: ScanKind): Scanner 
     toggleTorch: () => camera.toggleTorch(),
   };
 }
-
-/** Lee un código QR con la cámara. Llega con T-062. */
-export async function scanQrCode(): Promise<string> {
-  throw new Error("El escáner aún no está disponible");
-}

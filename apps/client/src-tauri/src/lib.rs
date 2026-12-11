@@ -5,7 +5,9 @@ use std::process;
 fn builder() -> tauri::Builder<tauri::Wry> {
     let builder = tauri::Builder::default();
     #[cfg(target_os = "android")]
-    let builder = builder.plugin(session_token::plugin());
+    let builder = builder
+        .plugin(session_token::plugin())
+        .plugin(tauri_plugin_deep_link::init());
     builder
 }
 

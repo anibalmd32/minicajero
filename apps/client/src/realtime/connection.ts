@@ -17,6 +17,7 @@ class RealtimeConnection implements Connection {
   private retryTimer: number | null = null;
   private idleTimer: number | null = null;
   private stopped = true;
+  private opened = false;
 
   constructor(private readonly deps: ConnectionDeps) {}
 
@@ -32,6 +33,11 @@ class RealtimeConnection implements Connection {
     this.open();
   }
 
+  wake(): void {
+    if (this.socket && !this.opened) this.abandon(this.socket);
+    this.retryNow();
+  }
+
   disconnect(): void {
     if (this.socket) this.abandon(this.socket);
   }
@@ -45,12 +51,15 @@ class RealtimeConnection implements Connection {
   private open(): void {
     const socket = this.deps.createSocket(this.deps.url(this.deps.cursor.current()));
     this.socket = socket;
+    this.opened = false;
+    this.armTimeout(socket, this.deps.connectTimeoutMs);
     socket.addEventListener("open", () => void this.onOpen(socket));
     socket.addEventListener("message", (event) => this.onMessage(socket, event.data));
     socket.addEventListener("close", (event) => this.onClose(socket, event.code ?? CLIENT_CLOSE));
   }
 
   private async onOpen(socket: SocketLike): Promise<void> {
+    if (socket === this.socket) this.opened = true;
     this.armIdle(socket);
     const token = await this.deps.helloToken();
     if (token !== null && socket === this.socket) socket.send(JSON.stringify({ type: "hello", token }));
@@ -82,15 +91,19 @@ class RealtimeConnection implements Connection {
   }
 
   private armIdle(socket: SocketLike): void {
+    this.armTimeout(socket, this.deps.idleTimeoutMs);
+  }
+
+  private armTimeout(socket: SocketLike, ms: number): void {
     if (this.idleTimer !== null) this.deps.clearTimer(this.idleTimer);
-    this.idleTimer = this.deps.setTimer(() => this.abandon(socket), this.deps.idleTimeoutMs);
+    this.idleTimer = this.deps.setTimer(() => this.abandon(socket), ms);
   }
 
   private schedule(): void {
     this.deps.setState("reconnecting");
     this.retryTimer = this.deps.setTimer(() => {
       this.retryTimer = null;
-      this.open();
+      if (this.deps.isVisible()) this.open();
     }, this.deps.nextDelay());
   }
 

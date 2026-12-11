@@ -1,4 +1,4 @@
-import { createScanner, type Scanner } from "../../platform/scanner";
+import { createScanner, type ScanKind, type Scanner } from "../../platform/scanner";
 import { openModal } from "../modal";
 import { renderCameraView } from "./scan-camera-view";
 import { ScanDeduplicator } from "./scan-deduplicator";
@@ -25,8 +25,11 @@ export class ScanSheetController {
   private entries: ScanEntry[] = [];
   private generation = 0;
 
-  constructor(private readonly elements: ScanSheetElements) {
-    this.scanner = createScanner(elements.video, "barcode");
+  constructor(
+    private readonly elements: ScanSheetElements,
+    kind: ScanKind,
+  ) {
+    this.scanner = createScanner(elements.video, kind);
   }
 
   /** Abre la vista y la cámara; cada código se aplica con `handler`. */
