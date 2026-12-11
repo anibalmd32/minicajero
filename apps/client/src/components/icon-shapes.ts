@@ -33,6 +33,7 @@ export const ICONS = {
   vacio: [{ d: "M4 13h4l2 3h4l2-3h4M5.5 6h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z" }],
   agregar: [{ d: "M12 5v14M5 12h14" }],
   menos: [{ d: "M5 12h14" }],
+  listo: [{ d: "m5 12 5 5 9-10" }],
   imprimir: [
     { d: "M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z" },
   ],

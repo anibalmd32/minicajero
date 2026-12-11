@@ -1,0 +1,44 @@
+---
+import Money from "../../components/Money.astro";
+---
+
+<div class="grid min-w-0 gap-4">
+  <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="deudores-titulo">
+    <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-4 py-3">
+      <h2 id="deudores-titulo" class="text-lg font-bold">Quién te debe más</h2>
+      <a href="/clientes?deudores=1" class="link link-primary text-sm">Ver todos</a>
+    </div>
+    <p class="hidden px-4 py-4 text-ink-soft" id="deudores-vacio">Nadie te debe. Todos están al día.</p>
+    <ul class="divide-y divide-base-300" data-deudores></ul>
+  </section>
+  <section class="min-w-0 rounded-box border border-base-300 bg-base-100" aria-labelledby="movimientos-titulo">
+    <div class="flex items-baseline justify-between gap-2 border-b border-base-300 px-4 py-3">
+      <h2 id="movimientos-titulo" class="text-lg font-bold">Últimos movimientos</h2>
+      <a href="/movimientos" class="link link-primary text-sm">Ver movimientos</a>
+    </div>
+    <p class="hidden px-4 py-4 text-ink-soft" id="movimientos-vacio">Aún no hay movimientos de stock.</p>
+    <ul class="divide-y divide-base-300" data-movimientos></ul>
+  </section>
+</div>
+
+<template id="fila-deudor">
+  <li>
+    <a class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-2.5 hover:bg-primary/5" href="/clientes" data-enlace>
+      <span class="min-w-0"><span class="block font-semibold break-words" data-nombre></span><span class="block text-[0.8125rem] text-ink-soft" data-meta></span></span>
+      <span class="text-right font-semibold text-error" data-saldo><Money usdCents={0} stacked /></span>
+    </a>
+  </li>
+</template>
+
+<template id="fila-movimiento-inicio">
+  <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 px-4 py-2.5">
+    <div class="min-w-0">
+      <a class="link link-hover font-semibold break-words" href="/inventario" data-producto>Producto</a>
+      <p class="text-[0.8125rem] text-ink-soft"><time data-hora></time> · <a class="link link-hover hidden" href="/facturas" data-factura>Factura</a><span data-motivo></span><span data-dispositivo></span></p>
+    </div>
+    <div class="text-right">
+      <span class="block font-bold tabular-nums" data-cantidad></span>
+      <span class="block text-[0.8125rem] text-ink-soft" data-despues></span>
+    </div>
+  </li>
+</template>

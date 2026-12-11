@@ -1,0 +1,20 @@
+---
+import Icon from "../../components/Icon.astro";
+---
+
+<section class="hidden rounded-box border border-base-300 bg-base-100 p-4" id="inicio-pasos" aria-labelledby="pasos-titulo">
+  <h2 id="pasos-titulo" class="text-lg font-bold">Para empezar</h2>
+  <ol class="mt-2 grid gap-2 sm:grid-cols-3" data-pasos></ol>
+</section>
+
+<template id="paso-inicio">
+  <li class="flex items-start gap-3 rounded-field border border-base-300 p-3">
+    <span class="grid size-7 shrink-0 place-items-center rounded-full bg-base-200 text-sm font-bold" aria-hidden="true" data-marca><span data-numero></span><span class="hidden text-success" data-check><Icon name="listo" class="size-4" /></span></span>
+    <div class="min-w-0 grow">
+      <p class="font-semibold" data-titulo></p>
+      <p class="text-sm text-ink-soft" data-texto></p>
+      <a class="btn btn-sm btn-primary mt-2 hidden" href="/configuracion" data-accion>Empezar</a>
+      <span class="badge badge-success badge-soft mt-2 hidden" data-listo>Listo</span>
+    </div>
+  </li>
+</template>

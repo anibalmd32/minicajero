@@ -1,0 +1,18 @@
+<section class="min-w-0 self-start rounded-box border border-base-300 bg-base-100" aria-labelledby="grafica-titulo">
+  <div class="flex flex-wrap items-baseline justify-between gap-2 border-b border-base-300 px-4 py-3">
+    <h2 id="grafica-titulo" class="text-lg font-bold">Ventas de los últimos días</h2>
+    <p class="text-sm text-ink-soft tabular-nums" id="grafica-total"></p>
+  </div>
+  <p class="hidden px-4 py-6 text-center text-ink-soft" id="grafica-vacia">Aún no hay ventas en estos días.</p>
+  <ol class="grid h-52 grid-flow-col auto-cols-fr items-end gap-1 px-3 pt-4 pb-3 sm:gap-2" data-grafica aria-label="Ventas por día"></ol>
+</section>
+
+<template id="dia-grafica">
+  <li class="h-full min-w-0">
+    <a class="group flex h-full flex-col items-center justify-end gap-1 rounded-field text-center hover:bg-primary/5" href="/facturas" data-enlace>
+      <span class="w-full truncate text-[0.6875rem] font-semibold tabular-nums" data-monto></span>
+      <span class="flex w-full max-w-10 grow items-end"><span class="block w-full rounded-t-sm bg-primary group-hover:bg-secondary" data-barra></span></span>
+      <span class="text-[0.75rem] font-semibold" data-dia>Día</span>
+    </a>
+  </li>
+</template>

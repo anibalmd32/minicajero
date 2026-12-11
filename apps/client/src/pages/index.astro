@@ -1,11 +1,33 @@
 ---
-import Panel from "../components/Panel.astro";
 import AppLayout from "../layouts/AppLayout.astro";
+import DashboardKpis from "../screens/inicio/DashboardKpis.astro";
+import DashboardLists from "../screens/inicio/DashboardLists.astro";
+import DashboardSetup from "../screens/inicio/DashboardSetup.astro";
+import SalesChart from "../screens/inicio/SalesChart.astro";
 ---
 
 <AppLayout title="Inicio">
-  <h1 class="mb-6 text-2xl font-bold tracking-tight sm:text-[1.75rem]">Inicio</h1>
-  <Panel title="Resumen del día">
-    <p class="text-ink-soft">Aquí verás las ventas de hoy, lo que te deben y los productos por acabarse.</p>
-  </Panel>
+  <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+    <div class="min-w-0">
+      <h1 class="text-2xl font-bold tracking-tight break-words sm:text-[1.75rem]" id="inicio-negocio">Inicio</h1>
+      <p class="text-ink-soft" id="inicio-fecha"></p>
+    </div>
+    <a href="/ventas" class="btn btn-accent btn-lg">Nueva venta</a>
+  </div>
+  <div class="alert alert-soft alert-error mb-4 hidden" role="alert" id="inicio-error">
+    <span>No se pudo cargar el resumen. <span id="inicio-error-texto"></span></span>
+    <button type="button" class="btn btn-sm btn-outline" id="inicio-reintentar">Reintentar</button>
+  </div>
+  <div class="grid gap-4" id="inicio" aria-busy="true">
+    <DashboardSetup />
+    <DashboardKpis />
+    <div class="grid gap-4 lg:grid-cols-2">
+      <SalesChart />
+      <DashboardLists />
+    </div>
+  </div>
 </AppLayout>
+
+<script>
+  import "../screens/inicio/index.ts";
+</script>
