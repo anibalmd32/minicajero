@@ -1,0 +1,63 @@
+---
+import ListView from "../../components/ListView.astro";
+import Money from "../../components/Money.astro";
+---
+
+<ListView
+  id="lista-clientes"
+  label="Clientes"
+  emptyTitle="Aún no hay clientes"
+  emptyText="Registra a tus clientes para venderles fiado y saber cuánto te debe cada uno."
+>
+  <button slot="empty-action" type="button" class="btn btn-primary btn-sm" data-vacio-accion>Registrar el primer cliente</button>
+  <ul class="divide-y divide-base-300 md:hidden" data-tarjetas></ul>
+  <div class="hidden overflow-x-auto md:block">
+    <table class="table">
+      <thead>
+        <tr class="text-ink-soft">
+          <th>Documento</th>
+          <th>Nombre</th>
+          <th class="hidden lg:table-cell">Teléfono</th>
+          <th class="text-right">Saldo</th>
+          <th><span class="sr-only">Acciones</span></th>
+        </tr>
+      </thead>
+      <tbody data-filas></tbody>
+    </table>
+  </div>
+</ListView>
+
+<template id="fila-cliente">
+  <tr class="hover:bg-primary/5">
+    <td class="whitespace-nowrap tabular-nums" data-documento></td>
+    <td class="min-w-0">
+      <span class="block font-semibold break-words" data-nombre></span>
+      <span class="block text-[0.8125rem] text-ink-soft tabular-nums lg:hidden" data-telefono-corto></span>
+    </td>
+    <td class="hidden whitespace-nowrap tabular-nums lg:table-cell" data-telefono></td>
+    <td class="text-right">
+      <a class="link link-hover" href="/cliente" data-estado-cuenta title="Ver estado de cuenta"><Money usdCents={0} stacked /></a>
+    </td>
+    <td class="text-right">
+      <div class="flex justify-end gap-1">
+        <button type="button" class="btn btn-sm btn-outline btn-primary" data-accion="editar">Editar</button>
+        <button type="button" class="btn btn-sm btn-outline btn-error" data-accion="eliminar">Eliminar</button>
+      </div>
+    </td>
+  </tr>
+</template>
+
+<template id="tarjeta-cliente">
+  <li class="grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-2 px-2 py-3">
+    <div class="min-w-0">
+      <p class="font-semibold break-words" data-nombre></p>
+      <p class="text-[0.8125rem] text-ink-soft tabular-nums" data-meta></p>
+    </div>
+    <a class="link link-hover text-right" href="/cliente" data-estado-cuenta title="Ver estado de cuenta"><Money usdCents={0} stacked /></a>
+    <div class="col-span-2 flex flex-wrap gap-1">
+      <a href="/cliente" class="btn btn-sm btn-ghost px-2 text-primary" data-estado-cuenta>Estado de cuenta</a>
+      <button type="button" class="btn btn-sm btn-ghost px-2 text-primary" data-accion="editar">Editar</button>
+      <button type="button" class="btn btn-sm btn-ghost px-2 text-error" data-accion="eliminar">Eliminar</button>
+    </div>
+  </li>
+</template>

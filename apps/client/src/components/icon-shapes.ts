@@ -31,4 +31,16 @@ export const ICONS = {
   anterior: [{ d: "m15 18-6-6 6-6" }],
   siguiente: [{ d: "m9 18 6-6-6-6" }],
   vacio: [{ d: "M4 13h4l2 3h4l2-3h4M5.5 6h13L21 13v6a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-6z" }],
+  agregar: [{ d: "M12 5v14M5 12h14" }],
+  buscar: [{ cx: 11, cy: 11, r: 7 }, { d: "m20 20-3.5-3.5" }],
+  movimientos: [{ d: "M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4" }],
+  historial: [{ cx: 12, cy: 12, r: 9 }, { d: "M12 7v5l3 2" }],
+  ajustar: [{ d: "M4 20v-6M4 10V4M12 20v-8M12 8V4M20 20v-4M20 12V4M1 14h6M9 8h6M17 16h6" }],
+  descargar: [{ d: "M12 3v12M7 10l5 5 5-5M4 19h16" }],
+  subir: [{ d: "M12 21V9M7 14l5-5 5 5M4 5h16" }],
+  escanear: [
+    {
+      d: "M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 9v6M12 9v6M16 9v6",
+    },
+  ],
 } satisfies Record<string, IconShape[]>;
