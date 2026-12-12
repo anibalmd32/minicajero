@@ -59,6 +59,10 @@
 }
 
 @layer base {
+  body[data-requiere-sesion="true"]:not([data-sesion="confirmada"]) > :not(#sin-conexion) {
+    visibility: hidden;
+  }
+
   html {
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;

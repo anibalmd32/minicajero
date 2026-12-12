@@ -13,6 +13,7 @@ import { bindModalTriggers } from "./modal";
 import { setDisplayCurrency } from "./money-preferences";
 import { keepMoneyUpdated } from "./money-render";
 import { mountNavStatus } from "./nav-status";
+import { revealPrivatePage } from "./private-page";
 import { showWelcome } from "./welcome";
 
 async function loadBusinessSettings(): Promise<void> {
@@ -23,8 +24,10 @@ async function loadBusinessSettings(): Promise<void> {
 }
 
 async function pageSession(): Promise<SessionBody | null> {
-  if (document.body.dataset.requiereSesion === "true") return requireAccess();
-  return getSession().catch(() => null);
+  if (document.body.dataset.requiereSesion !== "true") return getSession().catch(() => null);
+  const session = await requireAccess();
+  revealPrivatePage();
+  return session;
 }
 
 /** Arranca lo común de toda página con barra: sesión, tiempo real, modales, montos, tasa y «Salir». */
