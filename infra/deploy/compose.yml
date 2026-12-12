@@ -1,0 +1,62 @@
+name: minicajero
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: minicajero
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD}
+      POSTGRES_DB: minicajero
+    volumes:
+      - pgdata:/var/lib/postgresql
+    networks:
+      - internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U minicajero -d minicajero"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  server:
+    image: ghcr.io/anibalmd32/minicajero-server:${MC_IMAGE_TAG:-demo}
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      MC_ENV: production
+      MC_PORT: "4100"
+      MC_DATABASE_URL: postgres://minicajero:${POSTGRES_PASSWORD}@db:5432/minicajero
+      MC_PUBLIC_URL: https://${MC_DOMAIN:?Falta MC_DOMAIN}
+      MC_ALLOWED_ORIGINS: https://${MC_DOMAIN},${MC_APP_ORIGINS:-http://tauri.localhost}
+      MC_TRUSTED_PROXIES: ${MC_WEB_IP:-10.231.84.10}
+    networks:
+      internal:
+        aliases:
+          - minicajero-api
+
+  web:
+    image: ghcr.io/anibalmd32/minicajero-web:${MC_IMAGE_TAG:-demo}
+    pull_policy: always
+    restart: unless-stopped
+    depends_on:
+      server:
+        condition: service_healthy
+    expose:
+      - "80"
+    networks:
+      default:
+      internal:
+        ipv4_address: ${MC_WEB_IP:-10.231.84.10}
+
+networks:
+  default:
+  internal:
+    ipam:
+      config:
+        - subnet: ${MC_INTERNAL_SUBNET:-10.231.84.0/24}
+
+volumes:
+  pgdata:
