@@ -28,6 +28,7 @@
     "db:check": "bun run db:migrate && cd apps/server && DATABASE_URL=postgres://minicajero:minicajero@127.0.0.1:5433/minicajero cargo sqlx prepare --check -- --all-targets",
     "demo:seed": "bun tools/seed-demo/src/index.ts",
     "e2e:api": "bun tools/e2e-api/src/index.ts",
-    "check-rules": "bun tools/check-rules/src/index.ts"
+    "check-rules": "bun tools/check-rules/src/index.ts",
+    "release:demo": "bun scripts/release.ts demo"
   }
 }
