@@ -17,6 +17,7 @@
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
     "tauri:build": "tauri build",
+    "tauri:release": "bun scripts/desktop-release-config.ts && tauri build --config src-tauri/tauri.release.conf.json",
     "android:dev": "bun scripts/android-dev.ts",
     "android:build": "bun scripts/android-build.ts",
     "check-rules": "bun ../../tools/check-rules/src/index.ts apps/client/src apps/client/scripts --exclude=apps/client/src/api/generated",

@@ -15,6 +15,7 @@
     "types:generate": "SQLX_OFFLINE=true cargo test -p minicajero-server --lib export_bindings",
     "tauri:dev": "cd apps/client && bun run tauri:dev",
     "tauri:build": "cd apps/client && bun run tauri:build",
+    "tauri:release": "cd apps/client && bun run tauri:release",
     "android:dev": "cd apps/client && bun run android:dev",
     "android:build": "cd apps/client && bun run android:build",
     "server:lint": "SQLX_OFFLINE=true cargo clippy -p minicajero-server -p minicajero-domain --all-targets -- -D warnings",
